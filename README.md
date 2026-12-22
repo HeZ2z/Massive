@@ -8,6 +8,8 @@ Every day, a handful of new single-file web pages, written from scratch in code.
 
 The homepage is a directory of every piece, with its preview image, the time it was crafted, and the model that made it.
 
+The catalogue is bilingual — use the **EN / 中文** switch at the top right. The choice is remembered in `localStorage`; `?lang=zh` (or `?lang=en`) also works. The page background is plain white.
+
 ![Daily Pages catalogue](daily-pages/2026-12-22/screenshots/00-画廊-1440x900.png)
 
 ---

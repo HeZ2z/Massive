@@ -3,18 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
 <title>Daily Pages — hand-coded web pieces, one a day</title>
 <meta name="description" content="Massive · Daily Pages — hand-coded, zero-dependency single-file web pieces: WebGL shaders, canvas ink scrolls, procedural gardens. Preview, creation time and the model that made each one.">
 <style>
-  :root{--paper:#f4efe2;--ink:#141414;--mute:#6d6658;--red:#c8452f;--line:#141414}
+  :root{--paper:#ffffff;--ink:#141414;--mute:#6d6658;--red:#c8452f;--line:#141414}
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{margin:0;background:var(--paper);color:var(--ink);font-family:'Iowan Old Style','Palatino Linotype',Georgia,'Songti SC','Noto Serif SC',serif;-webkit-font-smoothing:antialiased}
   a{color:inherit}
   .wrap{max-width:1320px;margin:0 auto;padding:0 clamp(18px,4.5vw,58px)}
-  header.hero{padding:clamp(36px,6.5vw,84px) 0 12px}
+  header.hero{padding:clamp(28px,5vw,64px) 0 12px}
+  .toprow{display:flex;align-items:center;justify-content:space-between;gap:16px}
   .kicker{font:11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
-  h1{font-size:clamp(46px,9vw,128px);line-height:.92;letter-spacing:-.035em;font-weight:600;margin:18px 0 14px}
+  .lang{display:flex;border:2px solid var(--ink);background:#fff;flex:none}
+  .lang button{appearance:none;border:0;background:#fff;color:var(--ink);font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;padding:7px 10px;cursor:pointer}
+  .lang button+button{border-left:2px solid var(--ink)}
+  .lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .lang button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+  h1{font-size:clamp(44px,8.6vw,120px);line-height:.95;letter-spacing:-.03em;font-weight:600;margin:16px 0 14px}
+  html[lang="zh-CN"] h1{letter-spacing:.02em;font-weight:600}
   .lead{font-size:clamp(17px,1.6vw,22px);line-height:1.5;max-width:56ch;margin:0 0 14px}
   .meta{font:12px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mute);margin:0}
   .meta b{color:var(--ink);font-weight:600}
@@ -29,7 +37,7 @@
   .body{padding:14px 18px 16px;display:flex;flex-direction:column;flex:1}
   .top{display:flex;justify-content:space-between;gap:10px;font:11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mute);letter-spacing:.1em}
   .no{color:var(--red)}
-  .kind{letter-spacing:.04em;text-transform:uppercase}
+  .kind{letter-spacing:.04em;text-transform:uppercase;text-align:right}
   h3{font-size:clamp(25px,2.2vw,31px);margin:9px 0 6px;font-weight:600;line-height:1.15}
   h3 .en{font-size:.55em;font-weight:400;font-style:italic;color:var(--mute);letter-spacing:0;margin-left:4px}
   .card p{margin:0 0 14px;font-size:15px;line-height:1.55;color:#3b372e}
@@ -37,97 +45,127 @@
   .foot .model{color:var(--ink)}
   footer{padding:10px 0 50px;color:var(--mute);font:12px/1.8 ui-monospace,SFMono-Regular,Menlo,monospace}
   footer a{color:var(--ink)}
-  @media (max-width:640px){.grid{grid-template-columns:1fr}.body{padding:12px 14px 14px}.card p{font-size:14.5px}}
+  @media (max-width:640px){.grid{grid-template-columns:1fr}.body{padding:12px 14px 14px}.card p{font-size:14.5px}.top{flex-direction:column;gap:4px}.kind{text-align:left}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="hero">
-  <div class="kicker">Massive · daily pages · since 2026-12-22</div>
-  <h1>Daily Pages</h1>
-  <p class="lead">Hand-coded web pieces — a small daily practice in procedural graphics, ink and light. Single-file, zero dependencies: open a page and it runs.</p>
-  <p class="meta">7 pieces · crafted by <b>DeepSeek V4.1 Flash</b> in DeepSeek Harness · directed by hezzz</p>
+  <div class="toprow">
+    <div class="kicker" data-i18n="kicker">Massive · daily pages · since 2026-12-22</div>
+    <div class="lang" role="group" aria-label="Language / 语言">
+      <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-set-lang="zh" aria-pressed="false">中文</button>
+    </div>
+  </div>
+  <h1 data-i18n="h1">Daily Pages</h1>
+  <p class="lead" data-i18n="lead">Hand-coded web pieces — a small daily practice in procedural graphics, ink and light. Single-file, zero dependencies: open a page and it runs.</p>
+  <p class="meta" data-i18n-html="meta">7 pieces · crafted by DeepSeek V4.1 Flash in DeepSeek Harness · directed by hezzz</p>
   <div class="rule"></div>
 </header>
 <div class="dayhead">
-  <h2>2026-12-22 <span style="font-weight:400;color:var(--mute)">· Day 01</span></h2>
-  <span class="sub">7 pieces · scroll / move your pointer</span>
+  <h2 data-i18n="day">2026-12-22 · Day 01</h2>
+  <span class="sub" data-i18n="sub">7 pieces · scroll / move your pointer</span>
 </div>
 <main class="grid">
 
     <a class="card" href="daily-pages/2026-12-22/01-墨潮.html">
-      <div class="thumb"><img src="daily-pages/2026-12-22/screenshots/01-墨潮-1440x900.png" alt="Tide — preview" loading="lazy"></div>
+      <div class="thumb"><img src="daily-pages/2026-12-22/screenshots/01-墨潮-1440x900.png" alt="Tide — preview" data-i18n-alt="a01" loading="lazy"></div>
       <div class="body">
-        <div class="top"><span class="no">01</span><span class="kind">WebGL + Canvas · weather triptych</span></div>
-        <h3>墨潮 <span class="en">Tide</span></h3>
-        <p>A lighthouse on a rock, a pier, a keeper's cottage and a sea painted live in WebGL. Scroll walks from dawn mist into a storm — low cloud, rain, lightning, breaking waves — then out to moonrise: the lighthouse beam turns across the sky, a ship sails into harbour, the tide uncovers and covers the reefs. Pointer = a warm lantern.</p>
+        <div class="top"><span class="no">01</span><span class="kind" data-i18n="k01">WebGL + Canvas · weather triptych</span></div>
+        <h3>墨潮 <span class="en" data-i18n="e01">Tide</span></h3>
+        <p data-i18n="d01">A lighthouse on a rock, a pier, a keeper's cottage and a sea painted live in WebGL. Scroll walks from dawn mist into a storm — low cloud, rain, lightning, breaking waves — then out to moonrise: the lighthouse beam turns across the sky, a ship sails into harbour, the tide uncovers and covers the reefs. Pointer = a warm lantern.</p>
         <div class="foot"><span class="time">2026-12-22 20:15</span><span class="model">DeepSeek V4.1 Flash</span></div>
       </div>
     </a>
 
     <a class="card" href="daily-pages/2026-12-22/02-字山水.html">
-      <div class="thumb"><img src="daily-pages/2026-12-22/screenshots/02-字山水-1440x900.png" alt="Ink Landscape — preview" loading="lazy"></div>
+      <div class="thumb"><img src="daily-pages/2026-12-22/screenshots/02-字山水-1440x900.png" alt="Ink Landscape — preview" data-i18n-alt="a02" loading="lazy"></div>
       <div class="body">
-        <div class="top"><span class="no">02</span><span class="kind">Canvas 2D · ink handscroll</span></div>
-        <h3>字山水 <span class="en">Ink Landscape</span></h3>
-        <p>A vertical shanshui handscroll written in Chinese characters: mountains from 山 stacked in ink washes, pines from 松, cloud, rain, wind, moon, water, a boat and a pavilion as ink glyphs, with a line of Wang Wei's verse and vermilion seals. Scroll unfolds the painting; the pointer leaves ink; a click stamps a seal.</p>
+        <div class="top"><span class="no">02</span><span class="kind" data-i18n="k02">Canvas 2D · ink handscroll</span></div>
+        <h3>字山水 <span class="en" data-i18n="e02">Ink Landscape</span></h3>
+        <p data-i18n="d02">A vertical shanshui handscroll written in Chinese characters: mountains from 山 stacked in ink washes, pines from 松, cloud, rain, wind, moon, water, a boat and a pavilion as ink glyphs, with a line of Wang Wei's verse and vermilion seals. Scroll unfolds the painting; the pointer leaves ink; a click stamps a seal.</p>
         <div class="foot"><span class="time">2026-12-22 20:21</span><span class="model">DeepSeek V4.1 Flash</span></div>
       </div>
     </a>
 
     <a class="card" href="daily-pages/2026-12-22/03-夜花园.html">
-      <div class="thumb"><img src="daily-pages/2026-12-22/screenshots/03-夜花园-1440x900.png" alt="Night Bloom — preview" loading="lazy"></div>
+      <div class="thumb"><img src="daily-pages/2026-12-22/screenshots/03-夜花园-1440x900.png" alt="Night Bloom — preview" data-i18n-alt="a03" loading="lazy"></div>
       <div class="body">
-        <div class="top"><span class="no">03</span><span class="kind">Canvas 2D · lantern light</span></div>
-        <h3>夜花园 <span class="en">Night Bloom</span></h3>
-        <p>A lantern-lit night walk: from a Victorian glasshouse (moon through the panes, potted shelves, a pond with lilies) out through the arch into a wild moonlit meadow. Pointer = a lantern: the duotone world colours in and buds open inside its pool of light.</p>
+        <div class="top"><span class="no">03</span><span class="kind" data-i18n="k03">Canvas 2D · lantern light</span></div>
+        <h3>夜花园 <span class="en" data-i18n="e03">Night Bloom</span></h3>
+        <p data-i18n="d03">A lantern-lit night walk: from a Victorian glasshouse (moon through the panes, potted shelves, a pond with lilies) out through the arch into a wild moonlit meadow. Pointer = a lantern: the duotone world colours in and buds open inside its pool of light.</p>
         <div class="foot"><span class="time">2026-12-22 19:54</span><span class="model">DeepSeek V4.1 Flash</span></div>
       </div>
     </a>
 
     <a class="card" href="daily-pages/2026-12-22/04-年轮.html">
-      <div class="thumb"><img src="daily-pages/2026-12-22/screenshots/04-年轮-1440x900.png" alt="Tree Rings — preview" loading="lazy"></div>
+      <div class="thumb"><img src="daily-pages/2026-12-22/screenshots/04-年轮-1440x900.png" alt="Tree Rings — preview" data-i18n-alt="a04" loading="lazy"></div>
       <div class="body">
-        <div class="top"><span class="no">04</span><span class="kind">Canvas 2D · growth</span></div>
-        <h3>年轮 <span class="en">Tree Rings</span></h3>
-        <p>A scroll-revealed cross-section of a tree: rings grow outward from the pith to the bark. Leaf, bloom, beetle, raindrop, snowflake, acorn and bird memories lie buried in the grain and light up under the pointer. A new sprout breaks the bark at the end.</p>
+        <div class="top"><span class="no">04</span><span class="kind" data-i18n="k04">Canvas 2D · growth</span></div>
+        <h3>年轮 <span class="en" data-i18n="e04">Tree Rings</span></h3>
+        <p data-i18n="d04">A scroll-revealed cross-section of a tree: rings grow outward from the pith to the bark. Leaf, bloom, beetle, raindrop, snowflake, acorn and bird memories lie buried in the grain and light up under the pointer. A new sprout breaks the bark at the end.</p>
         <div class="foot"><span class="time">2026-12-22 19:34</span><span class="model">DeepSeek V4.1 Flash</span></div>
       </div>
     </a>
 
     <a class="card" href="daily-pages/2026-12-22/05-地心乐园.html">
-      <div class="thumb"><img src="daily-pages/2026-12-22/screenshots/05-地心乐园-1440x900.png" alt="Wonder Below — preview" loading="lazy"></div>
+      <div class="thumb"><img src="daily-pages/2026-12-22/screenshots/05-地心乐园-1440x900.png" alt="Wonder Below — preview" data-i18n-alt="a05" loading="lazy"></div>
       <div class="body">
-        <div class="top"><span class="no">05</span><span class="kind">Canvas 2D · descent</span></div>
-        <h3>地心乐园 <span class="en">Wonder Below</span></h3>
-        <p>A journey down through a luminous underground: glowworm cave, crystal hall with an underground lake, giant glowing mushrooms — until the golden heart crystal. The deeper you go, the brighter and more open it gets.</p>
+        <div class="top"><span class="no">05</span><span class="kind" data-i18n="k05">Canvas 2D · descent</span></div>
+        <h3>地心乐园 <span class="en" data-i18n="e05">Wonder Below</span></h3>
+        <p data-i18n="d05">A journey down through a luminous underground: glowworm cave, crystal hall with an underground lake, giant glowing mushrooms — until the golden heart crystal. The deeper you go, the brighter and more open it gets.</p>
         <div class="foot"><span class="time">2026-12-22 19:48</span><span class="model">DeepSeek V4.1 Flash</span></div>
       </div>
     </a>
 
     <a class="card" href="daily-pages/2026-12-22/06-山的一侧.html">
-      <div class="thumb"><img src="daily-pages/2026-12-22/screenshots/06-山的一侧-1440x900.png" alt="The Mountain's Side — preview" loading="lazy"></div>
+      <div class="thumb"><img src="daily-pages/2026-12-22/screenshots/06-山的一侧-1440x900.png" alt="The Mountain's Side — preview" data-i18n-alt="a06" loading="lazy"></div>
       <div class="body">
-        <div class="top"><span class="no">06</span><span class="kind">Canvas 2D · ascent</span></div>
-        <h3>山的一侧 <span class="en">The Mountain's Side</span></h3>
-        <p>Scroll up one flank of a mountain: roots and a spring, pine forest, a flower meadow, rock band, snow line, a sea of cloud, blue sky and the sun. Pointer = a warm sunbeam with a butterfly trailing it.</p>
+        <div class="top"><span class="no">06</span><span class="kind" data-i18n="k06">Canvas 2D · ascent</span></div>
+        <h3>山的一侧 <span class="en" data-i18n="e06">The Mountain's Side</span></h3>
+        <p data-i18n="d06">Scroll up one flank of a mountain: roots and a spring, pine forest, a flower meadow, rock band, snow line, a sea of cloud, blue sky and the sun. Pointer = a warm sunbeam with a butterfly trailing it.</p>
         <div class="foot"><span class="time">2026-12-22 19:51</span><span class="model">DeepSeek V4.1 Flash</span></div>
       </div>
     </a>
 
     <a class="card" href="daily-pages/2026-12-22/07-月轮.html">
-      <div class="thumb"><img src="daily-pages/2026-12-22/screenshots/07-月轮-1440x900.png" alt="Moon Wheel — preview" loading="lazy"></div>
+      <div class="thumb"><img src="daily-pages/2026-12-22/screenshots/07-月轮-1440x900.png" alt="Moon Wheel — preview" data-i18n-alt="a07" loading="lazy"></div>
       <div class="body">
-        <div class="top"><span class="no">07</span><span class="kind">WebGL 3D · orbit</span></div>
-        <h3>月轮 <span class="en">Moon Wheel</span></h3>
-        <p>A paper moon folded from low-poly triangles, a tilted ring and seven paper lanterns turning around it. Scroll orbits from the sunlit far side round to the dark side, close up.</p>
+        <div class="top"><span class="no">07</span><span class="kind" data-i18n="k07">WebGL 3D · orbit</span></div>
+        <h3>月轮 <span class="en" data-i18n="e07">Moon Wheel</span></h3>
+        <p data-i18n="d07">A paper moon folded from low-poly triangles, a tilted ring and seven paper lanterns turning around it. Scroll orbits from the sunlit far side round to the dark side, close up.</p>
         <div class="foot"><span class="time">2026-12-22 19:52</span><span class="model">DeepSeek V4.1 Flash</span></div>
       </div>
     </a>
 </main>
 <footer>
-  <a href="README.md">README</a> · <a href="LICENSE">MIT License</a> · <a href="daily-pages/2026-12-22/README.md">day notes</a> · <a href="https://github.com/HeZ2z/Massive">github.com/HeZ2z/Massive</a> · © 2026 hezzz
+  <a href="README.md">README</a> · <a href="LICENSE" data-i18n="f_license">MIT License</a> · <a href="daily-pages/2026-12-22/README.md" data-i18n="f_notes">day notes</a> · <a href="https://github.com/HeZ2z/Massive">github.com/HeZ2z/Massive</a> · © 2026 hezzz
 </footer>
 </div>
+<script>
+(function () {
+  var I18N = {"en":{"title":"Daily Pages — hand-coded web pieces, one a day","desc":"Massive · Daily Pages — hand-coded, zero-dependency single-file web pieces: WebGL shaders, canvas ink scrolls, procedural gardens. Preview, creation time and the model that made each one.","kicker":"Massive · daily pages · since 2026-12-22","h1":"Daily Pages","lead":"Hand-coded web pieces — a small daily practice in procedural graphics, ink and light. Single-file, zero dependencies: open a page and it runs.","meta":"7 pieces · crafted by DeepSeek V4.1 Flash in DeepSeek Harness · directed by hezzz","day":"2026-12-22 · Day 01","sub":"7 pieces · scroll / move your pointer","f_readme":"README","f_license":"MIT License","f_notes":"day notes","k01":"WebGL + Canvas · weather triptych","d01":"A lighthouse on a rock, a pier, a keeper's cottage and a sea painted live in WebGL. Scroll walks from dawn mist into a storm — low cloud, rain, lightning, breaking waves — then out to moonrise: the lighthouse beam turns across the sky, a ship sails into harbour, the tide uncovers and covers the reefs. Pointer = a warm lantern.","a01":"Tide — preview","e01":"Tide","k02":"Canvas 2D · ink handscroll","d02":"A vertical shanshui handscroll written in Chinese characters: mountains from 山 stacked in ink washes, pines from 松, cloud, rain, wind, moon, water, a boat and a pavilion as ink glyphs, with a line of Wang Wei's verse and vermilion seals. Scroll unfolds the painting; the pointer leaves ink; a click stamps a seal.","a02":"Ink Landscape — preview","e02":"Ink Landscape","k03":"Canvas 2D · lantern light","d03":"A lantern-lit night walk: from a Victorian glasshouse (moon through the panes, potted shelves, a pond with lilies) out through the arch into a wild moonlit meadow. Pointer = a lantern: the duotone world colours in and buds open inside its pool of light.","a03":"Night Bloom — preview","e03":"Night Bloom","k04":"Canvas 2D · growth","d04":"A scroll-revealed cross-section of a tree: rings grow outward from the pith to the bark. Leaf, bloom, beetle, raindrop, snowflake, acorn and bird memories lie buried in the grain and light up under the pointer. A new sprout breaks the bark at the end.","a04":"Tree Rings — preview","e04":"Tree Rings","k05":"Canvas 2D · descent","d05":"A journey down through a luminous underground: glowworm cave, crystal hall with an underground lake, giant glowing mushrooms — until the golden heart crystal. The deeper you go, the brighter and more open it gets.","a05":"Wonder Below — preview","e05":"Wonder Below","k06":"Canvas 2D · ascent","d06":"Scroll up one flank of a mountain: roots and a spring, pine forest, a flower meadow, rock band, snow line, a sea of cloud, blue sky and the sun. Pointer = a warm sunbeam with a butterfly trailing it.","a06":"The Mountain's Side — preview","e06":"The Mountain's Side","k07":"WebGL 3D · orbit","d07":"A paper moon folded from low-poly triangles, a tilted ring and seven paper lanterns turning around it. Scroll orbits from the sunlit far side round to the dark side, close up.","a07":"Moon Wheel — preview","e07":"Moon Wheel"},"zh":{"title":"每日网页 · Daily Pages — 每天用代码画出来的一点东西","desc":"Massive · 每日网页——单文件、零依赖的网页小品：WebGL 着色器、Canvas 墨字长卷、程序化花园。每件都有预览、创作时间与创作模型。","kicker":"Massive · 每日网页 · 始于 2026-12-22","h1":"每日网页","lead":"手写代码画出来的网页小品——每天一点关于程序化图形、水墨与光的练习。单文件、零依赖：打开就能跑。","meta":"7 件 · 由 DeepSeek V4.1 Flash 在 DeepSeek Harness 里创作 · hezzz 导演","day":"2026-12-22 · 第 01 天","sub":"7 件 · 滚一滚，动动鼠标","f_readme":"README","f_license":"MIT 许可","f_notes":"当日说明","k01":"WebGL + Canvas · 天气三幕","d01":"礁石上的灯塔、栈桥、守塔人的小屋，还有一片 WebGL 现场画的海。滚动从晨雾走进风暴——压低的云、雨、闪电、碎浪——再走到月出：灯塔的光束扫过天际，一艘船驶进港湾，潮水退去又涨回，礁石露出来又被没过。指针是一盏暖灯。","a01":"墨潮 — 预览","k02":"Canvas 2D · 墨字长卷","d02":"用汉字写成的竖幅山水手卷：山是层层叠叠的「山」字与湿墨，松是「松」字簇成的针叶，云、雨、风、月、水、舟、亭都是墨字；题王维「明月松间照，清泉石上流」，钤朱印数枚。滚动展开长卷，指针拖出墨痕，点击钤印。","a02":"字山水 — 预览","k03":"Canvas 2D · 提灯夜游","d03":"提灯夜游：从月光透窗的玻璃温室（盆栽架、睡莲池、垂藤）穿过拱门，走进野地月夜（满月、远山、芦苇、萤火、野花）。指针是一盏提灯——世界平时是蓝灰双色，光晕走到哪儿，哪儿才上色、花苞才开。","a03":"夜花园 — 预览","k04":"Canvas 2D · 年轮生长","d04":"滚动看一截树干的年轮：从树心一圈圈长到树皮。叶、花、甲虫、雨滴、雪花、橡果、飞鸟……藏在木纹里，烛火般的指针照到才亮起来。最后树皮上冒出一株新芽。","a04":"年轮 — 预览","k05":"Canvas 2D · 向下漫游","d05":"一路往下的发光地底：萤火虫洞、带地下湖的水晶厅、会发光的巨型蘑菇，直到金色的晶洞之心。越深越开阔，也越亮。","a05":"地心乐园 — 预览","k06":"Canvas 2D · 向上攀登","d06":"沿着一面山坡一路向上：根须与山泉、松林、野花草坡、岩壁、雪线、云海，直到蓝天与太阳。指针是一团暖阳，还有一只蝴蝶跟着。","a06":"山的一侧 — 预览","k07":"WebGL 3D · 绕月","d07":"用低多边形三角面片折成的纸月亮，一条倾斜的纸环与七盏纸灯绕着它转。滚动让镜头从远处的亮面绕到近处的暗面。","a07":"月轮 — 预览"}};
+  var html = document.documentElement;
+  var btns = Array.prototype.slice.call(document.querySelectorAll('[data-set-lang]'));
+  function apply(lang) {
+    if (!I18N[lang]) lang = 'en';
+    html.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.title = I18N[lang].title;
+    var md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute('content', I18N[lang].desc);
+    document.querySelectorAll('[data-i18n]').forEach(function (el) { var k = el.getAttribute('data-i18n'); if (I18N[lang][k] != null) el.textContent = I18N[lang][k]; });
+    document.querySelectorAll('[data-i18n-alt]').forEach(function (el) { var k = el.getAttribute('data-i18n-alt'); if (I18N[lang][k] != null) el.setAttribute('alt', I18N[lang][k]); });
+    document.querySelectorAll('[data-i18n-html]').forEach(function (el) { var k = el.getAttribute('data-i18n-html'); if (I18N[lang][k] != null) el.innerHTML = I18N[lang][k]; });
+    btns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-set-lang') === lang ? 'true' : 'false'); });
+    try { localStorage.setItem('massive.lang', lang); } catch (e) {}
+    window.__lang = lang;
+  }
+  var q = new URLSearchParams(location.search).get('lang');
+  var saved = null; try { saved = localStorage.getItem('massive.lang'); } catch (e) {}
+  var initial = q || saved || ((navigator.language || 'en').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en');
+  apply(initial);
+  btns.forEach(function (b) { b.addEventListener('click', function () { apply(b.getAttribute('data-set-lang')); }); });
+})();
+</script>
 </body>
 </html>
