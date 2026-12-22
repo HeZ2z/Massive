@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>花火 · HANABI</title>
+<link rel="icon" href="data:,">
+<style>
+  html,body{margin:0;background:#04050c;}
+  body{height:520vh;}
+  #sky{position:fixed;inset:0;z-index:0;background:radial-gradient(120% 95% at 50% 100%, #26213c 0%, #13142a 26%, #070a17 55%, #04050d 100%);}
+  #hills{position:fixed;left:0;right:0;bottom:0;height:32vh;z-index:1;pointer-events:none;}
+  #hills svg{display:block;width:100%;height:100%;}
+  #hills .lamp{animation:lamp 3.2s ease-in-out infinite;}
+  #hills .lamp:nth-child(2n){animation-delay:1.1s}
+  #hills .lamp:nth-child(3n){animation-delay:2.2s}
+  @keyframes lamp{0%,100%{opacity:.25}50%{opacity:.95}}
+  #c{position:fixed;inset:0;width:100%;height:100%;z-index:2;display:block;touch-action:pan-y;}
+  .title{position:fixed;z-index:3;left:clamp(16px,3.6vw,46px);top:clamp(14px,2.8vw,34px);pointer-events:none;color:#f4ead4;display:flex;align-items:baseline;gap:10px;text-shadow:0 0 22px rgba(255,220,150,.25);}
+  .title .jp{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-weight:700;font-size:clamp(22px,2.6vw,34px);letter-spacing:.18em;}
+  .title .en{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.42em;opacity:.62}
+  .hint{position:fixed;z-index:3;left:50%;bottom:14px;transform:translateX(-50%);color:#f4ead4;font:11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.3em;opacity:.5;pointer-events:none;animation:bob 1.8s steps(2,jump-none) infinite;white-space:nowrap;}
+  @keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,4px)}}
+  @media (prefers-reduced-motion: reduce){.hint,#hills .lamp{animation:none}}
+</style>
+</head>
+<body>
+<div id="sky"></div>
+<div id="hills" aria-hidden="true">
+  <svg viewBox="0 0 1440 260" preserveAspectRatio="none">
+    <path fill="#0a0d1b" d="M0 260 L0 166 C90 158 130 128 210 136 C290 144 330 104 410 114 C500 125 520 88 600 94 C690 101 730 138 810 132 C890 126 930 96 1010 102 C1100 109 1130 146 1220 136 C1310 126 1370 114 1440 122 L1440 260 Z"/>
+    <path fill="#02030a" d="M0 260 L0 206 C120 194 200 212 320 204 C420 198 470 218 560 212 C700 202 760 224 880 218 C1000 212 1080 228 1200 220 C1300 214 1380 208 1440 212 L1440 260 Z"/>
+    <g fill="#ffd98a">
+      <circle class="lamp" cx="242" cy="178" r="1.7"/><circle class="lamp" cx="268" cy="184" r="1.3"/>
+      <circle class="lamp" cx="590" cy="150" r="1.6"/><circle class="lamp" cx="612" cy="158" r="1.2"/>
+      <circle class="lamp" cx="1034" cy="156" r="1.7"/><circle class="lamp" cx="1058" cy="164" r="1.2"/>
+      <circle class="lamp" cx="1330" cy="172" r="1.5"/>
+    </g>
+  </svg>
+</div>
+<canvas id="c" role="img" aria-label="花火：深蓝的夜空、远山与湖面，一簇簇烟花随滚动越放越盛；点击夜空任意处，可以亲手放一朵"></canvas>
+<div class="title" aria-hidden="true"><span class="jp">花火</span><span class="en">HANABI</span></div>
+<div class="hint" aria-hidden="true">↓ · CLICK</div>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script type="module">
+import * as THREE from './vendor/three.module.js';
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+renderer.setClearColor(0x000000, 0);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 400);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const state = { energy: 0 };
+const mobile = innerWidth < 640;
+const rand = (a, b) => a + Math.random() * (b - a);
+const lerp = (a, b, t) => a + (b - a) * t;
+
+// ---------- soft round dot texture (for points & glows) ----------
+function dotTexture() {
+  const s = 64, cv = document.createElement('canvas'); cv.width = cv.height = s;
+  const g = cv.getContext('2d');
+  const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.85)');
+  gr.addColorStop(.55, 'rgba(255,255,255,.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, s, s);
+  return new THREE.CanvasTexture(cv);
+}
+const dotTex = dotTexture();
+
+// ---------- stars ----------
+const SN = mobile ? 360 : 720;
+const sp = new Float32Array(SN * 3);
+for (let i = 0; i < SN; i++) { sp[i * 3] = (Math.random() * 2 - 1) * 46; sp[i * 3 + 1] = Math.random() * 32 - 2; sp[i * 3 + 2] = -14 - Math.random() * 55; }
+const starGeo = new THREE.BufferGeometry(); starGeo.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+const starMat = new THREE.PointsMaterial({ size: .38, map: dotTex, transparent: true, opacity: .8, color: 0xcfe0ff, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true });
+scene.add(new THREE.Points(starGeo, starMat));
+
+// ---------- moon ----------
+function moonTexture() {
+  const s = 256, cv = document.createElement('canvas'); cv.width = cv.height = s; const g = cv.getContext('2d');
+  const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  gr.addColorStop(0, 'rgba(255,248,230,.95)'); gr.addColorStop(.2, 'rgba(255,244,220,.9)');
+  gr.addColorStop(.34, 'rgba(255,240,210,.55)'); gr.addColorStop(.55, 'rgba(255,236,200,.16)'); gr.addColorStop(1, 'rgba(255,236,200,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, s, s);
+  g.fillStyle = 'rgba(255,250,236,.96)'; g.beginPath(); g.arc(s / 2, s / 2, s * .17, 0, 6.2832); g.fill();
+  g.fillStyle = 'rgba(210,196,168,.35)';
+  [[.08, -.05, .035], [-.07, .06, .03], [.02, .1, .022], [-.09, -.08, .025]].forEach(c => { g.beginPath(); g.arc(s / 2 + c[0] * s, s / 2 + c[1] * s, c[2] * s, 0, 6.2832); g.fill(); });
+  return new THREE.CanvasTexture(cv);
+}
+const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: moonTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .95 }));
+moon.scale.set(9, 9, 1); scene.add(moon);
+
+// ---------- fireworks ----------
+const PAL = [[1, .83, .5], [1, .58, .42], [.5, .9, 1], [.8, .62, 1], [1, .96, .88], [.62, 1, .8], [1, .72, .86]];
+const bursts = [], rockets = [];
+let T = 0;
+function burst(x, y, z, color, speed, count, size, life, grav, drag) {
+  const geo = new THREE.BufferGeometry(); const pos = new Float32Array(count * 3);
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const mat = new THREE.PointsMaterial({ map: dotTex, size, color, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true });
+  const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; scene.add(pts);
+  const dirs = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, r = Math.sqrt(1 - u * u);
+    const sp2 = speed * (.5 + .5 * Math.sqrt(Math.random()));
+    dirs[i * 3] = Math.cos(th) * r * sp2; dirs[i * 3 + 1] = u * sp2; dirs[i * 3 + 2] = Math.sin(th) * r * sp2;
+  }
+  const b = { pts, mat, geo, pos, dirs, count, x, y, z, t0: T, life, grav, drag, size };
+  bursts.push(b); return b;
+}
+function addShell(x, y, opt) {
+  opt = opt || {};
+  const idx = opt.color != null ? opt.color : Math.floor(Math.random() * PAL.length);
+  const c = PAL[idx];
+  const col = new THREE.Color(c[0], c[1], c[2]);
+  const kind = Math.random();
+  const base = mobile ? .78 : 1;
+  if (kind < .18) { // willow — gold, long, drooping
+    const gc = new THREE.Color(1, .8, .46);
+    burst(x, y, 0, gc, 2.5 * base, Math.round(150 * base), .3, 2.9, 2.3, 1.7);
+    burst(x, y, 0, col, 3.1 * base, Math.round(90 * base), .26, 1.6, 1.7, 1.9);
+  } else if (kind < .38) { // double ring
+    burst(x, y, 0, col, 3.3 * base, Math.round(140 * base), .3, 1.9, 1.35, 1.9);
+    burst(x, y, 0, PAL[(idx + 2) % PAL.length], 2.2 * base, Math.round(90 * base), .28, 1.6, 1.3, 2.1);
+  } else if (kind < .55) { // two-tone peony
+    burst(x, y, 0, col, 3.9 * base, Math.round(170 * base), .32, 1.8, 1.4, 1.9);
+    burst(x, y, 0, new THREE.Color(1, .96, .88), 2.7 * base, Math.round(70 * base), .26, 1.2, 1.2, 2.3);
+  } else { // peony
+    burst(x, y, 0, col, rand(3.4, 4.6) * base, Math.round(200 * base), .32, rand(1.5, 2.1), 1.4, 1.9);
+  }
+  // flash ring
+  const flash = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex, color: col, transparent: true, opacity: .3, depthWrite: false, blending: THREE.AdditiveBlending }));
+  flash.position.set(x, y, .2); flash.scale.set(2, 2, 1); scene.add(flash);
+  flashes.push({ s: flash, t0: T });
+}
+const flashes = [];
+
+function launch(x, y) {
+  if (x == null) {
+    const halfW = Math.tan(camera.fov * Math.PI / 360) * camera.aspect * Math.max(6, camera.position.z - 2);
+    x = rand(-halfW * .82, halfW * .82); y = rand(2.4, 6.4);
+  }
+  // rocket trail (small Points)
+  const n = 22, geo = new THREE.BufferGeometry(); const pos = new Float32Array(n * 3); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const mat = new THREE.PointsMaterial({ map: dotTex, size: .22, color: 0xffe2ad, transparent: true, opacity: .95, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true });
+  const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; scene.add(pts);
+  rockets.push({ pts, geo, mat, x, y, t0: T, dur: rand(.55, .8), sy: -2.6 });
+}
+function updateRockets() {
+  for (let i = rockets.length - 1; i >= 0; i--) {
+    const r = rockets[i]; const p = (T - r.t0) / r.dur;
+    if (p >= 1) { scene.remove(r.pts); r.geo.dispose(); r.mat.dispose(); rockets.splice(i, 1); addShell(r.x, r.y); continue; }
+    const headY = lerp(r.sy, r.y, 1 - Math.pow(1 - Math.max(0, p), 2.2)); const headX = r.x + Math.sin(p * 9) * .12;
+    const pos = r.geo.attributes.position.array;
+    for (let k = 0; k < 22; k++) { const f = p - k * .012; const yy = lerp(r.sy, r.y, 1 - Math.pow(1 - Math.max(0, f), 2.2)); pos[k * 3] = r.x + Math.sin(f * 9) * .12 + (Math.random() - .5) * .05; pos[k * 3 + 1] = yy; pos[k * 3 + 2] = 0; }
+    r.geo.attributes.position.needsUpdate = true;
+    r.mat.opacity = .9;
+  }
+}
+function updateBursts() {
+  for (let i = bursts.length - 1; i >= 0; i--) {
+    const b = bursts[i]; const age = T - b.t0;
+    if (age < 0) continue;
+    if (age > b.life) { scene.remove(b.pts); b.geo.dispose(); b.mat.dispose(); bursts.splice(i, 1); continue; }
+    const pos = b.pos;
+    for (let k = 0; k < b.count; k++) {
+      const kk = (1 - Math.exp(-age * b.drag)) / b.drag;
+      pos[k * 3] = b.x + b.dirs[k * 3] * kk;
+      pos[k * 3 + 1] = b.y + b.dirs[k * 3 + 1] * kk - .5 * b.grav * age * age;
+      pos[k * 3 + 2] = b.z + b.dirs[k * 3 + 2] * kk;
+    }
+    b.geo.attributes.position.needsUpdate = true;
+    const o = Math.max(0, 1 - age / b.life);
+    b.mat.opacity = Math.pow(o, .85) * .85;
+    b.mat.size = b.size * (.7 + .3 * Math.exp(-age * 2.6));
+  }
+  for (let i = flashes.length - 1; i >= 0; i--) {
+    const f = flashes[i]; const age = T - f.t0;
+    if (age > .45) { scene.remove(f.s); f.s.material.dispose(); flashes.splice(i, 1); continue; }
+    f.s.material.opacity = .3 * Math.pow(Math.max(0, 1 - age / .45), 2);
+    const sc = 2 + age * 7; f.s.scale.set(sc, sc, 1);
+  }
+}
+
+// ---------- scroll → energy (GSAP ScrollTrigger) ----------
+if (window.gsap && window.ScrollTrigger) {
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.to(state, { energy: 1, ease: 'none', scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: .8 } });
+  gsap.from('.title', { opacity: 0, y: -10, duration: 1.4, delay: .25, ease: 'power2.out' });
+}
+
+// ---------- pointer: click to launch ----------
+const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2();
+const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+function shootAt(cx, cy) {
+  ndc.x = (cx / innerWidth) * 2 - 1; ndc.y = -(cy / innerHeight) * 2 + 1;
+  ray.setFromCamera(ndc, camera);
+  const hit = new THREE.Vector3();
+  if (ray.ray.intersectPlane(plane, hit)) launch(THREE.MathUtils.clamp(hit.x, -9, 9), THREE.MathUtils.clamp(hit.y, 1.8, 8.2));
+}
+canvas.addEventListener('pointerdown', e => { shootAt(e.clientX, e.clientY); });
+let mx = 0, my = 0;
+addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, { passive: true });
+
+// ---------- resize / camera ----------
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  const halfW = Math.tan(camera.fov * Math.PI / 360) * camera.aspect * 30;
+  moon.position.set(Math.min(6.2, halfW * .62), 6.4, -30);
+}
+addEventListener('resize', resize);
+resize();
+
+// reduced-motion: a few frozen bursts (no timers, T stays 0)
+if (RM) { burst(-2, 4.6, 0, new THREE.Color(PAL[1][0], PAL[1][1], PAL[1][2]), 3.6, 200, .32, 3, 1.4, 1.9); burst(3, 5.6, 0, new THREE.Color(1, .83, .5), 3.0, 150, .3, 3, 1.4, 1.9); }
+
+// ---------- loop ----------
+let last = performance.now(), sinceBurst = 0, started = false;
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (document.hidden) { last = now; return; }
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (!RM) {
+    T += dt;
+    sinceBurst += dt;
+    const gap = lerp(1.9, .42, state.energy);
+    if (sinceBurst >= gap) {
+      sinceBurst = 0;
+      launch();
+      if (Math.random() < state.energy * .80) launch();
+    }
+  }
+  // camera drifts with pointer & energy
+  const e = state.energy;
+  camera.position.x = mx * .9 + Math.sin(T * .06) * .5;
+  camera.position.y = lerp(1.5, 2.3, e) + (-my) * .5;
+  camera.position.z = lerp(15.5, 12.6, e);
+  camera.lookAt(.0, lerp(2.9, 4.3, e), 0);
+  starMat.opacity = .65 + .18 * Math.sin(T * .9);
+  moon.material.opacity = .88 + .08 * Math.sin(T * .4);
+  updateRockets();
+  updateBursts();
+  renderer.render(scene, camera);
+  window.__hanabi = { energy: e, T: T, bursts: bursts.length, fire: (x, y) => launch(x, y) };
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -16,7 +16,7 @@ The catalogue is bilingual — use the **EN / 中文** switch at the top right. 
 
 ## Day 01 · 2026-12-22
 
-6 pieces — scroll for time, move the pointer to touch the world.
+8 pieces — scroll for time, move the pointer to touch the world.
 
 | # | Work | Medium | What it is | Crafted | Model |
 | --- | --- | --- | --- | --- | --- |
@@ -28,7 +28,7 @@ The catalogue is bilingual — use the **EN / 中文** switch at the top right. 
 | 06 | **[山的一侧 · The Mountain's Side](daily-pages/2026-12-22/06-山的一侧.html)** | Canvas 2D · ascent | Scroll up one flank of a mountain: roots and a spring, pine forest, a flower meadow, rock band, snow line, a sea of cloud, blue sky and the sun. Pointer = a warm sunbeam with a butterfly trailing it. | 2026-12-22 19:51 | DeepSeek V4.1 Flash |
 | 07 | **[月轮 · Moon Wheel](daily-pages/2026-12-22/07-月轮.html)** | WebGL 3D · orbit | A paper moon folded from low-poly triangles, a tilted ring and seven paper lanterns turning around it. Scroll orbits from the sunlit far side round to the dark side, close up. | 2026-12-22 19:52 | DeepSeek V4.1 Flash |
 
-**Tooling is open.** Day 01 is vanilla single-file by choice — but from Day 02 on any front-end library or framework is fair game. See [CONTRIBUTING.md](CONTRIBUTING.md).
+**Tooling is open.** Day 01 is mostly vanilla single-file by choice — but **08 花火** is built with **Three.js r160 + GSAP 3.12 (ScrollTrigger)**, vendored in `daily-pages/2026-12-22/vendor/`. From Day 02 on any front-end library or framework is fair game. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Every piece is interactive:
 
@@ -39,6 +39,8 @@ Every piece is interactive:
 - **05 · Wonder Below** — descend through glowworms, crystal halls, a lake and glowing mushrooms to the golden heart of the cave.
 - **06 · The Mountain's Side** — climb from roots and a spring through forest, meadow, rock, snowline and cloud to the sun; pointer is a sunbeam and a butterfly.
 - **07 · Moon Wheel** — orbit a low-poly paper moon and its ring of lanterns from the lit side to the dark side.
+- **08 · Hanabi** — Three.js + GSAP: scroll raises the fireworks show, click the sky to launch a shell; camera drifts, rockets rise, peonies / willows / double rings bloom.
+| 08 | **[花火 · Hanabi](daily-pages/2026-12-22/08-花火.html)** | Three.js + GSAP · fireworks night | A night sky over distant hills built with Three.js and driven by GSAP ScrollTrigger. Scroll turns the evening up: shells rise, bloom and fall faster and brighter, the camera drifts in; click anywhere in the sky to launch your own shell. | 2026-12-22 21:08 | DeepSeek V4.1 Flash |
 
 ## How to view
 
@@ -56,7 +58,7 @@ Each piece is also just a file: open `daily-pages/2026-12-22/<name>.html` direct
 
 ## What makes a page
 
-- **Anything goes, from Day 02 on.** Day 01 happened to be vanilla — single file, zero dependencies, inline CSS + JS, no libraries, no web fonts, no images. But the brief now allows **any front-end libraries, components and frameworks**: Three.js, React/R3F, GSAP, p5.js, PixiJS, D3, Matter.js, Tone.js, Lenis, shader libs, webfonts… If a build tool is used, ship the runnable output next to the piece. Whatever fits the idea.
+- **Tech is open.** Day 01's first seven are vanilla single-file, zero dependencies, inline CSS + JS (no libraries, no web fonts, no images) — and **08 花火** uses Three.js + GSAP, vendored locally. The brief allows **any front-end libraries, components and frameworks**: Three.js, React/R3F, GSAP, p5.js, PixiJS, D3, Matter.js, Tone.js, Lenis, shader libs, webfonts… If a build tool is used, ship the runnable output next to the piece. Whatever fits the idea.
 - **Scroll is the time axis.** `p = scrollY / (scrollHeight − innerHeight)`, eased to progress with a time-based exponential damp (`cur += (goal − cur) · (1 − e^(−dt·11))`), so 60/90/120 Hz feel the same. Ambient motion runs at rest.
 - **Pointer is a tool.** A lantern, a brush, a beam, a sunbeam — never just parallax.
 - **Tested.** Chrome (Playwright), 1440×900 desktop + 390×844 phone: no console errors, no horizontal overflow. `prefers-reduced-motion` gets a static frame and no easing.
@@ -78,6 +80,8 @@ CONTRIBUTING.md
 daily-pages/
   2026-12-22/                  Day 01
     01-墨潮.html … 07-月轮.html  the pieces (single-file HTML)
+    08-花火.html                bonus piece — Three.js + GSAP
+    vendor/                    three.module.js, gsap.min.js, ScrollTrigger.min.js (licenses in vendor/README.md)
     screenshots/               1440×900 + 390×844 previews
     index.html                 day gallery
     README.md                  day notes

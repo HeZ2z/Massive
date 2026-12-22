@@ -13,6 +13,7 @@ Seven hand-coded, single-file web pieces. Scroll for time, move the pointer to t
 | 05 | [地心乐园 · Wonder Below](05-地心乐园.html) | Canvas 2D · descent | A journey down through a luminous underground: glowworm cave, crystal hall with an underground lake, giant glowing mushrooms — until the golden heart crystal. The deeper you go, the brighter and more open it gets. |
 | 06 | [山的一侧 · The Mountain's Side](06-山的一侧.html) | Canvas 2D · ascent | Scroll up one flank of a mountain: roots and a spring, pine forest, a flower meadow, rock band, snow line, a sea of cloud, blue sky and the sun. Pointer = a warm sunbeam with a butterfly trailing it. |
 | 07 | [月轮 · Moon Wheel](07-月轮.html) | WebGL 3D · orbit | A paper moon folded from low-poly triangles, a tilted ring and seven paper lanterns turning around it. Scroll orbits from the sunlit far side round to the dark side, close up. |
+| 08 | [花火 · Hanabi](08-花火.html) | Three.js + GSAP · fireworks night | A night sky over distant hills: scroll turns the fireworks up, click the sky to launch a shell. Built with Three.js r160 + GSAP ScrollTrigger (vendored in `vendor/`). |
 
 ## Notes
 
