@@ -4,7 +4,7 @@ Thanks for looking! This is primarily a personal daily practice, but issues and 
 
 ## Ground rules for a piece
 
-- **Single file, zero dependencies** — inline CSS + JS in one `.html`; no libraries, web fonts, images or network requests.
+- **Tech is open** — vanilla single-file HTML is fine, but any front-end libraries/components/frameworks are welcome (Three.js, React, GSAP, p5.js, shaders …). If you use a build step, commit the runnable output alongside the piece. (Day 01 is vanilla by choice, not by rule.)
 - **Scroll is time, pointer is a tool** — the scroll progress `p = scrollY / (scrollHeight − innerHeight)` should shape the journey; the pointer should do something that matters.
 - **Be a piece, not a template** — a clear subject and point of view; no lorem, no dashboard, no landing-page copy.
 - **Tested in Chrome** at 1440×900 and 390×844: no console errors, no horizontal overflow. Honour `prefers-reduced-motion`.

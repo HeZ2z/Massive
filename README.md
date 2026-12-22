@@ -28,6 +28,8 @@ The catalogue is bilingual — use the **EN / 中文** switch at the top right. 
 | 06 | **[山的一侧 · The Mountain's Side](daily-pages/2026-12-22/06-山的一侧.html)** | Canvas 2D · ascent | Scroll up one flank of a mountain: roots and a spring, pine forest, a flower meadow, rock band, snow line, a sea of cloud, blue sky and the sun. Pointer = a warm sunbeam with a butterfly trailing it. | 2026-12-22 19:51 | DeepSeek V4.1 Flash |
 | 07 | **[月轮 · Moon Wheel](daily-pages/2026-12-22/07-月轮.html)** | WebGL 3D · orbit | A paper moon folded from low-poly triangles, a tilted ring and seven paper lanterns turning around it. Scroll orbits from the sunlit far side round to the dark side, close up. | 2026-12-22 19:52 | DeepSeek V4.1 Flash |
 
+**Tooling is open.** Day 01 is vanilla single-file by choice — but from Day 02 on any front-end library or framework is fair game. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 Every piece is interactive:
 
 - **01 · Tide** — scroll dawn → storm → moonrise; the beam sweeps, a ship sails in, the tide moves; the pointer is a lantern.
@@ -54,7 +56,7 @@ Each piece is also just a file: open `daily-pages/2026-12-22/<name>.html` direct
 
 ## What makes a page
 
-- **One file, zero dependencies.** Inline CSS + JS. No libraries, no web fonts, no images, no network requests. Chinese text uses the system's own Songti/Kaiti serif.
+- **Anything goes, from Day 02 on.** Day 01 happened to be vanilla — single file, zero dependencies, inline CSS + JS, no libraries, no web fonts, no images. But the brief now allows **any front-end libraries, components and frameworks**: Three.js, React/R3F, GSAP, p5.js, PixiJS, D3, Matter.js, Tone.js, Lenis, shader libs, webfonts… If a build tool is used, ship the runnable output next to the piece. Whatever fits the idea.
 - **Scroll is the time axis.** `p = scrollY / (scrollHeight − innerHeight)`, eased to progress with a time-based exponential damp (`cur += (goal − cur) · (1 − e^(−dt·11))`), so 60/90/120 Hz feel the same. Ambient motion runs at rest.
 - **Pointer is a tool.** A lantern, a brush, a beam, a sunbeam — never just parallax.
 - **Tested.** Chrome (Playwright), 1440×900 desktop + 390×844 phone: no console errors, no horizontal overflow. `prefers-reduced-motion` gets a static frame and no easing.
