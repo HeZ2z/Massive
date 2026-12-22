@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>纸牌屋 · HOUSE OF CARDS — Daily Pages 12.22</title>
+<meta name="description" content="Daily Pages 12.22 — 方格桌布、暖灯，一张用 Matter.js 真物理搭起来的纸牌屋。滚动发牌，拖倒一张，再重新搭起来。">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --ink:#2a1c15; --red:#bb3a2b;
+    --mono:ui-monospace,"SFMono-Regular","SF Mono",Menlo,Consolas,monospace;
+    --cn:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","SimSun",serif;
+    --en:"Didot","Bodoni 72","Baskerville","Iowan Old Style","Times New Roman",serif;
+  }
+  html{background:#eadbc2}
+  html,body{margin:0;padding:0}
+  html{overscroll-behavior-y:none}
+  body{
+    height:640vh;
+    background:#f8eedb;
+    color:var(--ink);
+    overflow-x:hidden;
+    overscroll-behavior-y:none;
+    -webkit-font-smoothing:antialiased;
+    -webkit-tap-highlight-color:transparent;
+    user-select:none;-webkit-user-select:none;
+  }
+  /* ---- the gingham tablecloth ---- */
+  #cloth{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-color:#f7ecd8;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(189,57,43,.40) 0 52px, transparent 52px 104px),
+      repeating-linear-gradient(90deg, rgba(189,57,43,.40) 0 52px, transparent 52px 104px);
+    background-position:50% 46%;
+  }
+  #glow{
+    position:fixed;inset:0;z-index:1;pointer-events:none;will-change:opacity;
+    background:
+      radial-gradient(ellipse 46% 48% at 53% 38%, rgba(255,238,203,.68) 0%, rgba(255,230,190,.28) 42%, rgba(255,222,172,0) 72%),
+      radial-gradient(ellipse 80% 40% at 30% 92%, rgba(255,222,170,.20) 0%, rgba(255,222,170,0) 70%);
+  }
+  #grain{
+    position:fixed;inset:0;z-index:5;pointer-events:none;opacity:.5;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='220' height='220' filter='url(%23n)' opacity='.28'/></svg>");
+    background-size:220px 220px;
+    mix-blend-mode:multiply;
+  }
+  #vignette{
+    position:fixed;inset:0;z-index:3;pointer-events:none;
+    background:
+      radial-gradient(125% 115% at 50% 40%, rgba(58,22,12,0) 48%, rgba(54,20,10,.16) 78%, rgba(36,12,6,.42) 100%),
+      linear-gradient(180deg, rgba(46,18,10,.10) 0%, rgba(46,18,10,0) 16%, rgba(46,18,10,0) 82%, rgba(40,14,8,.16) 100%);
+  }
+  #frame{
+    position:fixed;inset:clamp(8px,1.1vw,15px);z-index:4;pointer-events:none;
+    border:1.5px dashed rgba(86,38,24,.32);border-radius:3px;
+  }
+  #stage{
+    position:fixed;left:0;top:0;width:100%;height:100%;display:block;z-index:2;
+    touch-action:pan-y;cursor:default;outline:none;
+  }
+  #stage:focus-visible{outline:2px dashed rgba(62,28,16,.5);outline-offset:-9px;border-radius:3px}
+  /* ---- the lamp ---- */
+  .lamp{
+    position:fixed;left:53%;top:0;width:150px;height:124px;z-index:4;pointer-events:none;
+    transform:translateX(-50%);
+  }
+  .lamp-in{position:absolute;inset:0;transform-origin:50% 0;animation:sway 9s ease-in-out infinite}
+  .lamp .cord{position:absolute;left:50%;top:-4px;width:2px;height:50px;margin-left:-1px;background:linear-gradient(#2b1d16,#4b3326 70%,#2b1d16)}
+  .lamp .shade{
+    position:absolute;left:0;top:42px;width:100%;height:56px;
+    background:linear-gradient(90deg,#172a23 0%,#2f4a3d 26%,#456353 46%,#395445 62%,#22382e 82%,#16271f 100%);
+    clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);
+    border-radius:0 0 46% 46% / 0 0 18% 18%;
+    box-shadow:0 10px 16px rgba(42,16,8,.22);
+  }
+  .lamp .shade::after{
+    content:"";position:absolute;left:7%;right:7%;bottom:0;height:7px;
+    background:radial-gradient(ellipse at 50% 12%, rgba(255,233,186,.95) 0%, rgba(255,216,150,.55) 42%, rgba(255,206,130,0) 76%);
+    border-radius:50%;filter:blur(.6px);
+  }
+  .lamp .bulb{
+    position:absolute;left:50%;top:88px;width:30px;height:30px;margin-left:-15px;border-radius:50%;
+    background:radial-gradient(circle at 50% 42%, #fff9e6 0%, #ffe2a4 32%, rgba(255,198,112,.6) 56%, rgba(255,180,90,0) 74%);
+    filter:blur(1.4px);
+  }
+  @keyframes sway{0%,100%{transform:rotate(-.55deg)}50%{transform:rotate(.6deg)}}
+  /* ---- type ---- */
+  .mast{position:fixed;left:clamp(20px,3.5vw,52px);top:clamp(20px,3.4vw,40px);z-index:6;pointer-events:none}
+  .eyebrow{
+    display:flex;align-items:center;gap:.85em;margin:0 0 15px;
+    font:500 10px/1 var(--mono);letter-spacing:.34em;text-transform:uppercase;color:rgba(42,28,21,.76);
+  }
+  .eyebrow .dia{display:block;width:6px;height:6px;background:var(--red);transform:rotate(45deg);flex:none}
+  .eyebrow .rule{display:block;width:26px;height:1px;background:currentColor;opacity:.55;flex:none}
+  h1{margin:0;display:flex;align-items:flex-end;gap:clamp(10px,1vw,18px);font-weight:400}
+  h1 .cn{
+    font-family:var(--cn);font-weight:900;font-size:clamp(42px,5vw,76px);line-height:.94;
+    letter-spacing:.07em;color:var(--ink);text-shadow:0 1px 0 rgba(255,250,236,.5);
+  }
+  h1 .en{
+    font-family:var(--en);font-size:clamp(10px,.95vw,13px);font-weight:400;
+    letter-spacing:.30em;line-height:1.55;text-transform:uppercase;color:rgba(42,28,21,.68);
+    padding-bottom:.42em;white-space:nowrap;
+  }
+  .hint{
+    position:fixed;left:50%;bottom:clamp(16px,3.2vh,30px);transform:translateX(-50%);z-index:7;
+    margin:0;padding:9px 18px 8px;border:1px solid rgba(62,28,18,.26);border-radius:999px;
+    background:rgba(253,246,233,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    color:rgba(42,26,18,.84);font:500 12px/1.2 var(--cn);letter-spacing:.22em;white-space:nowrap;
+    pointer-events:none;box-shadow:0 6px 22px rgba(70,26,12,.08);
+  }
+  .hint::before{content:"◆";color:var(--red);font-size:.58em;margin-right:.95em;vertical-align:.16em}
+  .meter{
+    position:fixed;right:clamp(18px,2.8vw,42px);top:50%;transform:translateY(-50%);z-index:6;
+    display:flex;flex-direction:column;gap:9px;pointer-events:none;
+  }
+  .meter i{
+    display:block;width:7px;height:7px;margin:0 auto;transform:rotate(45deg);
+    border:1.2px solid rgba(55,27,18,.42);background:transparent;
+    transition:background .28s ease,border-color .28s ease,transform .28s ease;
+  }
+  .meter i.on{background:var(--red);border-color:var(--red);transform:rotate(45deg) scale(1.16)}
+  @media (max-width:760px){
+    #cloth{
+      background-image:
+        repeating-linear-gradient(0deg, rgba(189,57,43,.40) 0 34px, transparent 34px 68px),
+        repeating-linear-gradient(90deg, rgba(189,57,43,.40) 0 34px, transparent 34px 68px);
+    }
+    .mast{left:18px;top:20px}
+    .eyebrow{font-size:9px;letter-spacing:.26em;gap:.7em;margin-bottom:11px}
+    .eyebrow .rule{width:16px}
+    h1 .cn{font-size:46px}
+    h1 .en{font-size:9px;letter-spacing:.25em;padding-bottom:.55em}
+    .hint{font-size:11px;letter-spacing:.15em;padding:8px 14px 7px;bottom:16px}
+    .lamp{left:auto;right:4px;top:-4px;transform:scale(.6);transform-origin:top right}
+    .meter{display:none}
+  }
+  @media (max-width:380px){h1 .cn{font-size:40px}.hint{letter-spacing:.08em;padding:8px 12px 7px}}
+  @media (prefers-reduced-motion: reduce){
+    .lamp-in{animation:none}
+    .meter i{transition:none}
+  }
+</style>
+</head>
+<body>
+<div id="cloth" aria-hidden="true"></div>
+<div id="glow" aria-hidden="true"></div>
+<div id="grain" aria-hidden="true"></div>
+<div id="vignette" aria-hidden="true"></div>
+<div id="frame" aria-hidden="true"></div>
+<div class="lamp" aria-hidden="true"><div class="lamp-in"><i class="cord"></i><i class="shade"></i><i class="bulb"></i></div></div>
+<canvas id="stage" role="img" tabindex="0" aria-label="方格桌布与一盏暖灯下，纸牌屋即将开始搭建。向下滚动，纸牌会一张张飞来，垒成一座三层纸牌屋。"></canvas>
+<header class="mast">
+  <p class="eyebrow"><span class="dia"></span><span>Daily Pages</span><span class="rule"></span><span>12 / 22</span></p>
+  <h1><span class="cn">纸牌屋</span><span class="en">House of<br>Cards</span></h1>
+</header>
+<div class="meter" id="meter" aria-hidden="true"></div>
+<p class="hint" id="hint" role="status" aria-live="polite">向下滚动 · 发牌</p>
+<script src="./vendor/gsap.min.js"></script>
+<script src="./vendor/cards/matter.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const gsap = window.gsap, M = window.Matter;
+  if (!gsap || !M) return;
+  const Engine = M.Engine, Composite = M.Composite, Bodies = M.Bodies, Body = M.Body, Constraint = M.Constraint;
+
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+  const hintEl = document.getElementById('hint');
+  const meterEl = document.getElementById('meter');
+  const glowEl = document.getElementById('glow');
+  const reduceQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const fineQ = window.matchMedia('(pointer: fine)');
+  let reduced = reduceQ.matches;
+  let pointerFine = fineQ.matches;
+
+  const N = 18, RATIO = 0.62, TH = 10.5 * Math.PI / 180;
+  const T0 = 0.05, T1 = 0.80, STEP = 1000 / 60, TAU = Math.PI * 2;
+
+  let W = 0, H = 0, DPR = 1, wide = false, cx = 0, floorY = 0, L = 0, Wc = 0, d = 0, h = 0, D = 0;
+  let deckX = 0, deckY = 0, strays = [], THRESH = [];
+  let engine = null, world = null;
+  let cards = [], fading = [], builtCount = 0, gen = 0;
+  let mode = 'scroll', targetP = 0, smoothP = 0;
+  let rafId = 0, running = false, lastT = 0, acc = 0, restTimer = 0, restStart = 0, replayTL = null;
+  let drag = null, grab = null, tap = null, collapseAt = 0, collapsedAt = 0, touchStartY = null;
+  let sprites = { face: null, back: null }, marks = [], dust = [], groundSprite = null, groundW = 0, groundH = 0;
+  let hintShown = '', cursorShown = '', meterShown = -1, labelShown = '', stateKey = '';
+  let fpsAvg = 60;
+  let time0 = performance.now();
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const getProgress = () => clamp(window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight), 0, 1);
+
+  /* ---------- layout ---------- */
+  function computeLayout() {
+    W = window.innerWidth; H = window.innerHeight;
+    wide = W >= 760;
+    cx = wide ? W * 0.53 : W * 0.5;
+    floorY = H * (wide ? 0.835 : 0.83);
+    const edge = wide ? W * 0.14 : W * 0.045;
+    const topPad = wide ? 160 : 158;
+    L = Math.min((W - edge * 2) / 3.26, (floorY - topPad) / 4.815);
+    L = clamp(L, 52, 132);
+    Wc = L * RATIO;
+    d = Wc * Math.cos(TH) + L * Math.sin(TH);
+    h = L * Math.cos(TH);
+    D = d * 1.06;
+    DPR = Math.min(window.devicePixelRatio || 1, wide ? 1.5 : 1.35);
+    THRESH = Array.from({ length: N }, (_, i) => T0 + (T1 - T0) * i / (N - 1));
+    deckX = cx - 2.55 * L; deckY = floorY + 0.10 * L;
+    strays = wide ? [
+      { x: cx + 2.12 * L, y: floorY + 0.03 * L, a: 0.27, face: false },
+      { x: cx + 2.44 * L, y: floorY + 0.15 * L, a: -0.36, face: true }
+    ] : [];
+  }
+
+  function sizeCanvas() {
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+
+  /* ---------- card artwork ---------- */
+  function rr(c, x, y, w, hh, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + hh, r);
+    c.arcTo(x + w, y + hh, x, y + hh, r);
+    c.arcTo(x, y + hh, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+  function diamondPath(c, x, y, rx, ry) {
+    c.beginPath(); c.moveTo(x, y - ry); c.lineTo(x + rx, y); c.lineTo(x, y + ry); c.lineTo(x - rx, y); c.closePath();
+  }
+
+  function makeCardSprite(isFace) {
+    const cv = document.createElement('canvas');
+    cv.width = Math.ceil((Wc + 4) * DPR); cv.height = Math.ceil((L + 4) * DPR);
+    const c = cv.getContext('2d');
+    c.scale(DPR, DPR); c.translate(2, 2);
+    const w = Wc, hh = L, rad = Math.max(3, L * 0.058);
+
+    c.save(); rr(c, 0, 0, w, hh, rad); c.clip();
+    if (isFace) {
+      const g = c.createLinearGradient(0, 0, w * 0.5, hh);
+      g.addColorStop(0, '#fdfaf0'); g.addColorStop(0.5, '#fbf5e7'); g.addColorStop(1, '#f2e9d6');
+      c.fillStyle = g; c.fillRect(0, 0, w, hh);
+      c.globalAlpha = 0.035; c.strokeStyle = '#6e5032'; c.lineWidth = 0.7;
+      for (let i = 0; i < 14; i++) {
+        const yy = (i + 0.5) * hh / 14;
+        c.beginPath(); c.moveTo(w * 0.06, yy); c.lineTo(w * 0.94, yy + (i % 2 ? 0.7 : -0.7)); c.stroke();
+      }
+      c.globalAlpha = 1;
+    } else {
+      const g = c.createLinearGradient(w * 0.1, 0, w * 0.9, hh);
+      g.addColorStop(0, '#d04a37'); g.addColorStop(0.45, '#c13b2d'); g.addColorStop(1, '#a82e23');
+      c.fillStyle = g; c.fillRect(0, 0, w, hh);
+      c.strokeStyle = 'rgba(250,228,198,.09)'; c.lineWidth = 1;
+      const sp = Math.max(6.5, w * 0.16);
+      for (let k = -hh; k < w + hh; k += sp) {
+        c.beginPath(); c.moveTo(k, 0); c.lineTo(k + hh, hh); c.stroke();
+        c.beginPath(); c.moveTo(k, hh); c.lineTo(k + hh, 0); c.stroke();
+      }
+    }
+    c.restore();
+
+    if (isFace) {
+      const ink = 'rgba(43,30,23,.92)';
+      const p1 = w * 0.060;
+      rr(c, p1, p1, w - 2 * p1, hh - 2 * p1, rad * 0.62); c.strokeStyle = ink; c.lineWidth = Math.max(1.05, w * 0.022); c.stroke();
+      const p2 = w * 0.108;
+      rr(c, p2, p2, w - 2 * p2, hh - 2 * p2, rad * 0.34); c.strokeStyle = 'rgba(43,30,23,.28)'; c.lineWidth = 0.75; c.stroke();
+      const fs = Math.round(hh * 0.135);
+      c.fillStyle = '#b63428'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = '700 ' + fs + 'px Didot, "Bodoni 72", Baskerville, "Times New Roman", serif';
+      const ix = w * 0.222, iy = hh * 0.132;
+      c.fillText('A', ix, iy);
+      diamondPath(c, ix, iy + fs * 1.0, fs * 0.20, fs * 0.31); c.fill();
+      c.save(); c.translate(w, hh); c.rotate(Math.PI);
+      c.fillText('A', ix, iy);
+      diamondPath(c, ix, iy + fs * 1.0, fs * 0.20, fs * 0.31); c.fill();
+      c.restore();
+      const px = w * 0.5, py = hh * 0.5, rx = w * 0.305, ry = hh * 0.178;
+      diamondPath(c, px, py, rx, ry);
+      const pg = c.createLinearGradient(0, py - ry, 0, py + ry);
+      pg.addColorStop(0, '#cf4837'); pg.addColorStop(1, '#b13125'); c.fillStyle = pg; c.fill();
+      c.strokeStyle = 'rgba(43,30,23,.22)'; c.lineWidth = 0.8; diamondPath(c, px, py, rx + w * 0.015, ry + w * 0.02); c.stroke();
+      c.strokeStyle = 'rgba(251,240,220,.6)'; c.lineWidth = Math.max(0.9, w * 0.018); diamondPath(c, px, py, rx * 0.78, ry * 0.78); c.stroke();
+      c.fillStyle = 'rgba(43,30,23,.42)';
+      diamondPath(c, w * 0.5, hh * 0.262, w * 0.026, w * 0.042); c.fill();
+      c.save(); c.translate(0, hh); c.scale(1, -1);
+      diamondPath(c, w * 0.5, hh * 0.262, w * 0.026, w * 0.042); c.fill();
+      c.restore();
+      rr(c, 1, 1, w - 2, hh - 2, rad); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1; c.stroke();
+    } else {
+      const cream = 'rgba(250,235,211,.92)';
+      const p1 = w * 0.082;
+      rr(c, p1, p1, w - 2 * p1, hh - 2 * p1, rad * 0.56); c.strokeStyle = cream; c.lineWidth = Math.max(1, w * 0.022); c.stroke();
+      const p2 = p1 + w * 0.055;
+      rr(c, p2, p2, w - 2 * p2, hh - 2 * p2, rad * 0.3); c.strokeStyle = 'rgba(250,235,211,.32)'; c.lineWidth = 0.75; c.stroke();
+      const mx = w * 0.5, my = hh * 0.5;
+      c.strokeStyle = cream; c.lineWidth = Math.max(1.15, w * 0.026);
+      diamondPath(c, mx, my, w * 0.33, hh * 0.30); c.stroke();
+      c.strokeStyle = 'rgba(250,235,211,.42)'; c.lineWidth = 0.85;
+      diamondPath(c, mx, my, w * 0.235, hh * 0.215); c.stroke();
+      c.fillStyle = cream; diamondPath(c, mx, my, w * 0.13, hh * 0.108); c.fill();
+      c.fillStyle = '#b23226'; diamondPath(c, mx, my, w * 0.062, hh * 0.052); c.fill();
+      c.fillStyle = 'rgba(250,235,211,.8)';
+      [[0.255, 0.185], [0.745, 0.185], [0.255, 0.815], [0.745, 0.815]].forEach(function (p) {
+        diamondPath(c, w * p[0], hh * p[1], w * 0.05, w * 0.082); c.fill();
+      });
+      rr(c, 1, 1, w - 2, hh - 2, rad); c.strokeStyle = 'rgba(80,20,14,.35)'; c.lineWidth = 1; c.stroke();
+    }
+    return cv;
+  }
+
+  function makeSprites() { sprites = { face: makeCardSprite(true), back: makeCardSprite(false) }; }
+
+  function buildGround() {
+    const cw = Math.ceil(4.3 * L * DPR), ch = Math.ceil(1.5 * L * DPR);
+    const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+    const c = cv.getContext('2d');
+    c.scale(DPR, DPR); c.translate(2.15 * L, 0.75 * L); c.scale(1, 0.26);
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, 2.05 * L);
+    g.addColorStop(0, 'rgba(64,22,12,.50)'); g.addColorStop(0.45, 'rgba(64,22,12,.30)');
+    g.addColorStop(0.8, 'rgba(64,22,12,.08)'); g.addColorStop(1, 'rgba(64,22,12,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, 2.05 * L, 0, TAU); c.fill();
+    groundSprite = cv; groundW = 4.3 * L; groundH = 1.5 * L;
+  }
+
+  function makeDust() {
+    dust = [];
+    const n = W < 700 ? 13 : 26;
+    for (let i = 0; i < n; i++) {
+      dust.push({
+        x: W * (0.16 + 0.68 * Math.random()), y: H * (0.08 + 0.78 * Math.random()),
+        r: 0.7 + 1.5 * Math.random(), ph: Math.random() * TAU, sp: 0.25 + 0.55 * Math.random(),
+        ax: 8 + 18 * Math.random(), ay: 5 + 15 * Math.random(), a: 0.14 + 0.34 * Math.random()
+      });
+    }
+  }
+
+  /* ---------- physics world ---------- */
+  function createWorld() {
+    engine = Engine.create({ enableSleeping: false, positionIterations: 8, velocityIterations: 6, constraintIterations: 2 });
+    engine.gravity.y = 1;
+    world = engine.world;
+    Composite.add(world, [
+      Bodies.rectangle(cx, floorY + 50, W * 5 + 2000, 100, { isStatic: true, friction: 1, restitution: 0 }),
+      Bodies.rectangle(-5, H * 1.5, 110, H * 8, { isStatic: true, friction: 0.3, restitution: 0.2 }),
+      Bodies.rectangle(W + 5, H * 1.5, 110, H * 8, { isStatic: true, friction: 0.3, restitution: 0.2 })
+    ]);
+  }
+
+  function buildSpecs() {
+    const dyd = Wc / 2 * Math.sin(TH) + L / 2 * Math.cos(TH);
+    const list = [];
+    function pair(ax, base) {
+      list.push({ x: ax - d / 2, y: base - dyd, angle: TH, rot: 0, face: true, kind: 'lean' });
+      list.push({ x: ax + d / 2, y: base - dyd, angle: -TH, rot: 0, face: false, kind: 'lean' });
+    }
+    const xs1 = [cx - D, cx, cx + D];
+    xs1.forEach(function (x) { pair(x, floorY); });
+    let capY = floorY - h - Wc / 2;
+    xs1.forEach(function (x) { list.push({ x: x, y: capY, angle: 0, rot: Math.PI / 2, face: false, kind: 'cap' }); });
+    let top = capY - Wc / 2;
+    const xs2 = [cx - D / 2, cx + D / 2];
+    xs2.forEach(function (x) { pair(x, top); });
+    capY = top - h - Wc / 2;
+    xs2.forEach(function (x) { list.push({ x: x, y: capY, angle: 0, rot: Math.PI / 2, face: true, kind: 'cap' }); });
+    top = capY - Wc / 2;
+    pair(cx, top);
+    capY = top - h - Wc / 2;
+    list.push({ x: cx, y: capY, angle: 0, rot: Math.PI / 2, face: true, kind: 'cap' });
+    return list;
+  }
+
+  function createCards() {
+    const specs = buildSpecs();
+    cards = specs.map(function (s, i) {
+      const body = Bodies.rectangle(s.x, s.y, Wc, L, {
+        angle: s.angle, friction: 0.9, frictionStatic: 1.4, frictionAir: 0.008,
+        restitution: 0.04, slop: 0.02, density: 0.001, label: 'card' + i
+      });
+      Body.setStatic(body, true);
+      Composite.add(world, body);
+      return { i: i, spec: s, body: body, v: null, opacity: 0, state: 'idle', sprite: s.face ? sprites.face : sprites.back, tl: null };
+    });
+  }
+
+  function allLanded() {
+    if (cards.length !== N) return false;
+    for (let i = 0; i < cards.length; i++) if (cards[i].state !== 'landed') return false;
+    return true;
+  }
+
+  function updateMeter(force) {
+    if (!force && meterShown === builtCount) return;
+    meterShown = builtCount;
+    for (let i = 0; i < marks.length; i++) marks[i].classList.toggle('on', i < builtCount);
+  }
+
+  /* ---------- deal / undeal ---------- */
+  function spawnCard(c, delay, dur) {
+    if (c.tl) { c.tl.kill(); c.tl = null; }
+    const s = c.spec, i = c.i, dir = (i % 2 === 0) ? 1 : -1;
+    let sx, sy, sa;
+    if (wide) {
+      sx = deckX + (i % 5) * 1.2; sy = deckY - 6 - (i % 4) * 1.1;
+      sa = -0.17 + dir * (0.85 + (i % 3) * 0.22);
+    } else {
+      sx = cx + dir * (W * 0.22 + (i % 4) * L * 0.22); sy = H + L * 0.45 + (i % 3) * L * 0.22;
+      sa = s.angle + dir * (1.05 + (i % 3) * 0.26);
+    }
+    c.v = { x: sx, y: sy, a: sa, arc: wide ? 0.55 : 1 };
+    c.opacity = 0; c.state = 'flying';
+    const tl = gsap.timeline({ delay: delay || 0, onComplete: function () { c.v = null; c.state = 'landed'; } });
+    tl.to(c.v, { x: s.x, duration: dur, ease: 'power3.out' }, 0)
+      .to(c.v, { y: s.y, duration: dur, ease: 'power2.inOut' }, 0)
+      .to(c.v, { a: s.angle, duration: dur, ease: 'power2.out' }, 0)
+      .to(c.v, { arc: 0, duration: dur, ease: 'power1.in' }, 0)
+      .to(c, { opacity: 1, duration: Math.min(0.2, dur * 0.35), ease: 'none' }, 0);
+    c.tl = tl;
+  }
+
+  function despawnCard(c) {
+    if (c.tl) { c.tl.kill(); c.tl = null; }
+    if (c.state === 'idle') return;
+    const s = c.spec, i = c.i, dir = (i % 2 === 0) ? 1 : -1;
+    if (!c.v) c.v = { x: c.body.position.x, y: c.body.position.y, a: c.body.angle, arc: 0 };
+    c.state = 'leaving';
+    const tx = wide ? deckX : cx + dir * (W * 0.3 + L * 0.3);
+    const ty = wide ? deckY - 6 : H + L * 0.9;
+    const ta = wide ? -0.17 : s.angle + dir * 1.4;
+    const tl = gsap.timeline({ onComplete: function () { c.v = null; c.state = 'idle'; c.opacity = 0; } });
+    tl.to(c.v, { x: tx, y: ty, a: ta, duration: 0.42, ease: 'power2.in' }, 0)
+      .to(c.v, { arc: wide ? 0.5 : 0.9, duration: 0.42, ease: 'power1.in' }, 0)
+      .to(c, { opacity: 0, duration: 0.22, ease: 'none' }, 0.17);
+    c.tl = tl;
+  }
+
+  function syncBuild() {
+    let des = 0;
+    for (let i = 0; i < N; i++) {
+      const t = THRESH[i], eps = (i < builtCount) ? 0.012 : 0;
+      if (smoothP >= t - eps) des++; else break;
+    }
+    if (des === builtCount) return;
+    if (des > builtCount) {
+      const a = builtCount; builtCount = des;
+      for (let i = a; i < des; i++) spawnCard(cards[i], (i - a) * 0.07, 0.74);
+    } else {
+      const a = builtCount - 1; builtCount = des;
+      for (let i = a; i >= des; i--) despawnCard(cards[i]);
+    }
+    updateMeter();
+  }
+
+  /* ---------- topple ---------- */
+  function releaseGrab() {
+    if (grab) { Composite.remove(world, grab); grab = null; }
+    drag = null;
+  }
+
+  function beginCollapse(hit, pt, pid) {
+    if (mode !== 'scroll' || builtCount !== N || !allLanded()) return;
+    mode = 'collapsing'; collapseAt = performance.now(); restTimer = 0; restStart = 0; acc = 0;
+    const power = clamp(W / 900, 0.42, 1);
+    for (const c of cards) {
+      Body.setStatic(c.body, false);
+      c.body.friction = 0.8; c.body.frictionStatic = 1.2; c.body.frictionAir = 0.012; c.body.restitution = 0.06;
+      c.state = 'loose'; c.opacity = 1; c.v = null;
+      if (c.tl) { c.tl.kill(); c.tl = null; }
+      Body.setVelocity(c.body, { x: (Math.random() - 0.5) * 1.2 * power, y: -Math.random() * 0.25 * power });
+      Body.setAngularVelocity(c.body, (Math.random() - 0.5) * 0.025 * power);
+    }
+    const dir = pt.x >= cx ? 1 : -1;
+    Body.setVelocity(hit.body, { x: dir * (8.2 + Math.random() * 1.6) * power, y: -1.4 * power });
+    Body.setAngularVelocity(hit.body, dir * 0.11 * power);
+    if (pid !== undefined && pid !== null) {
+      const cos = Math.cos(hit.body.angle), sin = Math.sin(hit.body.angle);
+      const rx = pt.x - hit.body.position.x, ry = pt.y - hit.body.position.y;
+      grab = Constraint.create({
+        pointA: { x: pt.x, y: pt.y }, bodyB: hit.body,
+        pointB: { x: rx * cos + ry * sin, y: -rx * sin + ry * cos },
+        stiffness: 0.075, damping: 0.08, length: 0
+      });
+      Composite.add(world, grab);
+      drag = { id: pid, card: hit, samples: [{ x: pt.x, y: pt.y, t: performance.now() }] };
+    } else { grab = null; drag = null; }
+  }
+
+  function endCollapse() {
+    if (mode !== 'collapsing') return;
+    mode = 'collapsed'; collapsedAt = performance.now(); restTimer = 0;
+    releaseGrab();
+  }
+
+  function stepPhysics(dt) {
+    acc += dt * 1000;
+    let guard = 0;
+    while (acc >= STEP && guard < 5) { Engine.update(engine, STEP); acc -= STEP; guard++; }
+    if (acc > STEP * 2) acc = 0;
+    let maxV = 0;
+    for (const c of cards) {
+      const b = c.body;
+      const sp = Math.hypot(b.velocity.x, b.velocity.y);
+      if (sp > 28) { b.velocity.x *= 28 / sp; b.velocity.y *= 28 / sp; }
+      if (b.angularVelocity > 0.45) b.angularVelocity = 0.45; else if (b.angularVelocity < -0.45) b.angularVelocity = -0.45;
+      const v = Math.max(Math.hypot(b.velocity.x, b.velocity.y), Math.abs(b.angularVelocity) * L * 0.5);
+      if (v > maxV) maxV = v;
+    }
+    const now = performance.now();
+    if (now - collapseAt > 1500 && maxV < 0.45) restTimer += dt; else restTimer = 0;
+    if ((restTimer > 0.45 && now - collapseAt > 1800) || now - collapseAt > 5600) endCollapse();
+  }
+
+  function replay() {
+    if (mode !== 'collapsed') return;
+    mode = 'replay'; tap = null; releaseGrab(); touchStartY = null;
+    try { window.scrollTo(0, Math.max(1, document.documentElement.scrollHeight - window.innerHeight)); } catch (err) {}
+    targetP = 1; smoothP = 1;
+    if (replayTL) { replayTL.kill(); replayTL = null; }
+    const olds = cards; cards = []; builtCount = 0; meterShown = -1; updateMeter(true);
+    for (const c of olds) {
+      if (c.tl) { c.tl.kill(); c.tl = null; }
+      c.v = null; c.state = 'loose'; c.opacity = 1;
+      fading.push(c);
+      gsap.to(c, {
+        opacity: 0, duration: 0.3, ease: 'power1.in',
+        onComplete: (function (card) { return function () {
+          const k = fading.indexOf(card); if (k >= 0) fading.splice(k, 1);
+          if (world) Composite.remove(world, card.body);
+        }; })(c)
+      });
+    }
+    const myGen = ++gen;
+    const tl = gsap.timeline(); replayTL = tl;
+    tl.call(function () { if (myGen !== gen) return; createCards(); builtCount = N; updateMeter(true); }, null, 0.32);
+    for (let i = 0; i < N; i++) {
+      tl.call((function (k) { return function () {
+        if (myGen !== gen || mode !== 'replay') return;
+        spawnCard(cards[k], 0, 0.6);
+      }; })(i), null, 0.38 + i * 0.11);
+    }
+    tl.call(function () { if (myGen !== gen) return; if (mode === 'replay') mode = 'scroll'; }, null, 0.38 + (N - 1) * 0.11 + 0.64);
+    tl.call(function () { if (myGen === gen) replayTL = null; }, null, 0.38 + (N - 1) * 0.11 + 0.66);
+  }
+
+  /* ---------- pointer ---------- */
+  function localHit(c, p) {
+    const b = c.body, cos = Math.cos(b.angle), sin = Math.sin(b.angle);
+    const dx = p.x - b.position.x, dy = p.y - b.position.y;
+    const lx = dx * cos + dy * sin, ly = -dx * sin + dy * cos;
+    return Math.abs(lx) <= Wc / 2 + 4 && Math.abs(ly) <= L / 2 + 4;
+  }
+  function pickCard(p) {
+    for (let i = cards.length - 1; i >= 0; i--) {
+      const c = cards[i];
+      if (c.state === 'landed' && localHit(c, p)) return c;
+    }
+    let best = null, bd = 1e18;
+    for (const c of cards) {
+      if (c.state !== 'landed') continue;
+      const dx = c.body.position.x - p.x, dy = c.body.position.y - p.y, ds = dx * dx + dy * dy;
+      if (ds < bd) { bd = ds; best = c; }
+    }
+    return (best && Math.sqrt(bd) < L * 1.15) ? best : null;
+  }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    if (reduced) return;
+    if (mode === 'collapsed') { tap = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() }; return; }
+    if (mode !== 'scroll' || builtCount !== N || !allLanded()) return;
+    const pt = { x: e.clientX, y: e.clientY };
+    const hit = pickCard(pt);
+    if (!hit) return;
+    e.preventDefault();
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    beginCollapse(hit, pt, e.pointerId);
+  });
+
+  canvas.addEventListener('pointermove', function (e) {
+    if (drag && e.pointerId === drag.id && grab) {
+      grab.pointA = { x: e.clientX, y: e.clientY };
+      const s = drag.samples;
+      s.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+      if (s.length > 10) s.shift();
+    }
+  });
+
+  function endPointer(e) {
+    if (tap && e.pointerId === tap.id) {
+      const moved = Math.hypot(e.clientX - tap.x, e.clientY - tap.y), dt = performance.now() - tap.t;
+      tap = null;
+      if (mode === 'collapsed' && moved < 12 && dt < 700) replay();
+      return;
+    }
+    if (drag && e.pointerId === drag.id) {
+      if (grab) { Composite.remove(world, grab); grab = null; }
+      const s = drag.samples, now = performance.now();
+      while (s.length > 2 && now - s[0].t > 100) s.shift();
+      if (s.length >= 2) {
+        const a = s[0], b = s[s.length - 1], dtt = Math.max(10, b.t - a.t);
+        let vx = (b.x - a.x) / dtt * 16.667, vy = (b.y - a.y) / dtt * 16.667;
+        vx = clamp(vx, -18, 18); vy = clamp(vy, -18, 18);
+        const body = drag.card.body;
+        if (body && body.isStatic === false) {
+          Body.setVelocity(body, { x: body.velocity.x * 0.45 + vx * 0.5, y: body.velocity.y * 0.45 + vy * 0.5 });
+        }
+      }
+      drag = null;
+    }
+  }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', function (e) {
+    if (tap && tap.id === e.pointerId) tap = null;
+    if (drag && drag.id === e.pointerId) releaseGrab();
+  });
+
+  window.addEventListener('wheel', function (e) {
+    if (reduced) return;
+    if (mode === 'collapsed' && e.deltaY > 4 && performance.now() - collapsedAt > 420) replay();
+  }, { passive: true });
+
+  window.addEventListener('touchstart', function (e) {
+    if (e.touches.length === 1) touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+  window.addEventListener('touchmove', function (e) {
+    if (reduced || touchStartY === null || e.touches.length !== 1) return;
+    if (mode === 'collapsed' && touchStartY - e.touches[0].clientY > 18 && performance.now() - collapsedAt > 420) {
+      replay(); touchStartY = null;
+    }
+  }, { passive: true });
+  window.addEventListener('touchend', function () { touchStartY = null; }, { passive: true });
+
+  window.addEventListener('keydown', function (e) {
+    if (reduced || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.code === 'Space' || e.key === 'Enter') {
+      if (mode === 'scroll' && builtCount === N && allLanded()) {
+        e.preventDefault();
+        const hit = cards[Math.floor(N * 0.5)];
+        beginCollapse(hit, { x: cx + (Math.random() < 0.5 ? -1 : 1) * L, y: floorY - L }, null);
+      } else if (mode === 'collapsed') { e.preventDefault(); replay(); }
+    } else if ((e.key === 'r' || e.key === 'R') && mode === 'collapsed') {
+      replay();
+    }
+  });
+
+  /* ---------- rendering ---------- */
+  function drawCard(c) {
+    if (c.opacity <= 0.004) return;
+    let x, y, a;
+    if (c.v) { x = c.v.x; y = c.v.y - c.v.arc * L * 0.34; a = c.v.a; }
+    else { x = c.body.position.x; y = c.body.position.y; a = c.body.angle; }
+    ctx.save();
+    ctx.globalAlpha = c.opacity;
+    ctx.translate(x, y);
+    ctx.rotate(a + c.spec.rot);
+    ctx.shadowColor = 'rgba(56,20,12,.36)';
+    ctx.shadowBlur = L * 0.085; ctx.shadowOffsetX = L * 0.02; ctx.shadowOffsetY = L * 0.028;
+    ctx.drawImage(c.sprite, -Wc / 2 - 2, -L / 2 - 2, Wc + 4, L + 4);
+    ctx.restore();
+  }
+
+  function drawProps() {
+    if (!wide) return;
+    for (const s of strays) {
+      ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.a);
+      ctx.shadowColor = 'rgba(54,18,10,.36)'; ctx.shadowBlur = L * 0.085; ctx.shadowOffsetX = L * 0.018; ctx.shadowOffsetY = L * 0.03;
+      ctx.drawImage(s.face ? sprites.face : sprites.back, -Wc / 2 - 2, -L / 2 - 2, Wc + 4, L + 4);
+      ctx.restore();
+    }
+    let n = 0;
+    for (let i = 0; i < cards.length; i++) if (cards[i].state === 'idle') n++;
+    if (n <= 0) return;
+    ctx.save(); ctx.translate(deckX, deckY); ctx.rotate(-0.165);
+    const pitch = Math.max(0.75, L * 0.0105);
+    for (let i = 0; i < n; i++) {
+      ctx.save(); ctx.translate(i * pitch, -i * pitch * 0.8);
+      if (i === 0) {
+        ctx.shadowColor = 'rgba(54,18,10,.34)'; ctx.shadowBlur = L * 0.075; ctx.shadowOffsetX = L * 0.018; ctx.shadowOffsetY = L * 0.032;
+      }
+      ctx.drawImage(sprites.back, -Wc / 2 - 2, -L / 2 - 2, Wc + 4, L + 4);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawDust(t) {
+    for (const p of dust) {
+      const x = p.x + Math.sin(t * p.sp * 0.55 + p.ph) * p.ax;
+      const y = p.y + Math.cos(t * p.sp * 0.42 + p.ph * 1.7) * p.ay;
+      const a = p.a * (0.45 + 0.55 * Math.sin(t * p.sp * 0.9 + p.ph * 2.1));
+      if (a <= 0.012) continue;
+      ctx.globalAlpha = clamp(a, 0, 1);
+      ctx.fillStyle = '#fff4d8';
+      ctx.beginPath(); ctx.arc(x, y, p.r, 0, TAU); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function draw(now) {
+    const t = (now - time0) / 1000;
+    ctx.clearRect(0, 0, W, H);
+    if (groundSprite && builtCount > 0) {
+      const k = clamp(builtCount / N, 0, 1);
+      ctx.save(); ctx.globalAlpha = 0.9 * Math.pow(k, 0.55);
+      ctx.drawImage(groundSprite, cx - groundW * 0.5, floorY - 0.82 * L, groundW, groundH);
+      ctx.restore();
+    }
+    drawProps();
+    drawDust(t);
+    for (let i = 0; i < fading.length; i++) drawCard(fading[i]);
+    for (let i = 0; i < cards.length; i++) drawCard(cards[i]);
+    if (!reduced && glowEl) glowEl.style.opacity = (0.94 + 0.04 * Math.sin(t * 0.8) + 0.02 * Math.sin(t * 2.1 + 1.3)).toFixed(3);
+  }
+
+  /* ---------- copy ---------- */
+  function updateHint() {
+    let txt, cursor;
+    if (reduced) { txt = '减少动态 · 静态画面'; cursor = 'default'; }
+    else if (mode === 'collapsing') { txt = '哗啦——'; cursor = 'grabbing'; }
+    else if (mode === 'collapsed') { txt = '再滚一下 · 或点一下 · 重搭'; cursor = 'pointer'; }
+    else if (mode === 'replay') { txt = '重新发牌'; cursor = 'default'; }
+    else if (builtCount === N && allLanded()) { txt = pointerFine ? '推倒任意一张 · 或按空格' : '点一下或拖一下 · 推倒'; cursor = pointerFine ? 'grab' : 'pointer'; }
+    else if (builtCount === 0) { txt = '向下滚动 · 发牌'; cursor = 'default'; }
+    else { txt = '继续向下滚动 · 发牌'; cursor = 'default'; }
+    if (txt !== hintShown) { hintShown = txt; hintEl.textContent = txt; }
+    if (cursor !== cursorShown) { cursorShown = cursor; canvas.style.cursor = cursor; }
+    const key = reduced ? 'r' : mode + '|' + builtCount + '|' + (allLanded() ? 1 : 0);
+    if (key !== stateKey) {
+      stateKey = key;
+      let label;
+      if (reduced) label = '方格桌布上立着一座搭好的三层纸牌屋，共 18 张扑克牌。已开启减少动态，画面为静止帧。';
+      else if (mode === 'collapsing') label = '纸牌屋正在倒塌，纸牌散落在方格桌布上。';
+      else if (mode === 'collapsed') label = '纸牌屋倒塌了，纸牌散落在桌布上。' + (pointerFine ? '再向下滚一下、点击画面或按空格键，可以重新搭建。' : '再向下滚一下或点一下画面，可以重新搭建。');
+      else if (mode === 'replay') label = '纸牌正从牌堆飞出，重新搭建纸牌屋。';
+      else if (builtCount === N && allLanded()) label = '方格桌布上立着搭好的三层纸牌屋，共 18 张扑克牌。' + (pointerFine ? '拖动或点击任意一张牌，或按空格键，把它推倒。' : '点一下或拖一下任意一张牌，把它推倒。');
+      else label = '方格桌布与一盏暖灯下，纸牌屋正在搭建：已放入 ' + builtCount + ' 张牌，共 18 张。继续向下滚动，纸牌将一张张飞来。';
+      if (label !== labelShown) { labelShown = label; canvas.setAttribute('aria-label', label); }
+    }
+  }
+
+  /* ---------- loop / lifecycle ---------- */
+  function tick(now) {
+    if (!running) return;
+    rafId = requestAnimationFrame(tick);
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
+    lastT = now;
+    fpsAvg += (1 / dt - fpsAvg) * 0.05;
+    targetP = getProgress();
+    smoothP += (targetP - smoothP) * (1 - Math.exp(-dt / 0.24));
+    if (mode === 'scroll') syncBuild();
+    if (mode === 'collapsing') stepPhysics(dt);
+    updateMeter();
+    updateHint();
+    draw(now);
+  }
+  function startLoop() {
+    if (running) return;
+    running = true; lastT = performance.now(); acc = 0;
+    rafId = requestAnimationFrame(tick);
+  }
+  function stopLoop() {
+    running = false;
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = 0;
+  }
+
+  function resetAll() {
+    gen++;
+    if (replayTL) { replayTL.kill(); replayTL = null; }
+    for (const c of cards) { if (c.tl) { c.tl.kill(); c.tl = null; } gsap.killTweensOf(c); }
+    for (const c of fading) gsap.killTweensOf(c);
+    fading.length = 0;
+    releaseGrab(); drag = null; tap = null;
+    mode = 'scroll'; acc = 0; restTimer = 0;
+    createWorld(); createCards(); builtCount = 0; meterShown = -1;
+    if (reduced) {
+      for (const c of cards) { c.state = 'landed'; c.opacity = 1; c.v = null; }
+      builtCount = N; updateMeter(true);
+      if (glowEl) glowEl.style.opacity = '1';
+    } else {
+      smoothP = targetP; syncBuild(); updateMeter(true);
+    }
+  }
+
+  function onResize() {
+    const w = window.innerWidth, h = window.innerHeight;
+    if (w === W && Math.abs(h - H) < 140) {
+      canvas.width = Math.round(w * DPR); canvas.height = Math.round(h * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      if (reduced) draw(performance.now());
+      return;
+    }
+    computeLayout(); sizeCanvas(); makeSprites(); buildGround(); makeDust();
+    targetP = getProgress(); smoothP = targetP;
+    resetAll(); updateHint();
+    if (reduced) draw(performance.now()); else if (!running) startLoop();
+  }
+  let rzTimer = 0;
+  window.addEventListener('resize', function () {
+    if (rzTimer) clearTimeout(rzTimer);
+    rzTimer = setTimeout(onResize, 140);
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      stopLoop();
+      gsap.globalTimeline.pause();
+    } else {
+      gsap.globalTimeline.resume();
+      if (!reduced) startLoop(); else draw(performance.now());
+    }
+  });
+
+  if (reduceQ.addEventListener) {
+    reduceQ.addEventListener('change', function (ev) {
+      reduced = ev.matches;
+      if (reduced) stopLoop();
+      computeLayout(); sizeCanvas(); makeSprites(); buildGround(); makeDust();
+      targetP = getProgress(); smoothP = targetP;
+      resetAll(); updateHint();
+      if (reduced) draw(performance.now()); else startLoop();
+    });
+  }
+  if (fineQ.addEventListener) {
+    fineQ.addEventListener('change', function (ev) { pointerFine = ev.matches; });
+  }
+
+  /* ---------- boot ---------- */
+  for (let i = 0; i < N; i++) { const m = document.createElement('i'); meterEl.appendChild(m); marks.push(m); }
+  computeLayout(); sizeCanvas(); makeSprites(); buildGround(); makeDust();
+  targetP = getProgress(); smoothP = targetP;
+  resetAll(); updateHint();
+  if (reduced) draw(performance.now()); else startLoop();
+
+  window.__house = {
+    state: function () {
+      let landed = 0, idle = 0, loose = 0;
+      let maxSpeed = 0;
+      for (const c of cards) { if (c.state === 'landed') landed++; else if (c.state === 'idle') idle++; else if (c.state === 'loose') loose++;
+        if (mode === 'collapsing') maxSpeed = Math.max(maxSpeed, Math.hypot(c.body.velocity.x, c.body.velocity.y), Math.abs(c.body.angularVelocity) * L * 0.5); }
+      return { mode: mode, builtCount: builtCount, landed: landed, idle: idle, loose: loose, total: cards.length, maxSpeed: +maxSpeed.toFixed(2), sinceCollapse: mode === 'collapsing' ? Math.round(performance.now() - collapseAt) : 0,
+        smoothP: +smoothP.toFixed(3), targetP: +targetP.toFixed(3), fps: Math.round(fpsAvg), reduced: reduced,
+        L: +L.toFixed(1), W: W, H: H, cx: +cx.toFixed(1), floorY: +floorY.toFixed(1), fading: fading.length };
+    },
+    positions: function () {
+      return cards.map(function (c) {
+        return { i: c.i, x: +c.body.position.x.toFixed(1), y: +c.body.position.y.toFixed(1), a: +c.body.angle.toFixed(3), state: c.state, kind: c.spec.kind, face: c.spec.face };
+      });
+    }
+  };
+})();
+</script>
+</body>
+</html>

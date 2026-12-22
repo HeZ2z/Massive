@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>沙丘 · DUNES</title>
+<meta name="description" content="沙丘 DUNES — 黄金时刻的无尽沙脊，随滚动走向蓝调黄昏与星空。Three.js 实时 3D 网页作品。">
+<link rel="icon" href="data:,">
+<style>
+  html{background:#16100c;-webkit-text-size-adjust:100%;}
+  body{margin:0;height:640vh;background:#16100c;color:#fff3dc;font-family:"Songti SC","STSong","Noto Serif SC",serif;}
+
+  #c{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;touch-action:pan-y;cursor:crosshair;}
+  .vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:
+      linear-gradient(to bottom, rgba(30,17,8,.30) 0%, rgba(30,17,8,0) 20%, rgba(8,6,14,0) 76%, rgba(8,6,14,.36) 100%),
+      radial-gradient(125% 105% at 50% 46%, rgba(0,0,0,0) 55%, rgba(20,11,8,.32) 100%);}
+
+  .title{position:fixed;left:clamp(20px,3.4vw,46px);top:clamp(20px,3.0vw,38px);z-index:3;
+    display:flex;align-items:baseline;gap:15px;pointer-events:none;color:#fff3dd;
+    text-shadow:0 1px 26px rgba(255,214,150,.35),0 1px 2px rgba(40,20,5,.28);}
+  .title .zh{font-family:"Songti SC","STSong","Noto Serif SC","SimSun",serif;font-weight:700;
+    font-size:clamp(30px,3.6vw,52px);letter-spacing:.26em;line-height:1;}
+  .title .en{font-family:"Didot","Bodoni 72","Times New Roman",serif;font-size:clamp(10px,.95vw,13px);
+    letter-spacing:.52em;opacity:.82;padding-bottom:4px;border-bottom:1px solid rgba(255,240,212,.45);}
+  .corner{position:fixed;right:clamp(20px,3.4vw,46px);top:clamp(24px,3.2vw,40px);z-index:3;pointer-events:none;
+    font:10px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.28em;color:rgba(255,243,221,.62);}
+  .corner em{font-style:normal;opacity:.55;}
+
+  .clock{position:fixed;left:clamp(20px,3.4vw,46px);bottom:clamp(20px,2.7vw,30px);z-index:3;pointer-events:none;
+    display:flex;align-items:center;gap:10px;font:11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
+    letter-spacing:.2em;color:rgba(255,243,221,.75);}
+  .clock::before{content:"";width:24px;height:1px;background:rgba(255,243,221,.42);}
+  .clock .sol{font-family:"Songti SC","STSong",serif;font-size:10px;letter-spacing:.3em;opacity:.58;}
+
+  .rail{position:fixed;right:clamp(18px,2.5vw,36px);top:36vh;height:28vh;width:1px;z-index:3;pointer-events:none;
+    background:rgba(255,243,221,.22);}
+  .rail::before,.rail::after{content:"";position:absolute;left:-2px;width:5px;height:1px;background:rgba(255,243,221,.36);}
+  .rail::before{top:0}.rail::after{bottom:0}
+  .rail i{position:absolute;left:50%;top:0;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;
+    background:#ffe2ae;box-shadow:0 0 10px rgba(255,206,130,.9);}
+
+  .hint{position:fixed;left:50%;bottom:clamp(18px,2.5vw,28px);transform:translateX(-50%);z-index:3;pointer-events:none;
+    font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;white-space:nowrap;
+    color:rgba(255,243,221,.66);text-shadow:0 1px 12px rgba(20,10,4,.6);opacity:0;animation:hintIn 1.2s ease .8s forwards;}
+  .hint b{font-weight:500;color:rgba(255,236,200,.95);}
+  .hint .touch{display:none;}
+  @media (hover:none) and (pointer:coarse){.hint .desk{display:none}.hint .touch{display:inline}}
+  @keyframes hintIn{to{opacity:1}}
+
+  @media (max-width:700px){
+    body{height:560vh;}
+    .title{gap:10px;}
+    .title .zh{letter-spacing:.2em;}
+    .title .en{letter-spacing:.42em;font-size:10px;}
+    .corner{letter-spacing:.2em;}
+    .clock{display:none;}
+    .rail{right:13px;height:22vh;top:38vh;}
+    .hint{font-size:10px;letter-spacing:.1em;bottom:20px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .hint{opacity:.8;animation:none;}
+  }
+  ::selection{background:rgba(255,206,140,.35);}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="沙丘：黄金时刻的连绵沙脊，一条沙迹小路通向低垂的太阳；随滚动前行，天色由金色转为蓝调黄昏，最后星子亮起。移动指针在沙面吹出一圈圈沙纹与扬沙，点击会刮起一阵大风。"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+
+<header class="title" aria-hidden="true"><span class="zh">沙丘</span><span class="en">DUNES</span></header>
+<div class="corner" aria-hidden="true">N°09 <em>· 冬至</em></div>
+<div class="clock" aria-hidden="true"><span id="clockTime">16:52</span><span class="sol">冬至</span></div>
+<div class="rail" aria-hidden="true"><i id="railDot"></i></div>
+<div class="hint" aria-hidden="true">
+  <span class="desk">滚动 · 沿沙脊前行　<b>移指针 · 起风</b>　轻点 · 一阵大风</span>
+  <span class="touch">滑动 · 沿沙脊前行　<b>触沙 · 起风</b></span>
+</div>
+
+<script id="sky-vs" type="x-shader/x-vertex">
+varying vec3 vDir;
+void main(){
+  vDir = position;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}
+</script>
+<script id="sky-fs" type="x-shader/x-fragment">
+uniform vec3 uZenith;
+uniform vec3 uHorizon;
+uniform vec3 uSunCol;
+uniform vec3 uGlowCol;
+uniform vec3 uSunDir;
+uniform float uExposure;
+uniform float uGlowAmt;
+uniform float uSunDisc;
+varying vec3 vDir;
+vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }
+void main(){
+  vec3 d = normalize(vDir);
+  float y = max(d.y, 0.0);
+  float hw = pow(1.0 - y, 4.0);
+  vec3 col = mix(uZenith, uHorizon, hw);
+  float sd = max(dot(d, uSunDir), 0.0);
+  vec2 dh = normalize(d.xz + vec2(0.00001));
+  vec2 sh = normalize(uSunDir.xz + vec2(0.00001));
+  float az = max(dot(dh, sh), 0.0);
+  col += uGlowCol * pow(az, 4.0) * exp(-y * 5.5) * uGlowAmt * 0.55;
+  col += uSunCol * (pow(sd, 6.0) * 0.10 + pow(sd, 60.0) * 0.5 + pow(sd, 700.0) * 1.5) * uGlowAmt;
+  float disc = smoothstep(0.99955, 0.99972, sd);
+  col += uSunCol * disc * uSunDisc * 2.2;
+  col = aces(col * uExposure);
+  gl_FragColor = vec4(pow(col, vec3(1.0 / 2.2)), 1.0);
+}
+</script>
+
+<script id="terrain-vs" type="x-shader/x-vertex">
+attribute float aVis1;
+attribute float aVis2;
+attribute float aH;
+varying vec3 vWorld;
+varying vec3 vN;
+varying float vVis1;
+varying float vVis2;
+varying float vH;
+void main(){
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+  vWorld = wp.xyz;
+  vN = mat3(modelMatrix) * normal;
+  vVis1 = aVis1;
+  vVis2 = aVis2;
+  vH = aH;
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}
+</script>
+
+<script id="terrain-fs" type="x-shader/x-fragment">
+uniform vec3 uSunDir;
+uniform vec3 uSunCol;
+uniform vec3 uAmbCol;
+uniform vec3 uHorizon;
+uniform vec3 uSandLo;
+uniform vec3 uSandHi;
+uniform vec3 uSandCrest;
+uniform float uSunI;
+uniform float uAmbI;
+uniform float uExposure;
+uniform float uFogD;
+uniform float uTime;
+uniform float uGust;
+uniform float uVisMix;
+uniform float uRingOn;
+uniform vec4 uRing[5];
+varying vec3 vWorld;
+varying vec3 vN;
+varying float vVis1;
+varying float vVis2;
+varying float vH;
+
+float hash21(vec2 p){
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+float vn2(vec2 p){
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float a = hash21(i);
+  float b = hash21(i + vec2(1.0, 0.0));
+  float c = hash21(i + vec2(0.0, 1.0));
+  float d = hash21(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }
+
+void main(){
+  vec3 n = normalize(vN);
+  vec3 toCam = cameraPosition - vWorld;
+  float dist = length(toCam);
+  vec3 V = toCam / dist;
+
+  vec2 wd = vec2(0.552, 0.834);
+  float wob = sin(dot(vWorld.xz, vec2(-0.834, 0.552)) * 0.42 + sin(vWorld.x * 0.23) * 1.6);
+  float rp = sin(dot(vWorld.xz, wd) * 3.4 + wob * 1.6) * (0.55 + 0.45 * sin(dot(vWorld.xz, vec2(0.17, 0.11)) * 1.7 + 1.3));
+  float rfade = 1.0 - smoothstep(12.0, 52.0, dist);
+  n = normalize(n + vec3(wd.x, 0.0, wd.y) * rp * 0.085 * rfade);
+
+  float mott = vn2(vWorld.xz * 0.28) * 0.55 + vn2(vWorld.xz * 0.07) * 0.45;
+  float hn = clamp(vH / 13.0, 0.0, 1.0);
+  vec3 alb = mix(uSandLo, uSandHi, clamp(hn * 0.85 + mott * 0.22, 0.0, 1.0));
+  alb = mix(alb, uSandCrest, smoothstep(0.5, 1.0, hn) * 0.45);
+  alb *= 0.93 + 0.14 * vn2(vWorld.xz * 1.9);
+
+  float vis = mix(vVis1, vVis2, uVisMix);
+  float ndl = max(dot(n, uSunDir), 0.0);
+  float diff = ndl * vis;
+  vec3 col = alb * (uSunCol * uSunI * diff + uAmbCol * uAmbI * (0.45 + 0.35 * n.y));
+  col += uAmbCol * uAmbI * 0.13 * (0.35 + 0.65 * (1.0 - vis)) * (0.5 + 0.5 * n.y);
+
+  float back = pow(clamp(1.0 - abs(dot(n, V)), 0.0, 1.0), 3.0);
+  col += uSunCol * uSunI * diff * back * 0.12;
+
+  vec3 Hv = normalize(uSunDir + V);
+  float spec = pow(max(dot(n, Hv), 0.0), 42.0) * vis * ndl;
+  col += uSunCol * spec * 0.55;
+
+  float gw = sin(dot(vWorld.xz, wd) * 0.75 - uTime * 6.0 + wob * 2.5);
+  col *= 1.0 + gw * uGust * 0.15;
+
+  float ring = 0.0;
+  if (uRingOn > 0.5) {
+    for (int i = 0; i < 5; i++) {
+      vec4 rg = uRing[i];
+      float age = uTime - rg.z;
+      if (rg.w > 0.001 && age > 0.0 && age < 3.4) {
+        float rr = length(vWorld.xz - rg.xy);
+        float R = 0.5 + age * 3.9;
+        float dr = (rr - R) * 0.8;
+        float e = exp(-dr * dr) * exp(-age * 1.05) * rg.w;
+        ring += sin((rr - R) * 4.6) * e + e * 0.35;
+      }
+    }
+  }
+  ring = max(ring, 0.0);
+  col += (uSandCrest * 0.8 + uAmbCol * 0.2) * ring * 0.42;
+
+  float fogF = 1.0 - exp(-dist * dist * uFogD * uFogD);
+  col = max(col, vec3(0.0));
+  col = mix(col, uHorizon, clamp(fogF, 0.0, 1.0));
+  col = aces(col * uExposure);
+  gl_FragColor = vec4(pow(col, vec3(1.0 / 2.2)), 1.0);
+}
+</script>
+
+<script id="star-vs" type="x-shader/x-vertex">
+attribute float aSize;
+attribute float aPhase;
+attribute float aWarm;
+uniform float uPixel;
+uniform float uStars;
+uniform float uTime;
+varying float vTw;
+varying float vWarm;
+void main(){
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  gl_Position = projectionMatrix * mv;
+  float tw = 0.62 + 0.38 * sin(uTime * (0.5 + aPhase * 1.9) + aPhase * 41.0);
+  vTw = tw * uStars;
+  vWarm = aWarm;
+  gl_PointSize = aSize * uPixel * (760.0 / max(1.0, -mv.z));
+}
+</script>
+<script id="star-fs" type="x-shader/x-fragment">
+varying float vTw;
+varying float vWarm;
+void main(){
+  float d = length(gl_PointCoord - 0.5);
+  float a = smoothstep(0.5, 0.04, d);
+  vec3 c = mix(vec3(0.72, 0.84, 1.0), vec3(1.0, 0.88, 0.72), vWarm);
+  gl_FragColor = vec4(c, a * vTw);
+}
+</script>
+
+<script id="stream-vs" type="x-shader/x-vertex">
+attribute float aT;
+attribute float aSeed;
+varying float vT;
+varying float vSeed;
+varying float vDepth;
+void main(){
+  vT = aT;
+  vSeed = aSeed;
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  vDepth = -mv.z;
+  gl_Position = projectionMatrix * mv;
+}
+</script>
+<script id="stream-fs" type="x-shader/x-fragment">
+uniform float uTime;
+uniform float uWind;
+varying float vT;
+varying float vSeed;
+varying float vDepth;
+void main(){
+  float flow = fract(vT * 1.7 - uTime * (0.22 + 0.12 * vSeed) + vSeed * 2.3);
+  float s = max(0.0, sin(flow * 3.14159265));
+  float seg = s * s * s * s * s;
+  float ends = smoothstep(0.0, 0.10, vT) * (1.0 - smoothstep(0.72, 1.0, vT));
+  float fade = 1.0 - smoothstep(75.0, 140.0, vDepth);
+  float a = seg * ends * fade * (0.25 + 0.55 * uWind);
+  vec3 c = mix(vec3(1.0, 0.66, 0.36), vec3(1.0, 0.92, 0.76), flow);
+  gl_FragColor = vec4(c, a);
+}
+</script>
+
+<script id="puff-vs" type="x-shader/x-vertex">
+attribute float aAlpha;
+attribute float aSize;
+uniform float uPixel;
+varying float vA;
+varying float vDepth;
+void main(){
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  gl_Position = projectionMatrix * mv;
+  vA = aAlpha;
+  vDepth = -mv.z;
+  gl_PointSize = aSize * uPixel * (560.0 / max(1.0, -mv.z));
+}
+</script>
+<script id="puff-fs" type="x-shader/x-fragment">
+uniform vec3 uPuffCol;
+varying float vA;
+varying float vDepth;
+void main(){
+  float d = length(gl_PointCoord - 0.5);
+  float a = smoothstep(0.5, 0.02, d);
+  a = a * a * vA;
+  float fade = 1.0 - smoothstep(70.0, 140.0, vDepth);
+  gl_FragColor = vec4(uPuffCol, a * fade);
+}
+</script>
+
+<script type="module">
+import * as THREE from './vendor/three.module.min.js';
+
+const canvas = document.getElementById('c');
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const rand = (a, b) => a + Math.random() * (b - a);
+const SH = id => document.getElementById(id).textContent;
+
+/* ---------- noise ---------- */
+function hash2(x, y) { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }
+function vnoise(x, y) {
+  const xi = Math.floor(x), yi = Math.floor(y);
+  const xf = x - xi, yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const a = hash2(xi, yi), b = hash2(xi + 1, yi), c = hash2(xi, yi + 1), d = hash2(xi + 1, yi + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+function fbm(x, y, o) {
+  let s = 0, a = 0.5, f = 1;
+  for (let i = 0; i < o; i++) { s += a * vnoise(x * f, y * f); f *= 2.03; a *= 0.5; }
+  return s;
+}
+
+/* wind blows toward +W; the low sun sits opposite */
+const WX = 0.552, WZ = 0.834;
+const SUNX = -WX, SUNZ = -WZ;
+
+function duneH(x, z) {
+  const f1 = fbm(x * 0.011 + 13.1, z * 0.011 + 7.7, 2);
+  const f2 = fbm(x * 0.014 + 2.3, z * 0.014 + 9.1, 3);
+  const s = (x * -0.834 + z * 0.552) * 0.022 + f1 * 1.45;
+  const u = s - Math.floor(s);
+  let prof;
+  if (u < 0.84) { prof = Math.pow(u / 0.84, 1.55); }
+  else { const t = (u - 0.84) / 0.16; prof = 1 - t * t * (3 - 2 * t); }
+  let h = (5.2 + 9.5 * f2) * prof;
+
+  const s2 = (x * 0.66 - z * 0.75) * 0.0105 + fbm(x * 0.02 + 31.2, z * 0.02 + 5.4, 2) * 1.3;
+  const u2 = s2 - Math.floor(s2);
+  let p2;
+  if (u2 < 0.78) { p2 = Math.pow(u2 / 0.78, 1.4); }
+  else { const t = (u2 - 0.78) / 0.22; p2 = 1 - t * t * (3 - 2 * t); }
+  h += (0.8 + 1.5 * fbm(x * 0.02 + 33, z * 0.02 + 7, 2)) * p2;
+
+  h += (fbm(x * 0.006 + 77, z * 0.006 + 41, 2) - 0.5) * 8;
+  return h;
+}
+
+/* ---------- the dune field ---------- */
+const HALF = 220;
+const narrow = innerWidth < 760;
+const SEG = narrow ? 150 : 220;
+const N = SEG + 1;
+const CELL = 2 * HALF / SEG;
+const heights = new Float32Array(N * N);
+for (let j = 0; j < N; j++) {
+  const z = -HALF + j * CELL;
+  for (let i = 0; i < N; i++) heights[j * N + i] = duneH(-HALF + i * CELL, z);
+}
+
+function ground(x, z) {
+  const fx = (x + HALF) / CELL, fz = (z + HALF) / CELL;
+  if (fx < 0 || fz < 0 || fx > N - 1 || fz > N - 1) return -30;
+  const i = Math.min(N - 2, Math.floor(fx)), j = Math.min(N - 2, Math.floor(fz));
+  const tx = fx - i, tz = fz - j;
+  const a = heights[j * N + i], b = heights[j * N + i + 1];
+  const c = heights[(j + 1) * N + i], d = heights[(j + 1) * N + i + 1];
+  return lerp(lerp(a, b, tx), lerp(c, d, tx), tz);
+}
+
+function bakeVis(tanE) {
+  const out = new Float32Array(N * N);
+  const steps = narrow ? 20 : 28, ds = 2.3;
+  for (let j = 0; j < N; j++) {
+    const z = -HALF + j * CELL;
+    for (let i = 0; i < N; i++) {
+      const x = -HALF + i * CELL, h = heights[j * N + i];
+      let occ = 0;
+      for (let s = 1; s <= steps; s++) {
+        const d = s * ds;
+        const hh = ground(x + SUNX * d, z + SUNZ * d);
+        const ray = h + tanE * d;
+        if (hh > ray) occ += Math.min(1, (hh - ray) * 0.6 + 0.15);
+      }
+      out[j * N + i] = Math.max(0, 1 - occ * 0.16);
+    }
+  }
+  let cur = out;
+  for (let it = 0; it < 2; it++) {
+    const nxt = new Float32Array(N * N);
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      let s = 0, c = 0;
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+        const jj = j + dj, ii = i + di;
+        if (jj < 0 || ii < 0 || jj >= N || ii >= N) continue;
+        s += cur[jj * N + ii]; c++;
+      }
+      nxt[j * N + i] = cur[j * N + i] * 0.45 + (s / c) * 0.55;
+    }
+    cur = nxt;
+  }
+  return cur;
+}
+const visA = bakeVis(Math.tan(11 * Math.PI / 180));
+const visB = bakeVis(Math.tan(4 * Math.PI / 180));
+
+/* camera trail across the dunes */
+function pathX(p) { return -70 - 48 * p + 8 * Math.sin(p * 2.6); }
+function pathZ(p) { return 100 - 112 * p; }
+
+/* ---------- renderer ---------- */
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !narrow, powerPreference: 'high-performance' });
+renderer.setClearColor(0x000000, 0);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 1600);
+camera.position.set(-34, 10, 100);
+
+/* ---------- palette ---------- */
+function hexLin(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return [Math.pow(((n >> 16) & 255) / 255, 2.2), Math.pow(((n >> 8) & 255) / 255, 2.2), Math.pow((n & 255) / 255, 2.2)];
+}
+const STOPS = [
+  { p: 0.00, zen: hexLin('#4a76bd'), hor: hexLin('#ffddb0'), sun: hexLin('#ffd18f'), amb: hexLin('#7d95c6'), glow: hexLin('#ffcf8e'), sunI: 2.6, ambI: 0.72, fog: 0.0080, glowAmt: 0.90, exp: 1.00 },
+  { p: 0.34, zen: hexLin('#4165ae'), hor: hexLin('#ffcd95'), sun: hexLin('#ffc27a'), amb: hexLin('#7288bf'), glow: hexLin('#ffc07a'), sunI: 2.5, ambI: 0.74, fog: 0.0085, glowAmt: 0.95, exp: 1.00 },
+  { p: 0.58, zen: hexLin('#2d4088'), hor: hexLin('#ff9b62'), sun: hexLin('#ff9b58'), amb: hexLin('#6070ab'), glow: hexLin('#ff8f5c'), sunI: 2.0, ambI: 0.78, fog: 0.0092, glowAmt: 1.00, exp: 1.02 },
+  { p: 0.78, zen: hexLin('#1a2a5a'), hor: hexLin('#a26f7e'), sun: hexLin('#ff7b55'), amb: hexLin('#3d5088'), glow: hexLin('#ff7550'), sunI: 0.55, ambI: 0.80, fog: 0.0098, glowAmt: 0.65, exp: 1.05 },
+  { p: 1.00, zen: hexLin('#050b20'), hor: hexLin('#26375c'), sun: hexLin('#ff6b4a'), amb: hexLin('#5d7fbb'), glow: hexLin('#c8604f'), sunI: 0.00, ambI: 1.02, fog: 0.0105, glowAmt: 0.28, exp: 1.08 }
+];
+const ELEV = [[0, 12], [0.34, 8.4], [0.58, 4.2], [0.74, 1.2], [0.83, -1.4], [1, -7.5]];
+function elevAt(p) {
+  for (let i = 0; i < ELEV.length - 1; i++) {
+    if (p <= ELEV[i + 1][0]) {
+      const t = clamp((p - ELEV[i][0]) / (ELEV[i + 1][0] - ELEV[i][0]), 0, 1);
+      return lerp(ELEV[i][1], ELEV[i + 1][1], t);
+    }
+  }
+  return ELEV[ELEV.length - 1][1];
+}
+
+/* ---------- shared uniforms ---------- */
+const V3 = (a, b, c) => new THREE.Vector3(a, b, c);
+const uniforms = {
+  uTime: { value: 0 }, uPixel: { value: 1 },
+  uSunDir: { value: V3(SUNX * 0.98, 0.2, SUNZ * 0.98) },
+  uSunCol: { value: V3(1, 0.8, 0.6) }, uAmbCol: { value: V3(0.3, 0.4, 0.6) },
+  uZenith: { value: V3(0.1, 0.2, 0.45) }, uHorizon: { value: V3(1, 0.75, 0.5) }, uGlowCol: { value: V3(1, 0.6, 0.35) },
+  uSandLo: { value: V3(...hexLin('#9e5a33')) }, uSandHi: { value: V3(...hexLin('#d39452')) }, uSandCrest: { value: V3(...hexLin('#efbe78')) },
+  uSunI: { value: 2.5 }, uAmbI: { value: 0.75 }, uExposure: { value: 1 }, uFogD: { value: 0.0085 },
+  uGust: { value: 0 }, uVisMix: { value: 0 }, uGlowAmt: { value: 1 }, uSunDisc: { value: 1 }, uRingOn: { value: 0 },
+  uStars: { value: 0 }, uWind: { value: 0.6 },
+  uPuffCol: { value: V3(1, 0.8, 0.55) },
+  uRing: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] }
+};
+
+/* ---------- terrain ---------- */
+const tGeo = new THREE.BufferGeometry();
+{
+  const pos = new Float32Array(N * N * 3);
+  const aH = new Float32Array(N * N);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const k = j * N + i;
+    pos[k * 3] = -HALF + i * CELL; pos[k * 3 + 1] = heights[k]; pos[k * 3 + 2] = -HALF + j * CELL;
+    aH[k] = heights[k];
+  }
+  const idx = new Uint32Array(SEG * SEG * 6);
+  let q = 0;
+  for (let j = 0; j < SEG; j++) for (let i = 0; i < SEG; i++) {
+    const a = j * N + i, b = a + 1, c = a + N, d = c + 1;
+    idx[q++] = a; idx[q++] = c; idx[q++] = b;
+    idx[q++] = b; idx[q++] = c; idx[q++] = d;
+  }
+  tGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  tGeo.setAttribute('aVis1', new THREE.BufferAttribute(visA, 1));
+  tGeo.setAttribute('aVis2', new THREE.BufferAttribute(visB, 1));
+  tGeo.setAttribute('aH', new THREE.BufferAttribute(aH, 1));
+  tGeo.setIndex(new THREE.BufferAttribute(idx, 1));
+  tGeo.computeVertexNormals();
+}
+const terrain = new THREE.Mesh(tGeo, new THREE.ShaderMaterial({
+  uniforms, vertexShader: SH('terrain-vs'), fragmentShader: SH('terrain-fs')
+}));
+terrain.frustumCulled = false;
+scene.add(terrain);
+
+/* ---------- sky dome ---------- */
+const sky = new THREE.Mesh(
+  new THREE.SphereGeometry(700, 32, 16),
+  new THREE.ShaderMaterial({ uniforms, vertexShader: SH('sky-vs'), fragmentShader: SH('sky-fs'), side: THREE.BackSide, depthWrite: false, depthTest: false })
+);
+sky.frustumCulled = false; sky.renderOrder = -100; scene.add(sky);
+
+/* ---------- stars ---------- */
+const STAR_N = narrow ? 720 : 1500;
+const starPos = new Float32Array(STAR_N * 3), starSize = new Float32Array(STAR_N), starPhase = new Float32Array(STAR_N), starWarm = new Float32Array(STAR_N);
+for (let i = 0; i < STAR_N; i++) {
+  const y = 0.015 + Math.random() * 0.985;
+  const th = Math.random() * Math.PI * 2;
+  const r = Math.sqrt(1 - y * y);
+  starPos[i * 3] = Math.cos(th) * r * 520; starPos[i * 3 + 1] = y * 520; starPos[i * 3 + 2] = Math.sin(th) * r * 520;
+  starSize[i] = 0.5 + Math.pow(Math.random(), 3) * 2.3;
+  starPhase[i] = Math.random(); starWarm[i] = Math.random() * Math.random();
+}
+const starGeo = new THREE.BufferGeometry();
+starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+starGeo.setAttribute('aSize', new THREE.BufferAttribute(starSize, 1));
+starGeo.setAttribute('aPhase', new THREE.BufferAttribute(starPhase, 1));
+starGeo.setAttribute('aWarm', new THREE.BufferAttribute(starWarm, 1));
+const stars = new THREE.Points(starGeo, new THREE.ShaderMaterial({
+  uniforms, vertexShader: SH('star-vs'), fragmentShader: SH('star-fs'),
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+}));
+stars.frustumCulled = false; stars.renderOrder = -50; scene.add(stars);
+
+/* ---------- wind-blown streamers off the crests ---------- */
+let streamCount = 0;
+{
+  const pathPts = [];
+  for (let i = 0; i <= 24; i++) pathPts.push([pathX(i / 24), pathZ(i / 24)]);
+  const cand = [];
+  for (let j = 2; j < N - 2; j += 2) for (let i = 2; i < N - 2; i += 2) {
+    const x = -HALF + i * CELL, z = -HALF + j * CELL, h = heights[j * N + i];
+    if (h < 2.2) continue;
+    const hf = ground(x + WX * 2.6, z + WZ * 2.6), hb = ground(x - WX * 2.6, z - WZ * 2.6);
+    if (!(h > hf + 0.35 && h > hb + 0.35)) continue;
+    let dm = 1e18;
+    for (let k = 0; k < pathPts.length; k++) { const dx = x - pathPts[k][0], dz = z - pathPts[k][1]; const d2 = dx * dx + dz * dz; if (d2 < dm) dm = d2; }
+    if (dm > 95 * 95 || z > 150 || z < -130) continue;
+    cand.push([x, z, h]);
+  }
+  for (let i = cand.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); const tmp = cand[i]; cand[i] = cand[k]; cand[k] = tmp; }
+  const chosen = cand.slice(0, narrow ? 26 : 46);
+  streamCount = chosen.length;
+  const nseg = 14;
+  const vc = chosen.length * nseg * 2;
+  const sp = new Float32Array(vc * 3), aT = new Float32Array(vc), aSeed = new Float32Array(vc);
+  let v = 0;
+  for (let ci = 0; ci < chosen.length; ci++) {
+    const cx = chosen[ci][0], cz = chosen[ci][1], ch = chosen[ci][2];
+    const len = 11 + Math.random() * 14, lift = 0.5 + Math.random() * 1.5, seed = Math.random();
+    const pts = [];
+    for (let k = 0; k <= nseg; k++) {
+      const t = k / nseg, d = t * len;
+      const x = cx + WX * d, z = cz + WZ * d;
+      const y = Math.max(ground(x, z), ch - 2.0 * t) + 0.12 + lift * Math.sin(Math.PI * t);
+      pts.push([x, y, z]);
+    }
+    for (let k = 0; k < nseg; k++) {
+      for (let w = 0; w < 2; w++) {
+        const q = pts[k + w];
+        sp[v * 3] = q[0]; sp[v * 3 + 1] = q[1]; sp[v * 3 + 2] = q[2];
+        aT[v] = (k + w) / nseg; aSeed[v] = seed; v++;
+      }
+    }
+  }
+  const sg = new THREE.BufferGeometry();
+  sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+  sg.setAttribute('aT', new THREE.BufferAttribute(aT, 1));
+  sg.setAttribute('aSeed', new THREE.BufferAttribute(aSeed, 1));
+  const streams = new THREE.LineSegments(sg, new THREE.ShaderMaterial({
+    uniforms, vertexShader: SH('stream-vs'), fragmentShader: SH('stream-fs'),
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+  }));
+  streams.frustumCulled = false; streams.renderOrder = 3;
+  scene.add(streams);
+}
+
+/* ---------- airborne sand grains (pointer puffs) ---------- */
+const NP = narrow ? 70 : 150;
+const pPos = new Float32Array(NP * 3), pAlpha = new Float32Array(NP), pSize = new Float32Array(NP);
+const pState = [];
+for (let i = 0; i < NP; i++) { pState.push({ age: 0, life: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, size: 0.2 }); pPos[i * 3 + 1] = -999; }
+let pCursor = 0;
+const pGeo = new THREE.BufferGeometry();
+pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3).setUsage(THREE.DynamicDrawUsage));
+pGeo.setAttribute('aAlpha', new THREE.BufferAttribute(pAlpha, 1).setUsage(THREE.DynamicDrawUsage));
+pGeo.setAttribute('aSize', new THREE.BufferAttribute(pSize, 1).setUsage(THREE.DynamicDrawUsage));
+const puffs = new THREE.Points(pGeo, new THREE.ShaderMaterial({
+  uniforms, vertexShader: SH('puff-vs'), fragmentShader: SH('puff-fs'),
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+}));
+puffs.frustumCulled = false; puffs.renderOrder = 5; scene.add(puffs);
+
+function spawnPuffs(hit, n, mul) {
+  for (let k = 0; k < n; k++) {
+    const i = pCursor; pCursor = (pCursor + 1) % NP;
+    const s = pState[i];
+    s.life = rand(0.8, 2.3); s.age = 0;
+    s.x = hit.x + rand(-0.3, 0.3); s.y = hit.y + 0.08 + Math.random() * 0.25; s.z = hit.z + rand(-0.3, 0.3);
+    const sp = rand(0.8, 2.4) * mul;
+    s.vx = WX * sp * 1.4 + rand(-0.9, 0.9);
+    s.vy = rand(0.7, 2.6) * mul;
+    s.vz = WZ * sp * 1.4 + rand(-0.9, 0.9);
+    s.size = rand(0.10, 0.30);
+  }
+}
+function updatePuffs(dt) {
+  for (let i = 0; i < NP; i++) {
+    const s = pState[i];
+    if (s.age < s.life) {
+      s.age += dt;
+      if (s.age >= s.life) { pAlpha[i] = 0; continue; }
+      s.vy -= 1.3 * dt;
+      s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt;
+      pPos[i * 3] = s.x; pPos[i * 3 + 1] = s.y; pPos[i * 3 + 2] = s.z;
+      const f = s.age / s.life;
+      pAlpha[i] = (1 - f) * sstep(0, 0.12, f) * 0.85;
+      pSize[i] = s.size * (1 + f * 0.7);
+    }
+  }
+  pGeo.attributes.position.needsUpdate = true;
+  pGeo.attributes.aAlpha.needsUpdate = true;
+  pGeo.attributes.aSize.needsUpdate = true;
+}
+
+/* ---------- rings on the sand ---------- */
+const rings = [];
+for (let i = 0; i < 5; i++) rings.push({ x: 0, z: 0, birth: -1000, str: 0 });
+let ringCursor = 0;
+function addRing(x, z, str) {
+  const r = rings[ringCursor]; ringCursor = (ringCursor + 1) % 5;
+  r.x = x; r.z = z; r.birth = T; r.str = str;
+}
+
+/* ---------- footprints along the trail ---------- */
+{
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  if (g) {
+    g.fillStyle = '#fff';
+    g.shadowColor = 'rgba(255,255,255,0.9)'; g.shadowBlur = 6;
+    g.beginPath(); g.ellipse(32, 24, 11.5, 16, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(32, 47, 9, 11, 0, 0, Math.PI * 2); g.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  const fGeo = new THREE.PlaneGeometry(0.2, 0.34);
+  const fMat = new THREE.MeshBasicMaterial({ map: tex, color: 0x3a2112, transparent: true, opacity: 0.32, depthWrite: false });
+  const FPN = 200;
+  const fp = new THREE.InstancedMesh(fGeo, fMat, FPN);
+  const m4 = new THREE.Matrix4(), nv = new THREE.Vector3(), fv = new THREE.Vector3(), rv = new THREE.Vector3(), ov = new THREE.Vector3();
+  for (let i = 0; i < FPN; i++) {
+    const pp = 0.004 + (i / FPN) * 0.99;
+    const x = pathX(pp), z = pathZ(pp);
+    const x2 = pathX(pp + 0.002), z2 = pathZ(pp + 0.002);
+    let tx = x2 - x, tz = z2 - z; const tl = Math.hypot(tx, tz) || 1; tx /= tl; tz /= tl;
+    const off = (i % 2 === 0 ? 1 : -1) * 0.26;
+    const fx = x - tz * off, fz = z + tx * off;
+    const e = 0.7;
+    nv.set(-(ground(fx + e, fz) - ground(fx - e, fz)) / (2 * e), 1, -(ground(fx, fz + e) - ground(fx, fz - e)) / (2 * e)).normalize();
+    fv.set(tx, 0, tz); fv.addScaledVector(nv, -fv.dot(nv)).normalize();
+    rv.crossVectors(fv, nv).normalize();
+    m4.makeBasis(rv, fv, nv);
+    ov.set(fx, ground(fx, fz) + 0.05, fz);
+    m4.setPosition(ov);
+    fp.setMatrixAt(i, m4);
+  }
+  fp.instanceMatrix.needsUpdate = true;
+  fp.frustumCulled = false; fp.renderOrder = 2;
+  scene.add(fp);
+}
+
+/* ---------- camera & scroll ---------- */
+let p = 0, targetP = 0, T = 0, gust = 0, camY = null, last = performance.now();
+let ptrNX = 0, ptrNY = 0, ptrOn = false;
+const raycaster = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+
+function updateCamera(dt) {
+  const px = pathX(p), pz = pathZ(p);
+  const eye = 2.05;
+  if (camY === null) camY = ground(px, pz) + eye;
+  if (dt > 0) camY += ((ground(px, pz) + eye) - camY) * (1 - Math.exp(-dt * 2.2));
+  const bob = RM ? 0 : Math.sin(T * 0.85) * 0.03;
+  camera.position.set(px, camY + bob, pz);
+  let az = (-19 + 3 * p) * Math.PI / 180;
+  let pitch = lerp(-0.095, 0.008, sstep(0, 0.95, p));
+  if (!RM) { az += ptrNX * 0.035; pitch -= ptrNY * 0.02; }
+  const cp = Math.cos(pitch);
+  camera.lookAt(px + Math.sin(az) * cp * 60, camY + bob + Math.sin(pitch) * 60, pz - Math.cos(az) * cp * 60);
+}
+
+function applyPalette(pp) {
+  let i = 0;
+  while (i < STOPS.length - 2 && pp > STOPS[i + 1].p) i++;
+  const A = STOPS[i], B = STOPS[i + 1];
+  const t = clamp((pp - A.p) / (B.p - A.p), 0, 1);
+  uniforms.uZenith.value.set(lerp(A.zen[0], B.zen[0], t), lerp(A.zen[1], B.zen[1], t), lerp(A.zen[2], B.zen[2], t));
+  uniforms.uHorizon.value.set(lerp(A.hor[0], B.hor[0], t), lerp(A.hor[1], B.hor[1], t), lerp(A.hor[2], B.hor[2], t));
+  uniforms.uSunCol.value.set(lerp(A.sun[0], B.sun[0], t), lerp(A.sun[1], B.sun[1], t), lerp(A.sun[2], B.sun[2], t));
+  uniforms.uAmbCol.value.set(lerp(A.amb[0], B.amb[0], t), lerp(A.amb[1], B.amb[1], t), lerp(A.amb[2], B.amb[2], t));
+  uniforms.uGlowCol.value.set(lerp(A.glow[0], B.glow[0], t), lerp(A.glow[1], B.glow[1], t), lerp(A.glow[2], B.glow[2], t));
+  uniforms.uSunI.value = lerp(A.sunI, B.sunI, t);
+  uniforms.uAmbI.value = lerp(A.ambI, B.ambI, t);
+  uniforms.uFogD.value = lerp(A.fog, B.fog, t);
+  uniforms.uGlowAmt.value = lerp(A.glowAmt, B.glowAmt, t);
+  uniforms.uExposure.value = lerp(A.exp, B.exp, t);
+
+  const ed = elevAt(pp), el = ed * Math.PI / 180;
+  uniforms.uSunDir.value.set(Math.cos(el) * SUNX, Math.sin(el), Math.cos(el) * SUNZ);
+  uniforms.uSunDisc.value = clamp((ed + 1.0) / 1.5, 0, 1);
+  uniforms.uVisMix.value = sstep(0.18, 0.75, pp);
+  uniforms.uStars.value = sstep(0.62, 0.95, pp);
+
+  const sc = uniforms.uSunCol.value, ac = uniforms.uAmbCol.value;
+  uniforms.uPuffCol.value.set(sc.x * 0.65 + ac.x * 0.35 + 0.05, sc.y * 0.65 + ac.y * 0.35 + 0.04, sc.z * 0.65 + ac.z * 0.35 + 0.03).multiplyScalar(0.85);
+}
+
+function pickAt(cx, cy) {
+  ndc.set((cx / innerWidth) * 2 - 1, -(cy / innerHeight) * 2 + 1);
+  raycaster.setFromCamera(ndc, camera);
+  const o = raycaster.ray.origin, d = raycaster.ray.direction;
+  let t = 0.4, step = 0.45;
+  if (o.y + d.y * t - ground(o.x + d.x * t, o.z + d.z * t) < 0) return null;
+  for (let i = 0; i < 115; i++) {
+    const prevT = t;
+    t += step; step += 0.06;
+    if (t > 210) break;
+    const cur = o.y + d.y * t - ground(o.x + d.x * t, o.z + d.z * t);
+    if (cur < 0) {
+      let lo = prevT, hi = t;
+      for (let k = 0; k < 9; k++) {
+        const m = (lo + hi) * 0.5;
+        if (o.y + d.y * m - ground(o.x + d.x * m, o.z + d.z * m) < 0) hi = m; else lo = m;
+      }
+      const tt = (lo + hi) * 0.5;
+      return new THREE.Vector3(o.x + d.x * tt, o.y + d.y * tt, o.z + d.z * tt);
+    }
+  }
+  return null;
+}
+
+let lastMoveX = 0, lastMoveY = 0, lastMoveT = 0, lastPickT = 0, lastRingT = 0;
+addEventListener('pointermove', (e) => {
+  if (RM) return;
+  ptrOn = true;
+  ptrNX = (e.clientX / innerWidth) * 2 - 1;
+  ptrNY = (e.clientY / innerHeight) * 2 - 1;
+  const now = performance.now();
+  const dtm = Math.max(8, now - lastMoveT);
+  const speed = Math.hypot(e.clientX - lastMoveX, e.clientY - lastMoveY) / dtm * 1000;
+  lastMoveX = e.clientX; lastMoveY = e.clientY; lastMoveT = now;
+  if (now - lastPickT < 45) return;
+  lastPickT = now;
+  const hit = pickAt(e.clientX, e.clientY);
+  if (!hit) return;
+  const str = clamp(0.30 + speed / 1800, 0.3, 1.2);
+  if (now - lastRingT > 110 || speed > 900) { addRing(hit.x, hit.z, str * 0.9); lastRingT = now; }
+  spawnPuffs(hit, 2 + Math.round(str * 2), 1);
+  gust = Math.min(1.2, gust + 0.012);
+}, { passive: true });
+
+addEventListener('pointerdown', (e) => {
+  if (RM) return;
+  if (e.button !== undefined && e.button !== 0) return;
+  ptrOn = true;
+  ptrNX = (e.clientX / innerWidth) * 2 - 1;
+  ptrNY = (e.clientY / innerHeight) * 2 - 1;
+  const hit = pickAt(e.clientX, e.clientY);
+  gust = Math.min(1.8, gust + 0.85);
+  if (hit) { addRing(hit.x, hit.z, 1.0); spawnPuffs(hit, 20, 1.5); }
+}, { passive: true });
+
+addEventListener('pointerleave', () => { ptrOn = false; });
+canvas.addEventListener('pointercancel', () => { ptrOn = false; });
+
+/* ---------- HUD ---------- */
+const clockEl = document.getElementById('clockTime');
+const railDot = document.getElementById('railDot');
+let lastLabel = '';
+function updateHud() {
+  const mins = Math.round(1012 + p * 152);
+  const hh = Math.floor(mins / 60), mm = mins % 60;
+  const label = hh + ':' + (mm < 10 ? '0' + mm : mm);
+  if (label !== lastLabel) { clockEl.textContent = label; lastLabel = label; }
+  railDot.style.top = (p * 100).toFixed(2) + '%';
+}
+
+/* ---------- resize ---------- */
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  const dpr = Math.min(devicePixelRatio || 1, w < 760 ? 1.25 : 1.5);
+  renderer.setPixelRatio(dpr);
+  renderer.setSize(w, h, false);
+  uniforms.uPixel.value = dpr;
+  camera.aspect = w / h;
+  camera.fov = camera.aspect < 0.72 ? 76 : (camera.aspect < 1.05 ? 62 : 48);
+  camera.updateProjectionMatrix();
+  if (RM) renderStatic();
+}
+addEventListener('resize', resize);
+
+/* ---------- frame ---------- */
+function syncScene() {
+  updateCamera(RM ? 0 : lastDt);
+  applyPalette(p);
+  uniforms.uTime.value = T;
+  uniforms.uGust.value = clamp(gust, 0, 1.2);
+  uniforms.uWind.value = 0.5 + 0.16 * Math.sin(T * 0.37 + 1.0) + gust * 1.1;
+  let ringOn = 0;
+  for (let i = 0; i < 5; i++) {
+    const r = rings[i];
+    uniforms.uRing.value[i].set(r.x, r.z, r.birth, r.str);
+    if (T - r.birth < 3.4) ringOn = 1;
+  }
+  uniforms.uRingOn.value = ringOn;
+  sky.position.copy(camera.position);
+  stars.position.copy(camera.position);
+  camera.updateMatrixWorld();
+}
+
+let lastDt = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (document.hidden) { last = now; return; }
+  let dt = (now - last) / 1000; last = now;
+  dt = Math.min(0.05, Math.max(0, dt));
+  lastDt = dt;
+
+  const scrollMax = document.documentElement.scrollHeight - innerHeight;
+  targetP = scrollMax > 0 ? clamp(scrollY / scrollMax, 0, 1) : 0;
+  p += (targetP - p) * (1 - Math.exp(-dt * 2.6));
+  T += dt;
+  gust *= Math.exp(-dt * 1.25);
+  if (gust < 0.001) gust = 0;
+  if (!ptrOn) { ptrNX *= Math.exp(-dt * 2.0); ptrNY *= Math.exp(-dt * 2.0); }
+
+  updatePuffs(dt);
+  syncScene();
+  renderer.render(scene, camera);
+  updateHud();
+}
+
+function renderStatic() {
+  p = 0.56; T = 20; gust = 0;
+  uniforms.uTime.value = T;
+  uniforms.uGust.value = 0;
+  uniforms.uWind.value = 0.6;
+  for (let i = 0; i < 5; i++) uniforms.uRing.value[i].set(0, 0, -1000, 0);
+  uniforms.uRingOn.value = 0;
+  updatePuffs(0);
+  syncScene();
+  renderer.render(scene, camera);
+  updateHud();
+}
+
+resize();
+if (RM) {
+  renderStatic();
+} else {
+  const sm = document.documentElement.scrollHeight - innerHeight;
+  targetP = sm > 0 ? clamp(scrollY / sm, 0, 1) : 0;
+  p = targetP;
+  last = performance.now();
+  requestAnimationFrame(frame);
+}
+
+window.__dunes = {
+  get progress() { return p; },
+  get target() { return targetP; },
+  get time() { return T; },
+  get gust() { return gust; },
+  get camY() { return camY; },
+  get calls() { return renderer.info.render.calls; },
+  get tris() { return renderer.info.render.triangles; },
+  get streamers() { return streamCount; },
+  get rings() { return rings.filter(r => T - r.birth < 3.4).length; },
+  get reduced() { return RM; }
+};
+</script>
+</body>
+</html>

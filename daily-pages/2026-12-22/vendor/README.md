@@ -1,6 +1,8 @@
 # Vendored libraries
 
-Used by `08-花火.html` (the only piece that pulls in libraries so far).
+Vendored libraries used by the library-powered pieces: `08-花火.html` (Three.js + GSAP), `09-沙丘.html` / `15-钟摆波.html` (Three.js), `10-沙漏.html` (Three.js + GSAP), `12-纸牌屋.html` (Matter.js + GSAP), `13-织机.html` / `14-胶片.html` (GSAP + ScrollTrigger).
+
+- `cards/matter.min.js` — Matter.js 0.20.0 · MIT (see `cards/README.md`)
 
 | File | Project | Version | License |
 | --- | --- | --- | --- |

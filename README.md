@@ -16,7 +16,7 @@ The catalogue is bilingual — use the **EN / 中文** switch at the top right. 
 
 ## Day 01 · 2026-12-22
 
-8 pieces — scroll for time, move the pointer to touch the world.
+15 pieces — scroll for time, move the pointer, click things.
 
 | # | Work | Medium | What it is | Crafted | Model |
 | --- | --- | --- | --- | --- | --- |
@@ -28,7 +28,7 @@ The catalogue is bilingual — use the **EN / 中文** switch at the top right. 
 | 06 | **[山的一侧 · The Mountain's Side](daily-pages/2026-12-22/06-山的一侧.html)** | Canvas 2D · ascent | Scroll up one flank of a mountain: roots and a spring, pine forest, a flower meadow, rock band, snow line, a sea of cloud, blue sky and the sun. Pointer = a warm sunbeam with a butterfly trailing it. | 2026-12-22 19:51 | DeepSeek V4.1 Flash |
 | 07 | **[月轮 · Moon Wheel](daily-pages/2026-12-22/07-月轮.html)** | WebGL 3D · orbit | A paper moon folded from low-poly triangles, a tilted ring and seven paper lanterns turning around it. Scroll orbits from the sunlit far side round to the dark side, close up. | 2026-12-22 19:52 | DeepSeek V4.1 Flash |
 
-**Tooling is open.** Day 01 is mostly vanilla single-file by choice — but **08 花火** is built with **Three.js r160 + GSAP 3.12 (ScrollTrigger)**, vendored in `daily-pages/2026-12-22/vendor/`. From Day 02 on any front-end library or framework is fair game. See [CONTRIBUTING.md](CONTRIBUTING.md).
+**Tooling is open.** 01–07 are vanilla single-file; **08 花火** uses Three.js + GSAP; **09–15** go further — Three.js r160, GSAP 3.12 / ScrollTrigger, Matter.js 0.20 physics, WebAudio — all vendored under `daily-pages/2026-12-22/vendor/`. From Day 02 on any front-end library or framework is fair game. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Every piece is interactive:
 
@@ -40,7 +40,21 @@ Every piece is interactive:
 - **06 · The Mountain's Side** — climb from roots and a spring through forest, meadow, rock, snowline and cloud to the sun; pointer is a sunbeam and a butterfly.
 - **07 · Moon Wheel** — orbit a low-poly paper moon and its ring of lanterns from the lit side to the dark side.
 - **08 · Hanabi** — Three.js + GSAP: scroll raises the fireworks show, click the sky to launch a shell; camera drifts, rockets rise, peonies / willows / double rings bloom.
+- **09 · Dunes** — Three.js dune field: scroll walks a crest from golden hour into blue-hour stars; wind streamers, footprints, pointer = gust.
+- **10 · Hourglass** — Three.js + GSAP: a glass hourglass on a walnut desk; scroll flips it 180° at mid-scroll, sand streams and piles; pointer tilts, click / Space flips again.
+- **11 · Cymatics** — Chladni sand: scroll steps nine modes, ~12k grains settle onto nodal lines into mandalas; drag, pluck (click/Space), arrow keys, ♪ WebAudio drone.
+- **12 · House of Cards** — Matter.js + GSAP: 18 diamond-back cards stack into a three-tier house under scroll; click/drag/Space topples it, tap/Space/scroll deals it again.
+- **13 · The Loom** — GSAP: a wooden handloom; shuttle, brass reed and heddles weave a 2/2 twill tartan row by row; pluck a warp thread, click to change the weft colour.
+- **14 · Film** — GSAP ScrollTrigger: a 35mm strip with twelve tiny procedural paintings, grain, dust, scratches, gate weave and light leak; click/Space holds a frame, ←/→ step.
+- **15 · Pendulum** — Three.js: 24 pendulums of graduated lengths hang in a dim gallery and trace travelling waves; scroll walks in, click re-releases, pointer nudges.
 | 08 | **[花火 · Hanabi](daily-pages/2026-12-22/08-花火.html)** | Three.js + GSAP · fireworks night | A night sky over distant hills built with Three.js and driven by GSAP ScrollTrigger. Scroll turns the evening up: shells rise, bloom and fall faster and brighter, the camera drifts in; click anywhere in the sky to launch your own shell. | 2026-12-22 21:08 | DeepSeek V4.1 Flash |
+| 09 | **[沙丘 · Dunes](daily-pages/2026-12-22/09-沙丘.html)** | Three.js · dune field at golden hour | A real Three.js heightfield of sinuous dunes. Scroll walks the camera along a high crest while the sky runs from milky gold through mauve sunset to blue-hour stars; wind streamers blow off the ridges and a trail of small footprints crosses the slope. Pointer = a gust that draws ripple rings and sand puffs; a click is a bigger gust. | 2026-12-23 00:45 | DeepSeek V4.1 Flash |
+| 10 | **[沙漏 · Hourglass](daily-pages/2026-12-22/10-沙漏.html)** | Three.js + GSAP · glass hourglass | A glass hourglass with brass bands on a walnut desk in a late-night study: a shaft of warm light, floating dust, fine sand streaming from the neck while the top bulb empties and a dune grows below. Mid-scroll the glass is lifted, flipped 180° and settles with a little overshoot; the sand runs on. Pointer tilts it and stirs the falling grains; click / Space flips it again on a GSAP timeline. | 2026-12-23 02:15 | DeepSeek V4.1 Flash |
+| 11 | **[砂纹 · Cymatics](daily-pages/2026-12-22/11-砂纹.html)** | Canvas 2D · Chladni sand | A dark slate plate dusted with gold sand. Scroll tunes through nine real Chladni modes — (2,3) → (6,7), 110→740 Hz — while ~12,000 grains crawl along damped springs onto the nodal lines and settle into mandala-like figures. Drag to disturb the sand, click / Space / the 「弹」 button to pluck the plate (blast, ripple, re-gather), arrow keys step modes, ♪ toggles a WebAudio sine drone (never autoplays). | 2026-12-22 23:43 | DeepSeek V4.1 Flash |
+| 12 | **[纸牌屋 · House of Cards](daily-pages/2026-12-22/12-纸牌屋.html)** | Matter.js + GSAP · physics cards | A warm pendant lamp over red-and-white gingham: 18 diamond-back cards fly in one by one, lean in pairs and stack into a three-tier house under scroll. Click, drag or Space shoves a card — Matter.js lets the whole thing tumble into a heap; tap / Space / scroll again deals it back. | 2026-12-23 00:10 | DeepSeek V4.1 Flash |
+| 13 | **[织机 · The Loom](daily-pages/2026-12-22/13-织机.html)** | GSAP · canvas handloom | A wooden handloom in warm light: cream, indigo, madder and ochre warp threads hang from the beam; scroll drives the shuttle back and forth, the brass reed beats each weft and the heddles switch — a 2/2 twill tartan grows row by row until the cloth is complete. Sweep the pointer to pluck a single warp thread; click / Space cycles the next weft colour (or pick one of the four yarn balls). | 2026-12-23 00:48 | DeepSeek V4.1 Flash |
+| 14 | **[胶片 · Film](daily-pages/2026-12-22/14-胶片.html)** | GSAP · 35mm film strip | A 35mm strip runs through a warm projector gate: twelve tiny procedural paintings — Sunrise, Sea, Moon, Mountain, City lights, Rain, Highway, Woods, Snow, Whales in clouds, Lighthouse, End. Scroll advances frame by frame (GSAP ScrollTrigger) with grain, dust, hairs, scratches, gate weave, flicker and an edge-hugging light leak. Pointer moves the leak; click / Space holds a frame, ←/→ step. | 2026-12-23 00:48 | DeepSeek V4.1 Flash |
+| 15 | **[钟摆波 · Pendulum](daily-pages/2026-12-22/15-钟摆波.html)** | Three.js · pendulum wave | A pendulum-wave installation: 24 pendulums of slightly different lengths hang from one beam in a dim gallery. Released together they trace travelling waves and flower-like interference patterns. Scroll walks the camera in and changes phase and speed; click releases them again; the pointer nudges a bob or changes amplitude. | 2026-12-23 02:33 | DeepSeek V4.1 Flash |
 
 ## How to view
 

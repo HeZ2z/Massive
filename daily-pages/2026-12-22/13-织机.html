@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>织机 · THE LOOM</title>
+<meta name="description" content="织机：一台手摇木织机，竖直经线间梭子往返，黄铜筘一次次压紧纬线，奶白、靛蓝、茜红、赭黄的格纹布随滚动一点点织成。拨动经线，点击换纬色。">
+<meta name="theme-color" content="#0b0907">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+html{overflow-x:hidden;background:#0b0907}
+body{height:900vh;position:relative;background:#0b0907;color:#efe2c2;overscroll-behavior-y:none;-webkit-user-select:none;user-select:none;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+#stage{position:fixed;left:0;top:0;width:100%;height:100%;display:block;z-index:0;cursor:pointer;touch-action:pan-y}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(115% 95% at 50% 42%,rgba(0,0,0,0) 46%,rgba(0,0,0,.36) 80%,rgba(0,0,0,.6) 100%)}
+.ui{position:fixed;inset:0;z-index:2;pointer-events:none}
+.title{position:absolute;left:clamp(18px,3.2vw,48px);top:clamp(18px,2.5vw,34px);margin:0;display:flex;align-items:center;gap:.62em;font-weight:400;color:#f0e3c4;white-space:nowrap}
+.title .mark{width:clamp(13px,1.1vw,16px);height:clamp(13px,1.1vw,16px);flex:none;border-radius:1px;background:repeating-linear-gradient(0deg,#2c496c 0 3px,#a23d2c 3px 5px,#f0e1bc 5px 8px,#d39a35 8px 9px,#a23d2c 9px 11px,#2c496c 11px 13px),repeating-linear-gradient(90deg,rgba(240,225,190,.9) 0 3px,transparent 3px 7px),#2c496c;box-shadow:0 0 0 1px rgba(0,0,0,.45),0 0 14px rgba(255,220,160,.12);background-blend-mode:normal,screen,normal}
+.title .zh{font-family:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",serif;font-weight:700;font-size:clamp(27px,2.9vw,40px);letter-spacing:.18em;line-height:1;text-shadow:0 2px 26px rgba(0,0,0,.55)}
+.title .en{font:500 clamp(8px,.72vw,10px)/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.44em;opacity:.58;margin-left:.15em;padding-top:.3em}
+.rail{position:absolute;right:clamp(20px,2.4vw,36px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column-reverse;gap:3px;pointer-events:none}
+.rail i{display:block;width:9px;height:2px;border-radius:2px;background:rgba(240,226,197,.13)}
+.rail i.on{box-shadow:0 0 6px rgba(0,0,0,.35)}
+.hint{position:absolute;left:50%;bottom:clamp(14px,2.2vh,22px);transform:translateX(-50%);margin:0;font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:11px;letter-spacing:.26em;color:#f0e3c4;opacity:.56;white-space:nowrap;pointer-events:none;animation:breathe 5s ease-in-out infinite}
+.hint .m{display:none}
+@keyframes breathe{0%,100%{opacity:.42}50%{opacity:.72}}
+.yarns{position:absolute;right:clamp(18px,3.2vw,48px);bottom:clamp(14px,2.2vh,22px);display:flex;align-items:center;gap:9px;pointer-events:auto}
+.yarns button{width:22px;height:22px;padding:0;border:0;border-radius:50%;cursor:pointer;position:relative;background:radial-gradient(circle at 34% 28%,rgba(255,248,225,.92),var(--c) 44%,var(--dk) 100%);opacity:.6;box-shadow:0 1px 3px rgba(0,0,0,.65),inset 0 0 0 1px rgba(0,0,0,.32);transition:opacity .3s,box-shadow .3s,transform .3s;-webkit-tap-highlight-color:transparent}
+.yarns button::after{content:"";position:absolute;inset:-4px}
+.yarns button:hover{opacity:.92;transform:scale(1.08)}
+.yarns button[aria-pressed="true"]{opacity:1;box-shadow:0 0 0 1.5px #f0e3c4,0 0 0 4px rgba(0,0,0,.42),0 0 16px var(--c)}
+.yarns button:focus-visible{outline:2px solid #f0e3c4;outline-offset:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0;padding:0;margin:-1px}
+::-webkit-scrollbar{width:9px}
+::-webkit-scrollbar-track{background:#0b0907}
+::-webkit-scrollbar-thumb{background:#3b2c1c;border-radius:6px;border:2px solid #0b0907}
+::-webkit-scrollbar-thumb:hover{background:#5c472b}
+@media (max-width:699px){
+  body{height:780vh}
+  .title{left:18px;top:20px;gap:9px}
+  .title .zh{font-size:26px}
+  .title .en{font-size:8px;letter-spacing:.32em}
+  .rail{display:none}
+  .yarns{left:50%;right:auto;transform:translateX(-50%);bottom:46px;gap:13px}
+  .yarns button{width:26px;height:26px}
+  .yarns button::after{inset:-5px}
+  .hint{bottom:18px;font-size:10px;letter-spacing:.18em}
+  .hint .d{display:none}
+  .hint .m{display:inline}
+}
+@media (max-width:360px){ .title .en{display:none} }
+@media (prefers-reduced-motion:reduce){
+  body{height:100vh}
+  .hint,.yarns,.rail{display:none}
+  .hint{animation:none}
+}
+</style>
+</head>
+<body>
+<canvas id="stage" role="img" aria-label="织机：一台手摇木织机立在暖光里。奶白、靛蓝、茜红、赭黄四色经线从顶上的木轴竖直垂下，梭子在经纬之间来回穿行，黄铜筘随后把新的一纬压紧，格纹布从底部一点点向上织成。上下滚动，梭子的节拍加快、综片起落、布越织越长；移动指针可以拨动经线，它们会轻轻振荡；点击画面、点按底部的线团，或按空格键，梭芯会换成下一种纬线的颜色，下一纬就用这种颜色来织。滚到底时，整幅格纹布织完。"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="ui">
+  <h1 class="title"><span class="mark" aria-hidden="true"></span><span class="zh">织机</span><span class="en">THE LOOM</span></h1>
+  <div class="rail" id="rail" aria-hidden="true"></div>
+  <p class="hint" aria-hidden="true"><span class="d">滚动织布 · 拨动经线 · 点击换纬色</span><span class="m">上下滑动织布 · 点按换线色</span></p>
+  <div class="yarns" role="group" aria-label="选择下一纬的颜色">
+    <button type="button" data-c="0" style="--c:#f0e1bc;--dk:#8d7a52" aria-label="下一纬换成奶白线" aria-pressed="false"></button>
+    <button type="button" data-c="1" style="--c:#34527a;--dk:#17283f" aria-label="下一纬换成靛蓝线" aria-pressed="false"></button>
+    <button type="button" data-c="2" style="--c:#b0412e;--dk:#55190f" aria-label="下一纬换成茜红线" aria-pressed="false"></button>
+    <button type="button" data-c="3" style="--c:#d39a35;--dk:#6b4913" aria-label="下一纬换成赭黄线" aria-pressed="false"></button>
+  </div>
+  <div class="sr" id="live" aria-live="polite"></div>
+</div>
+<script src="./vendor/gsap.min.js"></script>
+<script src="./vendor/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ===================== 织机 / THE LOOM =====================
+   Canvas2D loom, GSAP beat timeline + ScrollTrigger, no other deps.
+   Scroll -> damped progress -> k completed wefts + one pass in flight.
+   ========================================================== */
+
+var RMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+var RM = !!(RMQ && RMQ.matches);
+
+var THREADS = ['#f0e1bc', '#34527a', '#b0412e', '#d39a35'];
+var DARK    = ['#8d7a52', '#17283f', '#55190f', '#6b4913'];
+var NAMES   = ['奶白', '靛蓝', '茜红', '赭黄'];
+/* symmetric tartan setts (indigo, cream, madder, ochre), one full repeat across the cloth */
+/* red-dominant tartan: madder field, indigo bands, cream pinstripes, ochre accents */
+var SETT48  = [2,2,2,2,2,2,2,2,2,2,2,2, 0,0, 1,1,1,1,1,1, 0,0, 3,3,3,3, 0,0, 1,1,1,1,1,1, 0,0, 2,2,2,2,2,2,2,2,2,2,2,2];
+var SETT32  = [2,2,2,2,2,2,2,2, 0, 1,1,1,1, 0, 3,3, 3,3, 0, 1,1,1,1, 0, 2,2,2,2,2,2,2,2];
+var sett    = SETT48;
+
+var cv = document.getElementById('stage');
+var ctx = cv.getContext('2d');
+var bgCv = document.createElement('canvas'), bgCtx = bgCv.getContext('2d');
+var clothCv = document.createElement('canvas'), clothCtx = clothCv.getContext('2d');
+var reedCv = document.createElement('canvas'), reedCtx = reedCv.getContext('2d');
+var dustSprite = document.createElement('canvas');
+var liveEl = document.getElementById('live');
+var railEl = document.getElementById('rail');
+var yarnBtns = Array.prototype.slice.call(document.querySelectorAll('.yarns button'));
+
+function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
+function smooth(a, b, x){ var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+function hexRgb(h){ var n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+function mix(a, b, t){
+  var A = hexRgb(a), B = hexRgb(b);
+  return 'rgb(' + Math.round(A[0] + (B[0] - A[0]) * t) + ',' + Math.round(A[1] + (B[1] - A[1]) * t) + ',' + Math.round(A[2] + (B[2] - A[2]) * t) + ')';
+}
+function mulberry32(a){
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+var SHADES = THREADS.map(function(h){
+  var out = [];
+  for (var i = 0; i < 7; i++){
+    var d = i - 3;
+    out.push(d >= 0 ? mix(h, '#fff6e2', d * 0.045) : mix(h, '#0b0805', -d * 0.13));
+  }
+  return out;
+});
+var HILITE = THREADS.map(function(h){ return mix(h, '#fff4db', 0.5); });
+
+/* ---------- geometry / state ---------- */
+var W = 0, H = 0, dpr = 1, mob = false;
+var N = 48, R = 48, clothW = 0, clothH = 0, colW = 0, rowH = 0;
+var warpLeft = 0, warpRight = 0, warpTop = 0, warpBottom = 0, cx = 0;
+var topBeamY = 0, bottomBeamY = 0, postL = 0, postR = 0, postW = 0;
+var heddleBase = 0, shedGap = 10, frameOff = 50, shuttleLen = 62;
+var planCol = [], uiColour = 1, lastTarget = -1, committed = 0, kNow = 0, fracNow = 0;
+var springs = [], dust = [], railTicks = [];
+var targetP = 0, e = 0, lastT = 0, raf = 0, frames = 0;
+var B = { fly: 0, reed: 0, hed: 0 };
+var beat = null, st = null, lastPX = null;
+
+function measure(){
+  W = Math.max(1, window.innerWidth); H = Math.max(1, window.innerHeight);
+  mob = W < 700;
+  dpr = Math.min(window.devicePixelRatio || 1, mob ? 1.35 : 1.5);
+  var nN = mob ? 32 : 48;
+  if (nN !== N || planCol.length === 0){
+    N = nN; R = nN;
+    sett = (N === 48) ? SETT48 : SETT32;
+    planCol = [];
+    for (var i = 0; i < R; i++) planCol.push(sett[i % sett.length]);
+    lastTarget = -1;
+    buildRail();
+  }
+  cx = W / 2;
+  if (mob){
+    clothW = Math.min(W * 0.74, 300, W - 96);
+    topBeamY = H * 0.155; bottomBeamY = H * 0.855;
+    warpTop = topBeamY + 24; warpBottom = bottomBeamY - 22;
+    clothH = (warpBottom - warpTop) * 0.72;
+    postW = 14; frameOff = 28; shuttleLen = 46;
+  } else {
+    clothW = Math.min(Math.max(W * 0.36, 340), 540);
+    topBeamY = H * 0.125; bottomBeamY = H * 0.875;
+    warpTop = topBeamY + 42; warpBottom = bottomBeamY - 28;
+    clothH = (warpBottom - warpTop) * 0.74;
+    postW = 26; frameOff = 54; shuttleLen = 62;
+  }
+  warpLeft = cx - clothW / 2; warpRight = cx + clothW / 2;
+  colW = clothW / N; rowH = clothH / R;
+  heddleBase = warpTop + (warpBottom - warpTop) * 0.115;
+  shedGap = clamp(colW * 1.05, 7, 12);
+  postL = warpLeft - frameOff - postW;
+  postR = warpRight + frameOff + postW;
+  springs = [];
+  for (var j = 0; j < N; j++) springs.push({ d: 0, v: 0, glow: 0 });
+}
+
+function buildRail(){
+  railEl.innerHTML = ''; railTicks = [];
+  for (var i = 0; i < R; i++){
+    var el = document.createElement('i');
+    railEl.appendChild(el); railTicks.push(el);
+  }
+}
+
+function setupCanvases(){
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  clothCv.width = Math.max(1, Math.round(clothW * dpr));
+  clothCv.height = Math.max(1, Math.round(clothH * dpr));
+  clothCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function rounded(c, x, y, w, h, r){
+  c.beginPath(); c.roundRect(x, y, w, h, Math.max(0, Math.min(r, w / 2, h / 2)));
+}
+
+/* ---------- static wall + wooden frame (pre-rendered) ---------- */
+function grainOn(c, x, y, w, h, count, vertical, rng){
+  c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.lineWidth = 1;
+  for (var i = 0; i < count; i++){
+    var p = rng(), bend = (rng() - 0.5) * 4;
+    c.strokeStyle = 'rgba(255,220,170,' + (0.035 + rng() * 0.055).toFixed(3) + ')';
+    c.beginPath();
+    if (vertical){
+      var xx = x + p * w;
+      c.moveTo(xx, y); c.bezierCurveTo(xx + bend, y + h * 0.33, xx - bend, y + h * 0.66, xx + bend * 0.4, y + h);
+    } else {
+      var yy = y + p * h;
+      c.moveTo(x, yy); c.bezierCurveTo(x + w * 0.33, yy + bend, x + w * 0.66, yy - bend, x + w, yy + bend * 0.4);
+    }
+    c.stroke();
+  }
+  c.restore();
+}
+
+function buildBG(){
+  var c = bgCtx, g, i;
+  bgCv.width = Math.round(W * dpr); bgCv.height = Math.round(H * dpr);
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, W, H);
+  g = c.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#1b140e'); g.addColorStop(0.5, '#14100b'); g.addColorStop(1, '#0a0806');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+
+  var gy = warpTop + (warpBottom - warpTop) * 0.36;
+  g = c.createRadialGradient(cx, gy, 0, cx, gy, Math.max(W * 0.58, H * 0.64));
+  g.addColorStop(0, 'rgba(238,176,98,0.22)'); g.addColorStop(0.35, 'rgba(205,138,70,0.10)');
+  g.addColorStop(0.72, 'rgba(110,66,32,0.035)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+
+  c.save(); c.translate(cx + W * 0.10, -H * 0.08); c.rotate(0.30);
+  g = c.createLinearGradient(-W * 0.09, 0, W * 0.09, 0);
+  g.addColorStop(0, 'rgba(255,226,176,0)'); g.addColorStop(0.5, 'rgba(255,226,176,0.045)'); g.addColorStop(1, 'rgba(255,226,176,0)');
+  c.fillStyle = g; c.fillRect(-W * 0.09, 0, W * 0.18, H * 1.25);
+  c.restore();
+
+  /* film grain tile */
+  var tile = document.createElement('canvas'); tile.width = 144; tile.height = 144;
+  var tc = tile.getContext('2d'); var id = tc.createImageData(144, 144); var rnd = mulberry32(20261222);
+  for (i = 0; i < id.data.length; i += 4){
+    var r = rnd();
+    if (r < 0.5){ id.data[i] = 255; id.data[i + 1] = 228; id.data[i + 2] = 188; id.data[i + 3] = Math.floor(rnd() * 16); }
+    else { id.data[i] = 0; id.data[i + 1] = 0; id.data[i + 2] = 0; id.data[i + 3] = Math.floor(rnd() * 30); }
+  }
+  tc.putImageData(id, 0, 0);
+  c.save(); c.globalAlpha = 0.5; c.fillStyle = c.createPattern(tile, 'repeat'); c.fillRect(0, 0, W, H); c.restore();
+
+  /* floor shadow */
+  var fy = bottomBeamY + (mob ? 46 : 64);
+  c.save(); c.translate(cx, fy); c.scale(1, 0.16);
+  g = c.createRadialGradient(0, 0, 0, 0, 0, clothW * 1.35);
+  g.addColorStop(0, 'rgba(0,0,0,0.62)'); g.addColorStop(0.55, 'rgba(0,0,0,0.24)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, clothW * 1.35, 0, Math.PI * 2); c.fill();
+  c.restore();
+
+  drawFrame(c);
+}
+
+function drawFrame(c){
+  var rng = mulberry32(77031);
+  var postTop = topBeamY - (mob ? 14 : 22), postBot = bottomBeamY + (mob ? 30 : 40);
+  var beamX = postL - (mob ? 3 : 6), beamW = (postR - postL) + (mob ? 6 : 12);
+  var topH = mob ? 22 : 32, topY = topBeamY - (mob ? 17 : 25);
+  var botH = mob ? 24 : 32, botY = bottomBeamY - (mob ? 10 : 13);
+  var g;
+
+  /* posts */
+  c.save(); c.shadowColor = 'rgba(0,0,0,0.55)'; c.shadowBlur = 26; c.shadowOffsetY = 12;
+  g = c.createLinearGradient(postL, 0, postL + postW, 0);
+  g.addColorStop(0, '#1c120b'); g.addColorStop(0.2, '#4e311c'); g.addColorStop(0.44, '#8b5b34');
+  g.addColorStop(0.54, '#9c6a3d'); g.addColorStop(0.78, '#4d301a'); g.addColorStop(1, '#1a100a');
+  c.fillStyle = g; rounded(c, postL, postTop, postW, postBot - postTop, 5); c.fill();
+  g = c.createLinearGradient(postR - postW, 0, postR, 0);
+  g.addColorStop(0, '#3b2414'); g.addColorStop(0.16, '#754c2a'); g.addColorStop(0.42, '#9a6638');
+  g.addColorStop(0.62, '#5b3a1f'); g.addColorStop(0.86, '#2b1a0e'); g.addColorStop(1, '#130c07');
+  c.fillStyle = g; rounded(c, postR - postW, postTop, postW, postBot - postTop, 5); c.fill();
+  c.restore();
+  grainOn(c, postL, postTop, postW, postBot - postTop, mob ? 5 : 9, true, rng);
+  grainOn(c, postR - postW, postTop, postW, postBot - postTop, mob ? 5 : 9, true, rng);
+  c.strokeStyle = 'rgba(255,225,180,0.10)'; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(postL + postW * 0.44, postTop + 8); c.lineTo(postL + postW * 0.44, postBot - 8); c.stroke();
+
+  /* bottom beam (behind the cloth roller) */
+  c.save(); c.shadowColor = 'rgba(0,0,0,0.5)'; c.shadowBlur = 18; c.shadowOffsetY = 8;
+  g = c.createLinearGradient(0, botY, 0, botY + botH);
+  g.addColorStop(0, '#7c522c'); g.addColorStop(0.16, '#5a3a1f'); g.addColorStop(0.55, '#3a2414'); g.addColorStop(1, '#150d08');
+  c.fillStyle = g; rounded(c, beamX, botY, beamW, botH, mob ? 5 : 7); c.fill(); c.restore();
+  grainOn(c, beamX, botY, beamW, botH, 7, false, rng);
+  c.strokeStyle = 'rgba(255,224,178,0.13)'; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(beamX + 10, botY + 1.6); c.lineTo(beamX + beamW - 10, botY + 1.6); c.stroke();
+
+  /* top beam */
+  c.save(); c.shadowColor = 'rgba(0,0,0,0.55)'; c.shadowBlur = 24; c.shadowOffsetY = 10;
+  g = c.createLinearGradient(0, topY, 0, topY + topH);
+  g.addColorStop(0, '#9c6c3e'); g.addColorStop(0.14, '#6f4828'); g.addColorStop(0.5, '#4a2f19');
+  g.addColorStop(0.86, '#2a190d'); g.addColorStop(1, '#130c07');
+  c.fillStyle = g; rounded(c, beamX, topY, beamW, topH, mob ? 6 : 9); c.fill(); c.restore();
+  grainOn(c, beamX, topY, beamW, topH, 8, false, rng);
+  c.strokeStyle = 'rgba(255,226,182,0.20)'; c.lineWidth = 1.2;
+  c.beginPath(); c.moveTo(beamX + 12, topY + 2); c.lineTo(beamX + beamW - 12, topY + 2); c.stroke();
+
+  /* brass inlay + centre diamond */
+  var iy = topY + topH * 0.56;
+  c.strokeStyle = 'rgba(222,184,118,0.30)'; c.lineWidth = 1;
+  c.beginPath();
+  c.moveTo(beamX + (mob ? 22 : 38), iy); c.lineTo(cx - (mob ? 13 : 19), iy);
+  c.moveTo(cx + (mob ? 13 : 19), iy); c.lineTo(beamX + beamW - (mob ? 22 : 38), iy);
+  c.stroke();
+  c.save(); c.translate(cx, iy); c.rotate(Math.PI / 4); c.fillStyle = 'rgba(231,197,133,0.55)'; c.fillRect(-3.3, -3.3, 6.6, 6.6); c.restore();
+
+  /* brass rivets where the top beam meets the posts */
+  [postL + postW / 2, postR - postW / 2].forEach(function(x){
+    g = c.createRadialGradient(x - 1.2, topY + topH * 0.5 - 1.4, 0.4, x, topY + topH * 0.5, mob ? 4.2 : 5.4);
+    g.addColorStop(0, '#f4d899'); g.addColorStop(0.55, '#b5873f'); g.addColorStop(1, '#4c3417');
+    c.fillStyle = g; c.beginPath(); c.arc(x, topY + topH * 0.5, mob ? 3.2 : 4.2, 0, Math.PI * 2); c.fill();
+  });
+
+  /* top warp roller: a roll of cream warp threads */
+  var rx = warpLeft - (mob ? 18 : 28), rw = clothW + (mob ? 36 : 56), rh = mob ? 17 : 21, ry = warpTop - rh;
+  c.save(); c.shadowColor = 'rgba(0,0,0,0.4)'; c.shadowBlur = 14; c.shadowOffsetY = 6;
+  g = c.createLinearGradient(0, ry, 0, ry + rh);
+  g.addColorStop(0, '#302416'); g.addColorStop(0.22, '#8c7650'); g.addColorStop(0.45, '#d9c5a0');
+  g.addColorStop(0.68, '#a28a61'); g.addColorStop(0.9, '#574329'); g.addColorStop(1, '#24190e');
+  c.fillStyle = g; rounded(c, rx, ry, rw, rh, rh / 2); c.fill(); c.restore();
+  c.save(); rounded(c, rx, ry, rw, rh, rh / 2); c.clip();
+  c.strokeStyle = 'rgba(20,12,5,0.16)'; c.lineWidth = 1;
+  for (var x = rx + 3; x < rx + rw; x += 5){ c.beginPath(); c.moveTo(x, ry + rh); c.lineTo(x + 5, ry); c.stroke(); }
+  c.restore();
+  [rx - 3, rx + rw - 8].forEach(function(bx){
+    g = c.createLinearGradient(bx, 0, bx + 11, 0);
+    g.addColorStop(0, '#4e3719'); g.addColorStop(0.45, '#e1bd76'); g.addColorStop(0.7, '#a37a3d'); g.addColorStop(1, '#3f2b12');
+    c.fillStyle = g; rounded(c, bx, ry - 2, 11, rh + 4, 3); c.fill();
+  });
+}
+
+/* ---------- brass reed sprite ---------- */
+function buildReed(){
+  var w = clothW + (mob ? 30 : 46), h = mob ? 22 : 28;
+  reedCv.width = Math.max(1, Math.round(w * dpr)); reedCv.height = Math.max(1, Math.round(h * dpr));
+  var c = reedCtx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+  var cnt = N * 2, pad = (w - clothW) / 2, j;
+  for (j = 1; j < cnt; j++){
+    var x = pad + j * (clothW / cnt);
+    c.strokeStyle = 'rgba(238,207,140,' + (j % 8 === 0 ? 0.5 : 0.24) + ')';
+    c.lineWidth = 0.9;
+    c.beginPath(); c.moveTo(x, 4); c.lineTo(x, h - 4); c.stroke();
+  }
+  var barH = mob ? 4 : 5;
+  [0, h - barH].forEach(function(y){
+    var gg = c.createLinearGradient(0, y, 0, y + barH);
+    gg.addColorStop(0, '#f0d08a'); gg.addColorStop(0.35, '#c2934a'); gg.addColorStop(0.72, '#8f652c'); gg.addColorStop(1, '#4a3112');
+    c.fillStyle = gg; rounded(c, 2, y, w - 4, barH, barH / 2); c.fill();
+  });
+  [-2, w - 8].forEach(function(x){
+    var gg = c.createLinearGradient(x, 0, x + 10, 0);
+    gg.addColorStop(0, '#4e3719'); gg.addColorStop(0.45, '#e1bd76'); gg.addColorStop(0.7, '#a37a3d'); gg.addColorStop(1, '#3f2b12');
+    c.fillStyle = gg; rounded(c, x, 8, 10, h - 16, 2.5); c.fill();
+  });
+  c.strokeStyle = 'rgba(255,240,200,0.45)'; c.lineWidth = 0.8;
+  c.beginPath(); c.moveTo(9, 2.1); c.lineTo(w - 9, 2.1); c.stroke();
+}
+
+/* ---------- dust ---------- */
+function buildDustSprite(){
+  dustSprite.width = 64; dustSprite.height = 64;
+  var c = dustSprite.getContext('2d');
+  var g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(255,236,198,0.95)'); g.addColorStop(0.25, 'rgba(255,226,180,0.5)'); g.addColorStop(1, 'rgba(255,220,170,0)');
+  c.fillStyle = g; c.fillRect(0, 0, 64, 64);
+}
+function initDust(){
+  var r = mulberry32(991); dust = [];
+  var n = mob ? 12 : 24;
+  for (var i = 0; i < n; i++){
+    dust.push({ x: 0.26 + r() * 0.48, y: r(), r: 0.8 + r() * 2.2, vy: 0.008 + r() * 0.018, ph: r() * 6.28, tw: 0.4 + r() * 1.2 });
+  }
+}
+function drawDust(c, t){
+  for (var i = 0; i < dust.length; i++){
+    var p = dust[i], yy = (p.y - t * p.vy) % 1;
+    if (yy < 0) yy += 1;
+    var xx = p.x + Math.sin(t * 0.25 + p.ph) * 0.018;
+    var size = p.r * 7;
+    c.globalAlpha = (0.3 + 0.5 * (0.5 + 0.5 * Math.sin(t * p.tw + p.ph))) * 0.5;
+    c.drawImage(dustSprite, xx * W - size / 2, yy * H - size / 2, size, size);
+  }
+  c.globalAlpha = 1;
+}
+
+/* ---------- cloth weave cells ---------- */
+function paintRow(c, row, ox, oy){
+  var wedge = planCol[row];
+  for (var col = 0; col < N; col++){
+    /* 2/2 twill: two warp threads over, then two weft threads, stepping one cell per row */
+    var warp = (((col + row) & 3) < 2);
+    var idx = warp ? sett[col % sett.length] : wedge;
+    var hsh = Math.sin((col + 1) * 12.9898 + (row + 1) * 78.233) * 43758.5453;
+    hsh = hsh - Math.floor(hsh);
+    var sh = 3 + (hsh < 0.5 ? -1 : 1);
+    var x = ox + col * colW, y = oy;
+    if (warp){
+      var ww = colW * 0.80, hh = rowH * 1.0;
+      c.fillStyle = SHADES[idx][sh];
+      c.beginPath(); c.roundRect(x + colW * 0.10, y, ww, hh, colW * 0.24); c.fill();
+      c.fillStyle = 'rgba(255,246,225,0.17)';
+      c.beginPath(); c.roundRect(x + colW * 0.25, y + rowH * 0.08, Math.max(0.8, colW * 0.11), rowH * 0.84, 1); c.fill();
+      c.fillStyle = 'rgba(0,0,0,0.15)';
+      c.beginPath(); c.roundRect(x + colW * 0.66, y + rowH * 0.08, Math.max(0.8, colW * 0.09), rowH * 0.84, 1); c.fill();
+    } else {
+      var ww2 = colW * 1.0, hh2 = rowH * 0.80;
+      c.fillStyle = SHADES[idx][sh];
+      c.beginPath(); c.roundRect(x, y + rowH * 0.10, ww2, hh2, rowH * 0.24); c.fill();
+      c.fillStyle = 'rgba(255,246,225,0.20)';
+      c.beginPath(); c.roundRect(x + colW * 0.08, y + rowH * 0.25, colW * 0.84, Math.max(0.8, rowH * 0.11), 1); c.fill();
+      c.fillStyle = 'rgba(0,0,0,0.15)';
+      c.beginPath(); c.roundRect(x + colW * 0.08, y + rowH * 0.66, colW * 0.84, Math.max(0.8, rowH * 0.09), 1); c.fill();
+    }
+  }
+}
+
+/* ---------- draw: warp, heddles, cloth, roller, reed, shuttle ---------- */
+function traceThread(c, i, t, fellY, hp, hf){
+  var x = warpLeft + (i + 0.5) * colW;
+  var sp = springs[i];
+  var swT = Math.sin(t * 0.55 + i * 0.27 + 1.3) * (mob ? 0.4 : 0.65);
+  var swH = Math.sin(t * 0.8 + i * 0.43) * (mob ? 0.55 : 0.9);
+  var yH = heddleBase - shedGap * hf * hp * ((i % 2 === 0) ? 1 : -1);
+  var xT = x + swT, xH = x + swH + sp.d;
+  c.beginPath();
+  c.moveTo(xT, warpTop);
+  c.quadraticCurveTo((xT + xH) / 2 + sp.d * 0.3, (warpTop + yH) / 2, xH, yH);
+  for (var j = 1; j <= 4; j++){
+    var v = j / 4;
+    c.lineTo(xH + (x - xH) * v + sp.d * Math.sin(Math.PI * v), yH + (fellY - yH) * v);
+  }
+}
+
+function drawWarp(c, t, fellY, hp, hf){
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  var i, col;
+  for (i = 0; i < N; i++){
+    col = sett[i % sett.length];
+    c.globalAlpha = 0.92; c.strokeStyle = THREADS[col]; c.lineWidth = colW * 0.52;
+    traceThread(c, i, t, fellY, hp, hf); c.stroke();
+  }
+  for (i = 0; i < N; i++){
+    col = sett[i % sett.length];
+    c.globalAlpha = 0.46 + springs[i].glow * 0.4; c.strokeStyle = HILITE[col]; c.lineWidth = colW * 0.15;
+    traceThread(c, i, t, fellY, hp, hf); c.stroke();
+  }
+  c.globalAlpha = 1;
+}
+
+function drawHeddles(c, hp, hf){
+  var yA = heddleBase - shedGap * hf * hp, yB = heddleBase + shedGap * hf * hp;
+  var x0 = warpLeft - (mob ? 15 : 22), w = clothW + (mob ? 30 : 44), hh = mob ? 5 : 6;
+  var ys = [yB, yA];
+  for (var q = 0; q < 2; q++){
+    var y = ys[q], g;
+    c.fillStyle = 'rgba(0,0,0,0.35)';
+    rounded(c, x0, y - hh / 2 + 2.6, w, hh, 2.5); c.fill();
+    g = c.createLinearGradient(0, y - hh / 2, 0, y + hh / 2);
+    g.addColorStop(0, '#c49a5e'); g.addColorStop(0.4, '#7d5730'); g.addColorStop(1, '#33200f');
+    c.fillStyle = g; c.beginPath(); c.roundRect(x0, y - hh / 2, w, hh, 2.5); c.fill();
+    c.fillStyle = 'rgba(225,188,118,0.8)';
+    c.beginPath(); c.arc(x0 + 2.5, y, 2.4, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(x0 + w - 2.5, y, 2.4, 0, Math.PI * 2); c.fill();
+  }
+}
+
+function drawCloth(c, k, fly, sdir, fellY){
+  if (committed > 0) c.drawImage(clothCv, warpLeft, warpBottom - clothH, clothW, clothH);
+  var topDrawn = warpBottom - (k + ((k < R) ? fly : 0)) * rowH;
+  if (topDrawn > warpBottom - 0.5) return;
+  var shownH = warpBottom - topDrawn;
+  c.save();
+  c.beginPath(); c.rect(warpLeft, topDrawn, clothW, shownH); c.clip();
+  var g = c.createLinearGradient(warpLeft, topDrawn, warpRight, warpBottom);
+  g.addColorStop(0, 'rgba(255,238,205,0.12)'); g.addColorStop(0.38, 'rgba(255,238,205,0)');
+  g.addColorStop(0.72, 'rgba(8,5,3,0.08)'); g.addColorStop(1, 'rgba(8,5,3,0.30)');
+  c.fillStyle = g; c.fillRect(warpLeft, topDrawn, clothW, shownH);
+  var rg = c.createRadialGradient(warpLeft + clothW * 0.36, topDrawn + shownH * 0.25, 0, warpLeft + clothW * 0.36, topDrawn + shownH * 0.25, clothW * 0.75);
+  rg.addColorStop(0, 'rgba(255,232,196,0.08)'); rg.addColorStop(0.6, 'rgba(255,232,196,0)');
+  c.fillStyle = rg; c.fillRect(warpLeft, topDrawn, clothW, shownH);
+  g = c.createLinearGradient(warpLeft, 0, warpLeft + 9, 0); g.addColorStop(0, 'rgba(6,4,2,0.35)'); g.addColorStop(1, 'rgba(6,4,2,0)');
+  c.fillStyle = g; c.fillRect(warpLeft, topDrawn, 9, shownH);
+  g = c.createLinearGradient(warpRight - 9, 0, warpRight, 0); g.addColorStop(0, 'rgba(6,4,2,0)'); g.addColorStop(1, 'rgba(6,4,2,0.35)');
+  c.fillStyle = g; c.fillRect(warpRight - 9, topDrawn, 9, shownH);
+  c.restore();
+
+  if (k < R && fly > 0.0005){
+    var rowTop = warpBottom - (k + 1) * rowH;
+    var visW = fly * clothW;
+    var x0 = (sdir === 1) ? warpLeft : (warpRight - visW);
+    c.save();
+    c.beginPath(); c.rect(x0, rowTop - 0.5, visW, rowH + 1); c.clip();
+    paintRow(c, k, warpLeft, rowTop);
+    c.restore();
+  }
+
+  var a = Math.min(1, (warpBottom - fellY) / 10);
+  if (a > 0.05){
+    c.strokeStyle = 'rgba(244,230,198,' + (0.34 * a).toFixed(3) + ')'; c.lineWidth = 1.2;
+    c.beginPath();
+    c.moveTo(warpLeft + 0.8, fellY); c.lineTo(warpLeft + 0.8, warpBottom);
+    c.moveTo(warpRight - 0.8, fellY); c.lineTo(warpRight - 0.8, warpBottom);
+    c.stroke();
+  }
+}
+
+function drawBottomRoller(c){
+  var w = clothW + (mob ? 30 : 46), x = cx - w / 2, h = mob ? 20 : 24, y = warpBottom - 5;
+  var g = c.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, '#2a1a0d'); g.addColorStop(0.25, '#7c522a'); g.addColorStop(0.48, '#ad7b46');
+  g.addColorStop(0.72, '#5c3c1e'); g.addColorStop(1, '#1a1009');
+  c.fillStyle = g; rounded(c, x, y, w, h, h / 2); c.fill();
+  c.strokeStyle = 'rgba(255,226,180,0.2)'; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(x + 10, y + h * 0.3); c.lineTo(x + w - 10, y + h * 0.3); c.stroke();
+  [x - 2, x + w - 8].forEach(function(xx){
+    var gg = c.createLinearGradient(xx, 0, xx + 10, 0);
+    gg.addColorStop(0, '#4e3719'); gg.addColorStop(0.45, '#e1bd76'); gg.addColorStop(0.7, '#a37a3d'); gg.addColorStop(1, '#3f2b12');
+    c.fillStyle = gg; rounded(c, xx, y - 2, 10, h + 4, 3); c.fill();
+  });
+}
+
+function drawReed(c, k, reed){
+  var topRow = warpBottom - Math.min(k + 1, R) * rowH;
+  var yc = topRow - rowH * 1.35 + rowH * 1.1 * reed;
+  var w = clothW + (mob ? 30 : 46), h = mob ? 22 : 28;
+  c.save(); c.fillStyle = 'rgba(0,0,0,0.45)'; c.globalAlpha = 0.4;
+  rounded(c, cx - w / 2 + 3, yc - h / 2 + 5, w, h, 4); c.fill(); c.restore();
+  c.drawImage(reedCv, cx - w / 2, yc - h / 2, w, h);
+}
+
+function drawShuttle(c, t, k, fly, sdir){
+  var pass = Math.min(k, R - 1);
+  var dir = (pass % 2 === 0) ? 1 : -1;
+  var park = mob ? 0.12 : 0.28;
+  var startX = dir === 1 ? (warpLeft - shuttleLen * park) : (warpRight + shuttleLen * park);
+  var endX   = dir === 1 ? (warpRight + shuttleLen * park) : (warpLeft - shuttleLen * park);
+  var sx = startX + (endX - startX) * fly;
+  var rowC = warpBottom - (pass + 0.5) * rowH;
+  var sy = rowC - Math.sin(Math.PI * fly) * (mob ? 1.2 : 2);
+
+  var inFlight = (k < R) && (fracNow < 0.60) && (fly > 0.0005);
+  var bcol = inFlight ? planCol[Math.min(k, R - 1)] : uiColour;
+
+  /* freshly inserted weft, still lying in the shed */
+  if (k < R && fly > 0.002 && fracNow < 0.8){
+    var a = 1 - smooth(0.60, 0.78, fracNow);
+    var tx = sx - dir * shuttleLen * 0.30;
+    if ((dir === 1 && tx > startX) || (dir === -1 && tx < startX)){
+      c.save(); c.globalAlpha = 0.94 * a;
+      c.strokeStyle = THREADS[planCol[k]]; c.lineWidth = rowH * 0.5; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(startX, rowC);
+      c.quadraticCurveTo((startX + tx) / 2, rowC + rowH * 0.42, tx, rowC + rowH * 0.06);
+      c.stroke(); c.restore();
+    }
+  }
+
+  var s = shuttleLen / 64;
+  c.save();
+  c.translate(sx, sy + (mob ? 1 : 2));
+  c.save(); c.translate(0, 9); c.scale(1, 0.3);
+  var sg = c.createRadialGradient(0, 0, 0, 0, 0, shuttleLen * 0.62);
+  sg.addColorStop(0, 'rgba(0,0,0,0.52)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = sg; c.beginPath(); c.arc(0, 0, shuttleLen * 0.62, 0, Math.PI * 2); c.fill();
+  c.restore();
+  c.rotate(dir * 0.028 * Math.sin(fly * Math.PI * 5) * (1 - fly)); /* tiny landing wobble */
+  c.scale(s, s);
+
+  /* thread tail */
+  c.save(); c.strokeStyle = THREADS[bcol]; c.lineWidth = 1.6; c.globalAlpha = 0.75; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(-24 * dir, 1);
+  c.bezierCurveTo(-30 * dir, 9, -38 * dir, 16 + Math.sin(t * 2.4) * 2, -46 * dir, 20 + Math.sin(t * 2.1 + 0.6) * 3);
+  c.stroke(); c.restore();
+
+  /* wooden boat body */
+  c.beginPath();
+  c.moveTo(-33, 0);
+  c.bezierCurveTo(-27, -6, -22, -10, -11, -10);
+  c.lineTo(11, -10);
+  c.bezierCurveTo(22, -10, 27, -6, 33, 0);
+  c.bezierCurveTo(27, 6, 22, 10, 11, 10);
+  c.lineTo(-11, 10);
+  c.bezierCurveTo(-22, 10, -27, 6, -33, 0);
+  c.closePath();
+  var g = c.createLinearGradient(0, -10, 0, 10);
+  g.addColorStop(0, '#3d2714'); g.addColorStop(0.2, '#7e532c'); g.addColorStop(0.42, '#b98652');
+  g.addColorStop(0.56, '#ab7a48'); g.addColorStop(0.82, '#5e3c1f'); g.addColorStop(1, '#28160b');
+  c.fillStyle = g; c.fill();
+  c.lineWidth = 1; c.strokeStyle = 'rgba(22,12,6,0.65)'; c.stroke();
+  c.strokeStyle = 'rgba(255,226,180,0.28)'; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(-24, -4.6); c.quadraticCurveTo(-16, -8.5, -6, -8.4); c.stroke();
+
+  /* bobbin window full of the weft thread */
+  c.fillStyle = '#160d07'; c.beginPath(); c.roundRect(-13, -5.6, 26, 11.2, 4); c.fill();
+  var bg = c.createLinearGradient(0, -5, 0, 5);
+  bg.addColorStop(0, HILITE[bcol]); bg.addColorStop(0.45, THREADS[bcol]); bg.addColorStop(1, DARK[bcol]);
+  c.fillStyle = bg; c.beginPath(); c.roundRect(-11.8, -4.4, 23.6, 8.8, 3.2); c.fill();
+  c.save(); c.beginPath(); c.roundRect(-11.8, -4.4, 23.6, 8.8, 3.2); c.clip();
+  c.strokeStyle = 'rgba(20,12,6,0.22)'; c.lineWidth = 0.9;
+  for (var j = -3; j < 4; j++){ c.beginPath(); c.moveTo(j * 4 - 3, -5); c.lineTo(j * 4 + 3, 5); c.stroke(); }
+  c.restore();
+
+  [-15.2, 15.2].forEach(function(x){
+    var gg = c.createRadialGradient(x - 0.6, -1.3, 0.2, x, -0.8, 2.4);
+    gg.addColorStop(0, '#f4d898'); gg.addColorStop(0.6, '#b2873e'); gg.addColorStop(1, '#5a3b18');
+    c.fillStyle = gg; c.beginPath(); c.arc(x, -0.8, 2.1, 0, Math.PI * 2); c.fill();
+  });
+  c.restore();
+}
+
+function drawNow(t){
+  var c = ctx;
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, W, H);
+  c.drawImage(bgCv, 0, 0, W, H);
+
+  var k = kNow, kk = Math.min(k, R - 1);
+  var fly = (k >= R) ? 1 : B.fly;
+  var reed = (k >= R) ? 0 : B.reed;
+  var hed = (k >= R) ? 0 : B.hed;
+  var hp = ((k % 2) === 0) ? 1 : -1, hf = 1;
+  if (hed >= 0.999){ hp = -hp; }
+  else if (hed > 0.001){
+    if (hed < 0.5) hf = 1 - 2 * hed;
+    else { hf = 2 * hed - 1; hp = -hp; }
+  }
+  var sdir = ((kk % 2) === 0) ? 1 : -1;
+  var fellY = warpBottom - (k + ((k < R) ? fly : 0)) * rowH;
+
+  drawWarp(c, t, fellY, hp, hf);
+  drawHeddles(c, hp, hf);
+  drawCloth(c, k, fly, sdir, fellY);
+  drawBottomRoller(c);
+  drawReed(c, k, reed);
+  drawShuttle(c, t, k, fly, sdir);
+  drawDust(c, t);
+}
+
+/* ---------- progress, beat, timeline ---------- */
+function getScrollP(){
+  var max = document.documentElement.scrollHeight - window.innerHeight;
+  return max > 0 ? clamp(window.scrollY / max, 0, 1) : 0;
+}
+
+function targetRow(){
+  var tot = e * R, k = Math.floor(tot + 1e-7);
+  if (k >= R) return R - 1;
+  return (tot - k > 0.02) ? Math.min(R - 1, k + 1) : k;
+}
+function fellNow(){
+  var k = Math.min(R, Math.floor(e * R + 1e-7));
+  var f = (k < R) ? e * R - k : 0;
+  var fly = (k >= R) ? 1 : B.fly;
+  return warpBottom - (k + ((k < R) ? fly : 0)) * rowH;
+}
+
+function buildBeat(){
+  B.fly = 0; B.reed = 0; B.hed = 0;
+  if (window.gsap){
+    if (window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+    beat = gsap.timeline({ paused: true });
+    beat.to(B, { fly: 1, duration: 0.58, ease: 'power2.inOut' }, 0);
+    beat.to(B, { reed: 1, duration: 0.075, ease: 'power3.in' }, 0.675);
+    beat.to(B, { reed: 0, duration: 0.115, ease: 'power2.out' }, 0.75);
+    beat.to(B, { hed: 1, duration: 0.17, ease: 'power2.inOut' }, 0.74);
+    beat.to(B, { fly: 1, duration: 0.09, ease: 'none' }, 0.91);
+  }
+}
+function setBeat(t){
+  if (beat){ beat.progress(clamp(t, 0, 1)); }
+  else {
+    B.fly = smooth(0, 0.58, t);
+    B.reed = t < 0.675 ? 0 : (t < 0.75 ? smooth(0.675, 0.75, t) : (t < 0.865 ? 1 - smooth(0.75, 0.865, t) : 0));
+    B.hed = smooth(0.74, 0.91, t);
+  }
+}
+
+function resetCloth(){
+  clothCtx.save(); clothCtx.setTransform(1, 0, 0, 1, 0, 0);
+  clothCtx.clearRect(0, 0, clothCv.width, clothCv.height);
+  clothCtx.restore();
+  committed = 0; updateRail();
+}
+function syncCommitted(n){
+  n = clamp(n, 0, R);
+  if (n < committed) resetCloth();
+  for (var r = committed; r < n; r++) paintRow(clothCtx, r, 0, clothH - (r + 1) * rowH);
+  committed = n; updateRail();
+}
+function updateRail(){
+  for (var i = 0; i < railTicks.length; i++){
+    var el = railTicks[i];
+    if (i < committed){ el.className = 'on'; el.style.background = THREADS[planCol[i]]; el.style.opacity = '0.9'; }
+    else { el.className = ''; el.style.background = ''; el.style.opacity = ''; }
+  }
+}
+function refreshYarn(){
+  for (var i = 0; i < yarnBtns.length; i++) yarnBtns[i].setAttribute('aria-pressed', (+yarnBtns[i].dataset.c === uiColour) ? 'true' : 'false');
+}
+
+function step(dt){
+  var tot = e * R;
+  var k = Math.floor(tot + 1e-7); if (k > R) k = R;
+  kNow = k; fracNow = (k < R) ? tot - k : 0;
+  setBeat(fracNow);
+  if (k !== committed) syncCommitted(k);
+  for (var i = 0; i < N; i++){
+    var s = springs[i];
+    if (s.d !== 0 || s.v !== 0){
+      s.v += (-289 * s.d - 2.7 * s.v) * dt;
+      s.d += s.v * dt;
+      if (s.d > 28) s.d = 28; else if (s.d < -28) s.d = -28;
+      if (Math.abs(s.d) < 0.004 && Math.abs(s.v) < 0.02){ s.d = 0; s.v = 0; }
+    }
+    if (s.glow > 0.001) s.glow *= Math.exp(-2.6 * dt); else s.glow = 0;
+  }
+  var tr = targetRow();
+  if (tr !== lastTarget){
+    lastTarget = tr;
+    var nc = planCol[tr];
+    if (nc !== uiColour){ uiColour = nc; refreshYarn(); }
+  }
+}
+
+function tick(ts){
+  raf = 0;
+  if (document.hidden || RM) return;
+  var dt = lastT ? Math.min(0.05, (ts - lastT) / 1000) : 0.016;
+  lastT = ts;
+  if (!st) targetP = getScrollP();
+  e += (targetP - e) * (1 - Math.exp(-dt * 5.2));
+  if (Math.abs(targetP - e) < 0.00015) e = targetP;
+  step(dt);
+  drawNow(ts / 1000);
+  frames++;
+  raf = requestAnimationFrame(tick);
+}
+function startLoop(){
+  if (RM || document.hidden || raf) return;
+  lastT = 0; raf = requestAnimationFrame(tick);
+}
+function stopLoop(){ if (raf) cancelAnimationFrame(raf); raf = 0; }
+
+/* ---------- user input ---------- */
+function setRowColour(row, cidx){
+  if (row < 0) row = 0; if (row >= R) row = R - 1;
+  if (planCol[row] === cidx && row === lastTarget && uiColour === cidx) return;
+  planCol[row] = cidx; uiColour = cidx; lastTarget = row;
+  refreshYarn();
+  liveEl.textContent = '下一纬改用' + NAMES[cidx] + '线。';
+  if (row < committed) resetCloth();
+  updateRail();
+}
+function onCycle(){
+  if (RM) return;
+  var tr = targetRow();
+  var cur = (planCol[tr] === undefined) ? uiColour : planCol[tr];
+  setRowColour(tr, (cur + 1) % 4);
+}
+cv.addEventListener('click', function(ev){ ev.preventDefault(); onCycle(); });
+yarnBtns.forEach(function(btn){
+  btn.addEventListener('click', function(ev){
+    ev.stopPropagation();
+    if (RM) return;
+    setRowColour(targetRow(), +btn.dataset.c);
+  });
+});
+window.addEventListener('keydown', function(ev){
+  if (RM) return;
+  if (ev.code === 'Space' && !ev.repeat && !ev.metaKey && !ev.ctrlKey && !ev.altKey){
+    var tg = ev.target;
+    if (tg && tg.tagName === 'BUTTON') return;
+    ev.preventDefault(); onCycle();
+  }
+});
+window.addEventListener('pointermove', function(ev){
+  if (RM) return;
+  var x = ev.clientX, y = ev.clientY;
+  if (y < warpTop + 14 || y > fellNow() - 4 || x < warpLeft - colW || x > warpRight + colW){ lastPX = null; return; }
+  var dx = (lastPX === null) ? 0 : x - lastPX;
+  lastPX = x;
+  var i = clamp(Math.floor((x - warpLeft) / colW), 0, N - 1);
+  var s = springs[i];
+  if (!s) return;
+  s.v += clamp(dx * 15, -340, 340);
+  s.glow = Math.max(s.glow, Math.min(1, 0.35 + Math.abs(dx) * 0.05));
+  var nb = i + (dx > 0 ? 1 : -1);
+  if (nb >= 0 && nb < N){
+    springs[nb].v += clamp(dx * 5, -120, 120);
+    springs[nb].glow = Math.max(springs[nb].glow, 0.25);
+  }
+});
+window.addEventListener('pointerleave', function(){ lastPX = null; });
+
+/* ---------- lifecycle ---------- */
+function rebuild(){
+  measure(); setupCanvases(); buildBG(); buildReed(); initDust();
+  resetCloth(); kNow = 0; fracNow = 0;
+  if (RM){
+    e = 1; kNow = R; syncCommitted(R); drawNow(0);
+  } else {
+    e = clamp(e, 0, 1);
+    step(0.016);
+    drawNow(performance.now() / 1000);
+  }
+}
+
+buildDustSprite();
+buildBeat();
+
+if (window.gsap && window.ScrollTrigger){
+  gsap.registerPlugin(ScrollTrigger);
+  st = ScrollTrigger.create({
+    trigger: document.body, start: 'top top', end: 'bottom bottom',
+    onUpdate: function(self){ targetP = self.progress; },
+    onRefresh: function(self){ targetP = self.progress; }
+  });
+  targetP = st.progress;
+} else {
+  targetP = getScrollP();
+}
+e = RM ? 1 : clamp(targetP, 0, 1);
+
+rebuild();
+refreshYarn();
+if (!RM) startLoop();
+
+document.addEventListener('visibilitychange', function(){
+  if (document.hidden) stopLoop();
+  else if (!RM){ lastT = 0; startLoop(); }
+});
+
+var rzT = 0;
+window.addEventListener('resize', function(){
+  clearTimeout(rzT);
+  rzT = setTimeout(function(){
+    if (st) ScrollTrigger.refresh();
+    if (!RM) targetP = st ? st.progress : getScrollP();
+    rebuild();
+  }, 140);
+});
+
+if (RMQ){
+  var onRM = function(){
+    var now = RMQ.matches;
+    if (now === RM) return;
+    RM = now;
+    if (RM){ stopLoop(); e = 1; targetP = 1; rebuild(); }
+    else { if (st) ScrollTrigger.refresh(); targetP = st ? st.progress : getScrollP(); e = targetP; rebuild(); startLoop(); }
+  };
+  if (RMQ.addEventListener) RMQ.addEventListener('change', onRM);
+  else if (RMQ.addListener) RMQ.addListener(onRM);
+}
+
+/* tiny debug/verification surface (not used for rendering) */
+window.__loom = {
+  get progress(){ return e; },
+  get target(){ return targetP; },
+  get rows(){ return committed; },
+  get total(){ return R; },
+  get cols(){ return N; },
+  get colour(){ return uiColour; },
+  get plan(){ return planCol.slice(0, 6); },
+  get reduced(){ return RM; },
+  get frames(){ return frames; },
+  get bend(){ var m = 0; for (var i = 0; i < springs.length; i++){ var a = Math.abs(springs[i].d); if (a > m) m = a; } return m; },
+  get beat(){ return { fly: B.fly, reed: B.reed, hed: B.hed, frac: fracNow }; },
+  get rowsPlan(){ return planCol.slice(); },
+  geometry: function(){ return { W: W, H: H, dpr: dpr, clothW: clothW, clothH: clothH, warpLeft: warpLeft, warpRight: warpRight, warpTop: warpTop, warpBottom: warpBottom }; }
+};
+})();
+</script>
+</body>
+</html>
