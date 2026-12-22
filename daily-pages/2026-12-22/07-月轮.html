@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>月轮 · MOON WHEEL</title>
+<style>
+  html,body{margin:0;background:#050912;}
+  body{height:360vh;}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;}
+  .hint{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;color:#eaf4ff;font:11px/1 ui-monospace,monospace;letter-spacing:.35em;opacity:.55;pointer-events:none;animation:bob 1.6s steps(2,jump-none) infinite;}
+  @keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,4px)}}
+  @media (prefers-reduced-motion: reduce){.hint{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="月轮：一颗用三角面片折成的纸月亮，带着一条纸环和几盏纸灯，滚动时镜头慢慢绕过它亮着的一面，去到暗面"></canvas>
+<div class="hint" aria-hidden="true">↓</div>
+<script>
+(function () {
+  var cv = document.getElementById('c');
+  var gl = cv.getContext('webgl', { antialias: false, alpha: false, depth: true });
+  if (!gl) { document.body.style.background = '#050912'; return; }
+  // ---------- tiny vec / mat helpers ----------
+  function norm(v) { var l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  function lookAt(eye, tg, up) {
+    var z = norm(sub(eye, tg)), x = norm(cross(up, z)), y = cross(z, x);
+    return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, eye), -dot(y, eye), -dot(z, eye), 1]);
+  }
+  function perspective(fov, asp, near, far) {
+    var f = 1 / Math.tan(fov / 2), nf = 1 / (near - far);
+    return new Float32Array([f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * nf, -1, 0, 0, 2 * far * near * nf, 0]);
+  }
+  function mul(a, b) {
+    var o = new Float32Array(16);
+    for (var c = 0; c < 4; c++) for (var r = 0; r < 4; r++) {
+      o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+    }
+    return o;
+  }
+  function rotY(a) { var c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]); }
+  function rotX(a) { var c = Math.cos(a), s = Math.sin(a); return new Float32Array([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]); }
+
+  // ---------- shaders ----------
+  var BGV = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+  var BGF = ['precision highp float; uniform vec2 R; uniform float T;',
+    'float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
+    'void main(){ vec2 uv=gl_FragCoord.xy/R; float asp=R.x/R.y;',
+    ' vec3 col=mix(vec3(.075,.11,.20),vec3(.012,.025,.06),smoothstep(0.,1.,uv.y));',
+    ' vec2 g=floor(vec2(uv.x*asp,uv.y)*vec2(150.,150.)); float h=h21(g);',
+    ' float st=step(.992,h); float tw=.55+.45*sin(T*1.6+h*60.);',
+    ' col+=vec3(.85,.92,1.)*st*tw*.85;',
+    ' if(h>.9945) col+=vec3(.7,.85,1.)*.35;',
+    ' gl_FragColor=vec4(col,1.); }'].join('\n');
+  var MV = ['attribute vec3 p; attribute vec3 c; uniform mat4 uMVP; varying vec3 vC;',
+    'void main(){ vC=c; gl_Position=uMVP*vec4(p,1.); }'].join('\n');
+  var MF = ['precision highp float; varying vec3 vC;',
+    'float bay(vec2 f){float i=floor(mod(f.x,4.))+4.*floor(mod(f.y,4.));float v=0.;',
+    ' if(i<.5)v=0.;else if(i<1.5)v=8.;else if(i<2.5)v=2.;else if(i<3.5)v=10.;',
+    ' else if(i<4.5)v=12.;else if(i<5.5)v=4.;else if(i<6.5)v=14.;else if(i<7.5)v=6.;',
+    ' else if(i<8.5)v=3.;else if(i<9.5)v=11.;else if(i<10.5)v=1.;else if(i<11.5)v=9.;',
+    ' else if(i<12.5)v=15.;else if(i<13.5)v=7.;else if(i<14.5)v=13.;else v=5.; return (v+.5)/16.;}',
+    'void main(){ vec3 col=floor(clamp(vC,0.,1.)*7.+bay(gl_FragCoord.xy)*.95)/7.; gl_FragColor=vec4(col,1.); }'].join('\n');
+  function sh(t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }
+  function prog(v, f) { var p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); return p; }
+  var bgPr = prog(BGV, BGF), mPr = prog(MV, MF);
+
+  // ---------- geometry: a low-poly paper moon, craters, a tilted ring, paper lanterns ----------
+  var LIGHT = norm([-0.42, 0.38, 0.82]);
+  var verts = [];
+  function tri(a, b, c, col) {
+    verts.push(a[0], a[1], a[2], col[0], col[1], col[2], b[0], b[1], b[2], col[0], col[1], col[2], c[0], c[1], c[2], col[0], col[1], col[2]);
+  }
+  function shade(crater) {
+    var d = dot(crater, LIGHT);
+    var r = d > .55 ? [.95, .93, .86] : d > .18 ? [.82, .82, .80] : d > -.1 ? [.62, .66, .74] : d > -.4 ? [.34, .38, .52] : [.08, .10, .19];
+    if (crater[3]) { r = [r[0] * crater[4], r[1] * crater[4], r[2] * crater[4]]; }
+    return r;
+  }
+  var CRATERS = [[[.42, .5, .76], .30], [[-.25, .55, .79], .2], [[.7, -.1, .7], .24], [[.05, .12, .99], .17], [[-.6, .2, .78], .22], [[.25, -.55, .8], .19], [[-.2, -.2, .96], .14]].map(function (c) { return { c: norm(c[0]), r: c[1] }; });
+  // UV sphere
+  var LAT = 13, LON = 20;
+  function sph(i, j) { var p = Math.PI * i / LAT - Math.PI / 2, t = 2 * Math.PI * j / LON; return [Math.cos(p) * Math.cos(t), Math.sin(p), Math.cos(p) * Math.sin(t)]; }
+  function faceCol(a, b, c) {
+    var ce = norm([a[0] + b[0] + c[0], a[1] + b[1] + c[1], a[2] + b[2] + c[2]]);
+    var dark = 1;
+    for (var k = 0; k < CRATERS.length; k++) {
+      var cr = CRATERS[k], ang = Math.acos(Math.max(-1, Math.min(1, dot(ce, cr.c))));
+      if (ang < cr.r) { dark = Math.min(dark, .7 + .1 * (ang / cr.r)); }
+    }
+    return shade([ce[0], ce[1], ce[2], dark < 1, dark]);
+  }
+  for (var i = 0; i < LAT; i++) for (var j = 0; j < LON; j++) {
+    var a = sph(i, j), b = sph(i + 1, j), c = sph(i + 1, j + 1), d = sph(i, j + 1);
+    if (i > 0) tri(a, b, c, faceCol(a, b, c));
+    if (i < LAT - 1) tri(a, c, d, faceCol(a, c, d));
+  }
+  var moonCount = verts.length / 6;
+  // ring: tilted annulus with striped warm paper
+  var tilt = .46, R1 = 1.58, R2 = 1.9, SEG = 88;
+  function ringPt(ang, r) { return [Math.cos(ang) * r, 0, Math.sin(ang) * r]; }
+  for (var s = 0; s < SEG; s++) {
+    var a0 = s / SEG * 6.2832, a1 = (s + 1) / SEG * 6.2832;
+    var col = (s % 11 < 6) ? [1, .82, .5] : [.72, .5, .28];
+    var p00 = ringPt(a0, R1), p01 = ringPt(a1, R1), p10 = ringPt(a0, R2), p11 = ringPt(a1, R2);
+    tri(p00, p01, p11, col); tri(p00, p11, p10, col);
+  }
+  // paper lanterns: little octahedra riding the ring
+  function octa(cx, cy, cz, sz, col) {
+    var v = [[cx + sz, cy, cz], [cx - sz, cy, cz], [cx, cy + sz * 1.3, cz], [cx, cy - sz * 1.3, cz], [cx, cy, cz + sz], [cx, cy, cz - sz]];
+    var f = [[0, 2, 4], [4, 2, 1], [1, 2, 5], [5, 2, 0], [4, 3, 0], [1, 3, 4], [5, 3, 1], [0, 3, 5]];
+    for (var q = 0; q < f.length; q++) tri(v[f[q][0]], v[f[q][1]], v[f[q][2]], col);
+  }
+  for (var l = 0; l < 7; l++) {
+    var ang = l / 7 * 6.2832 + .3, r = (R1 + R2) / 2, q = ringPt(ang, r);
+    octa(q[0], q[1], q[2], .085, l % 2 ? [1, .92, .66] : [1, .64, .52]);
+  }
+  var vbuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+  var quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+
+  var aBg = gl.getAttribLocation(bgPr, 'a'), uBgR = gl.getUniformLocation(bgPr, 'R'), uBgT = gl.getUniformLocation(bgPr, 'T');
+  var aMP = gl.getAttribLocation(mPr, 'p'), aMC = gl.getAttribLocation(mPr, 'c'), uMVP = gl.getUniformLocation(mPr, 'uMVP');
+
+  var rm = matchMedia('(prefers-reduced-motion: reduce)');
+  var cur = 0, t = 0, last = performance.now(), mx = .5, my = .5;
+  var dps = 1;
+  function size() { var w = Math.min(innerWidth, 1280); var h = Math.max(2, Math.round(w * innerHeight / innerWidth)); cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
+  addEventListener('resize', size); size();
+  addEventListener('pointermove', function (e) { mx = e.clientX / innerWidth; my = e.clientY / innerHeight; }, { passive: true });
+  function goal() { var m = document.documentElement.scrollHeight - innerHeight; return m > 0 ? Math.max(0, Math.min(1, scrollY / m)) : 0; }
+  function smooth(a, b, x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (document.hidden) { last = now; return; }
+    var dt = Math.min(.1, (now - last) / 1000); last = now;
+    var g = goal(); if (rm.matches) cur = g; else cur += (g - cur) * (1 - Math.exp(-dt * 11));
+    if (!rm.matches) t += dt;
+    var asp = cv.width / cv.height;
+    // background
+    gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+    gl.useProgram(bgPr); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(aBg); gl.vertexAttribPointer(aBg, 2, gl.FLOAT, false, 0, 0);
+    gl.uniform2f(uBgR, cv.width, cv.height); gl.uniform1f(uBgT, t);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    // camera: scroll orbits from a wide sunlit view to a close dark-side view
+    var az = -0.35 + cur * 2.75 + (mx - .5) * .9;
+    var rr = 9.6 + (4.9 - 9.6) * smooth(0, 1, cur);
+    var ey = .9 + (0.2 - .9) * cur + (my - .5) * 1.2;
+    var eye = [Math.sin(az) * rr, ey, Math.cos(az) * rr];
+    var target = [0, 0, 0];
+    var V = lookAt(eye, target, [0, 1, 0]);
+    var Pm = perspective(43 * Math.PI / 180, asp, .1, 100);
+    var VP = mul(Pm, V);
+    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+    gl.useProgram(mPr); gl.bindBuffer(gl.ARRAY_BUFFER, vbuf);
+    gl.enableVertexAttribArray(aMP); gl.vertexAttribPointer(aMP, 3, gl.FLOAT, false, 24, 0);
+    gl.enableVertexAttribArray(aMC); gl.vertexAttribPointer(aMC, 3, gl.FLOAT, false, 24, 12);
+    // moon (slow turn)
+    var M = rotY(cur * .25);
+    gl.uniformMatrix4fv(uMVP, false, mul(VP, M));
+    gl.drawArrays(gl.TRIANGLES, 0, moonCount);
+    // ring + lanterns (faster turn)
+    var M2 = mul(rotX(tilt), rotY(t * .32 + cur * .6));
+    gl.uniformMatrix4fv(uMVP, false, mul(VP, M2));
+    gl.drawArrays(gl.TRIANGLES, moonCount, verts.length / 6 - moonCount);
+    window.__moon = { p: cur, t: t, eye: eye };
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+# Daily Pages
+
+**Hand-coded web pieces. A small daily practice in procedural graphics, ink and light.**
+
+Every day, a handful of new single-file web pages, written from scratch in code. No frameworks, no build step, no external assets — each piece is one `.html` file you can double-click and it runs.
+
+### → **[Open the catalogue: index.html](index.html)**
+
+The homepage is a directory of every piece, with its preview image, the time it was crafted, and the model that made it.
+
+![Daily Pages catalogue](daily-pages/2026-12-22/screenshots/00-画廊-1440x900.png)
+
+---
+
+## Day 01 · 2026-12-22
+
+6 pieces — scroll for time, move the pointer to touch the world.
+
+| # | Work | Medium | What it is | Crafted | Model |
+| --- | --- | --- | --- | --- | --- |
+| 01 | **[墨潮 · Tide](daily-pages/2026-12-22/01-墨潮.html)** | WebGL · fragment shader | A halftone sea painted by a single full-screen shader. Scroll walks from dawn to moonlit night — sun sinks, moon rises, tide swells, moonlight breaks on the water. Pointer = a light that stirs ripples. | 2026-12-22 15:02 | DeepSeek V4.1 Flash |
+| 03 | **[夜花园 · Night Bloom](daily-pages/2026-12-22/03-夜花园.html)** | Canvas 2D · lantern light | A lantern-lit night walk: from a Victorian glasshouse (moon through the panes, potted shelves, a pond with lilies) out through the arch into a wild moonlit meadow. Pointer = a lantern: the duotone world colours in and buds open inside its pool of light. | 2026-12-22 19:54 | DeepSeek V4.1 Flash |
+| 04 | **[年轮 · Tree Rings](daily-pages/2026-12-22/04-年轮.html)** | Canvas 2D · growth | A scroll-revealed cross-section of a tree: rings grow outward from the pith to the bark. Leaf, bloom, beetle, raindrop, snowflake, acorn and bird memories lie buried in the grain and light up under the pointer. A new sprout breaks the bark at the end. | 2026-12-22 19:34 | DeepSeek V4.1 Flash |
+| 05 | **[地心乐园 · Wonder Below](daily-pages/2026-12-22/05-地心乐园.html)** | Canvas 2D · descent | A journey down through a luminous underground: glowworm cave, crystal hall with an underground lake, giant glowing mushrooms — until the golden heart crystal. The deeper you go, the brighter and more open it gets. | 2026-12-22 19:48 | DeepSeek V4.1 Flash |
+| 06 | **[山的一侧 · The Mountain's Side](daily-pages/2026-12-22/06-山的一侧.html)** | Canvas 2D · ascent | Scroll up one flank of a mountain: roots and a spring, pine forest, a flower meadow, rock band, snow line, a sea of cloud, blue sky and the sun. Pointer = a warm sunbeam with a butterfly trailing it. | 2026-12-22 19:51 | DeepSeek V4.1 Flash |
+| 07 | **[月轮 · Moon Wheel](daily-pages/2026-12-22/07-月轮.html)** | WebGL 3D · orbit | A paper moon folded from low-poly triangles, a tilted ring and seven paper lanterns turning around it. Scroll orbits from the sunlit far side round to the dark side, close up. | 2026-12-22 19:52 | DeepSeek V4.1 Flash |
+
+Every piece is interactive:
+
+- **01 · Tide** — scroll from dawn to a moonlit sea, pointer stirs the water.
+- **03 · Night Bloom** — carry a lantern through a moonlit glasshouse and out into a wild meadow; colour and blossoms only appear inside its light.
+- **04 · Tree Rings** — scroll to grow the rings from pith to bark; buried memories (leaf, bloom, beetle, raindrop, snowflake, acorn…) glow where the pointer rests.
+- **05 · Wonder Below** — descend through glowworms, crystal halls, a lake and glowing mushrooms to the golden heart of the cave.
+- **06 · The Mountain's Side** — climb from roots and a spring through forest, meadow, rock, snowline and cloud to the sun; pointer is a sunbeam and a butterfly.
+- **07 · Moon Wheel** — orbit a low-poly paper moon and its ring of lanterns from the lit side to the dark side.
+
+
+## How to view
+
+- **Easiest:** clone/download the repo and open [`index.html`](index.html) in a browser.
+- Or serve the folder:
+
+  ```bash
+  python3 -m http.server 5180
+  # → http://localhost:5180/
+  ```
+
+- Or online: **https://hez2z.github.io/daily-pages/** (GitHub Pages).
+
+Each piece is also just a file: open `daily-pages/2026-12-22/<name>.html` directly, no server needed.
+
+## What makes a page
+
+- **One file, zero dependencies.** Inline CSS + JS. No libraries, no web fonts, no images, no network requests. Chinese text uses the system's own Songti/Kaiti serif.
+- **Scroll is the time axis.** `p = scrollY / (scrollHeight − innerHeight)`, eased to progress with a time-based exponential damp (`cur += (goal − cur) · (1 − e^(−dt·11))`), so 60/90/120 Hz feel the same. Ambient motion runs at rest.
+- **Pointer is a tool.** A lantern, a brush, a beam, a sunbeam — never just parallax.
+- **Tested.** Chrome (Playwright), 1440×900 desktop + 390×844 phone: no console errors, no horizontal overflow. `prefers-reduced-motion` gets a static frame and no easing.
+- **Accessible enough.** `<title>`, `canvas[role=img]` with an aria-label, semantic headings on the catalogue.
+
+## How they were made
+
+- **Model:** DeepSeek V4.1 Flash — every piece was written and iterated by the model inside **DeepSeek Harness** (an agentic coding environment), directed, critiqued and curated by **hezzz (HeZ2z)**.
+- **Process:** concept & critique in conversation → build (lead agent + subagents) → Playwright screenshots at 1440×900 / 390×844 → visual review → revision. Each page went through several rounds.
+- **Method notes:** the procedural-halftone / scroll-camera approach was studied from [dezhen.lu](https://dezhen.lu/) and documented in the sibling project **hez-home** (`docs/TEARDOWN.md`). All code, scenes and words here are original to this repository.
+- **Detail:** the day's notes are in [`daily-pages/2026-12-22/README.md`](daily-pages/2026-12-22/README.md); previews live in `screenshots/` (1440×900 and 390×844 for every piece).
+
+## Repository layout
+
+```text
+index.html                     ← the homepage / catalogue (preview · crafted time · model)
+LICENSE                        MIT
+CONTRIBUTING.md
+daily-pages/
+  2026-12-22/                  Day 01
+    01-墨潮.html … 07-月轮.html  the pieces (single-file HTML)
+    screenshots/               1440×900 + 390×844 previews
+    index.html                 day gallery
+    README.md                  day notes
+```
+
+## Adding a new day
+
+1. New folder: `daily-pages/<YYYY-MM-DD>/`.
+2. Five (or more) zero-dependency single-file `.html` pieces — different subject, palette and interaction from previous days.
+3. `screenshots/` with 1440×900 + 390×844 previews for each piece, a day `README.md` and day `index.html`.
+4. Add the day's cards to the root `index.html` (preview, crafted time, model).
+
+## License
+
+Code and artwork: **MIT** © 2026 hezzz (HeZ2z) — see [LICENSE](LICENSE).

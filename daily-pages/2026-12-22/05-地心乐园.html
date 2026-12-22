@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>地心乐园 · WONDER BELOW</title>
+<style>
+  html,body{margin:0;background:#06141a;}
+  body{height:480vh;}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block;}
+  .hint{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;color:#e9fbff;font:11px/1 ui-monospace,monospace;letter-spacing:.35em;opacity:.55;pointer-events:none;animation:bob 1.6s steps(2,jump-none) infinite;}
+  @keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,4px)}}
+  @media (prefers-reduced-motion: reduce){.hint{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="地心乐园：越往下越开阔明亮的地底世界——根须与发光菌、萤火虫洞、水晶厅、地下湖、巨型蘑菇林，最后是金色的晶洞之心"></canvas>
+<div class="hint" aria-hidden="true">↓</div>
+<script>
+(function () {
+  var cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  var W = 0, H = 0, DPR = 1, cur = 0, t = 0, lm = { x: -999, y: -999 };
+  var rngSeed = 777;
+  function rnd() { rngSeed = (rngSeed * 1664525 + 1013904223) >>> 0; return rngSeed / 4294967296; }
+  function smooth(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+  function mid(a, b, x) { x = Math.max(0, Math.min(1, x)); return a + (b - a) * x; }
+  var glowworms = [], crystals = [], mushrooms = [], spores = [], roots = [], silSil = [];
+  var HEART = { y: 3.02 };
+  function build() {
+    rngSeed = 777; glowworms = []; crystals = []; mushrooms = []; spores = []; roots = []; silSil = [];
+    for (var i = 0; i < 10; i++) { var patch = { x: .08 + rnd() * .84, y: .15 + rnd() * .82, n: 8 + Math.floor(rnd() * 14), pts: [] }; for (var k = 0; k < patch.n; k++) patch.pts.push({ dx: (rnd() - .5) * .16, dy: (rnd() - .5) * .09, r: 1 + rnd() * 2, ph: rnd() * 6.28 }); glowworms.push(patch); }
+    for (var i2 = 0; i2 < 24; i2++) crystals.push({ x: .03 + rnd() * .94, y: 1.12 + rnd() * .95, s: .022 + rnd() * .05, hue: i2 % 3, lean: (rnd() - .5) * .6, rot: (rnd() - .5) * .5 });
+    for (var i3 = 0; i3 < 16; i3++) mushrooms.push({ x: .03 + rnd() * .94, y: 2.08 + rnd() * .66, s: .028 + rnd() * .045, hue: i3 % 3, lean: (rnd() - .5) * .3 });
+    for (var i4 = 0; i4 < 55; i4++) spores.push({ x: rnd(), y: rnd(), ph: rnd() * 6.28, sp: .1 + rnd() * .35, s: .8 + rnd() * 1.6 });
+    for (var i5 = 0; i5 < 12; i5++) roots.push({ x: rnd(), len: .18 + rnd() * .35, ph: rnd() * 6.28, sway: .005 + rnd() * .008 });
+  }
+  function layout() {
+    W = innerWidth; H = innerHeight; DPR = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  // camera: shows worlds roughly from y = 0 to y = 2.4 then 2.4..3.4 at end
+  function camY(d) { return d * 2.42; }
+  function colFor(hue, lit) { if (hue === 0) return ['#7ff2ea', '#cbfffb', '#1f7f88']; if (hue === 1) return ['#d6a3ff', '#f0dcff', '#6a3f9e']; return ['#ffd27a', '#fff0be', '#9c6a22']; }
+  function crystal(x, y, s, hue, rot, alpha, glow) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = alpha;
+    var c = colFor(hue);
+    // glow halo
+    if (glow > 0) { var g = ctx.createRadialGradient(0, -s * .5, 0, 0, -s * .5, s * 4.2); g.addColorStop(0, 'rgba(160,255,250,' + (.28 * glow).toFixed(3) + ')'); g.addColorStop(1, 'rgba(160,255,250,0)'); ctx.fillStyle = g; ctx.fillRect(-s * 4.2, -s * 4.7, s * 8.4, s * 8.4); }
+    // main shard
+    ctx.beginPath(); ctx.moveTo(-s * .5, s); ctx.lineTo(-s * .34, -s * 1.2); ctx.lineTo(-s * .05, -s * 2.3); ctx.lineTo(s * .15, -s * 1.1); ctx.lineTo(s * .42, s); ctx.closePath(); ctx.fillStyle = c[2]; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-s * .34, -s * 1.2); ctx.lineTo(-s * .05, -s * 2.3); ctx.lineTo(s * .15, -s * 1.1); ctx.lineTo(-s * .12, s * .1); ctx.closePath(); ctx.fillStyle = c[0]; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(s * .15, -s * 1.1); ctx.lineTo(s * .42, s); ctx.lineTo(-s * .12, s * .1); ctx.closePath(); ctx.fillStyle = c[1]; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-s * .05, -s * 2.3); ctx.lineTo(s * .15, -s * 1.1); ctx.lineTo(s * .1, -s * .8); ctx.closePath(); ctx.fillStyle = '#ffffff'; ctx.globalAlpha = alpha * .5; ctx.fill(); ctx.globalAlpha = alpha;
+    // small side shard
+    ctx.beginPath(); ctx.moveTo(s * .32, s); ctx.lineTo(s * .5, -s * .6); ctx.lineTo(s * .75, s); ctx.closePath(); ctx.fillStyle = c[0]; ctx.globalAlpha = alpha * .8; ctx.fill();
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
+  function mushroom(x, y, s, hue, alpha, lean, glow) {
+    var c = colFor(hue);
+    ctx.save(); ctx.translate(x, y); ctx.globalAlpha = alpha;
+    // glow
+    var g = ctx.createRadialGradient(0, -s * 1.1, 0, 0, -s * 1.1, s * 3.4); g.addColorStop(0, c[0].replace(')', ',.33)').replace('rgb', 'rgba')); g.addColorStop(1, c[0] + '00');
+    // fallback simple alpha glow (canvas hex gradient)
+    g = ctx.createRadialGradient(0, -s * 1.1, 0, 0, -s * 1.1, s * 3.4); g.addColorStop(0, 'rgba(180,255,240,' + (.22 + .1 * glow).toFixed(3) + ')'); g.addColorStop(1, 'rgba(180,255,240,0)');
+    ctx.fillStyle = g; ctx.fillRect(-s * 3.4, -s * 4.5, s * 6.8, s * 6.8);
+    // stem
+    ctx.beginPath(); ctx.moveTo(-s * .16, 0); ctx.quadraticCurveTo(lean * s, -s * .8, -s * .12 + lean * s * 1.5, -s * 1.5); ctx.lineTo(s * .12 + lean * s * 1.5, -s * 1.5); ctx.quadraticCurveTo(lean * s + s * .16, -s * .8, s * .16, 0); ctx.closePath(); ctx.fillStyle = '#d9e8e2'; ctx.globalAlpha = alpha * .85; ctx.fill(); ctx.globalAlpha = alpha;
+    // cap
+    ctx.beginPath(); ctx.moveTo(-s * 1.25 + lean * s * 1.5, -s * 1.4); ctx.bezierCurveTo(-s * 1.2 + lean * s * 1.5, -s * 2.5, s * 1.2 + lean * s * 1.5, -s * 2.5, s * 1.25 + lean * s * 1.5, -s * 1.4); ctx.quadraticCurveTo(0 + lean * s * 1.5, -s * 1.25, -s * 1.25 + lean * s * 1.5, -s * 1.4); ctx.closePath(); ctx.fillStyle = c[2]; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-s * 1.05 + lean * s * 1.5, -s * 1.52); ctx.bezierCurveTo(-s * .9 + lean * s * 1.5, -s * 2.3, s * .9 + lean * s * 1.5, -s * 2.3, s * 1.05 + lean * s * 1.5, -s * 1.52); ctx.quadraticCurveTo(0 + lean * s * 1.5, -s * 1.4, -s * 1.05 + lean * s * 1.5, -s * 1.52); ctx.closePath(); ctx.fillStyle = c[0]; ctx.fill();
+    // spots
+    ctx.fillStyle = c[1];
+    ctx.beginPath(); ctx.arc(-s * .45 + lean * s * 1.5, -s * 1.8, s * .15, 0, 6.2832); ctx.fill();
+    ctx.beginPath(); ctx.arc(s * .2 + lean * s * 1.5, -s * 1.95, s * .12, 0, 6.2832); ctx.fill();
+    ctx.beginPath(); ctx.arc(s * .55 + lean * s * 1.5, -s * 1.7, s * .1, 0, 6.2832); ctx.fill();
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
+  function silhouette(side, d, col) {
+    // cave wall band along top (side=0) or bottom (side=1) that recedes as we go deeper
+    var open = smooth((d - .25) / .7); // 0→1 openness
+    var depthPx = mid(H * .30, H * .02, open);
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    if (side === 0) ctx.moveTo(0, 0); else ctx.moveTo(0, H);
+    var N = 24;
+    for (var i = 0; i <= N; i++) {
+      var x = i / N * W;
+      var base = side === 0 ? depthPx : H - depthPx;
+      var wob = Math.sin(i * 1.7 + d * 9) * H * .035 + Math.sin(i * .7 + d * 4 + 1) * H * .022 + Math.sin(i * 3.1) * H * .012;
+      // teeth
+      var tooth = (i % 2 ? 1 : 0) * H * .05 * (0.25 + Math.sin(i * 2.3 + d * 3) * .5 + .25);
+      var y = side === 0 ? base + wob + tooth : base - wob - tooth;
+      ctx.lineTo(x, y);
+    }
+    if (side === 0) { ctx.lineTo(W, 0); } else { ctx.lineTo(W, H); }
+    ctx.closePath(); ctx.fill();
+  }
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (document.hidden) { return; }
+    var m = document.documentElement.scrollHeight - innerHeight;
+    var g = m > 0 ? Math.max(0, Math.min(1, scrollY / m)) : 0;
+    var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var dtLast = frame._last || now; var dt = Math.min(.1, (now - dtLast) / 1000); frame._last = now;
+    if (rm) cur = g; else cur += (g - cur) * (1 - Math.exp(-dt * 11));
+    if (!rm) t += dt;
+    draw();
+    window.__below = { p: cur, t: t };
+  }
+  function draw() {
+    var d = cur, w = W, h = H;
+    // background: brightens toward depth, warms at the heart
+    var sky = ctx.createLinearGradient(0, 0, 0, h);
+    var c0 = [mid(6, 62, d), mid(16, 56, d), mid(22, 62, d)];
+    var c1 = [mid(8, 46, d), mid(28, 52, d), mid(38, 68, d)];
+    sky.addColorStop(0, 'rgb(' + Math.round(c0[0]) + ',' + Math.round(c0[1]) + ',' + Math.round(c0[2]) + ')');
+    sky.addColorStop(1, 'rgb(' + Math.round(c1[0]) + ',' + Math.round(c1[1]) + ',' + Math.round(c1[2]) + ')');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+    // heart glow rising from the bottom of the world
+    var hg = smooth((d - .5) / .4);
+    if (hg > 0) {
+      var hgr = ctx.createRadialGradient(w / 2, h * 1.05, 10, w / 2, h * 1.05, h * 1.1);
+      hgr.addColorStop(0, 'rgba(255,196,110,' + (.55 * hg).toFixed(3) + ')'); hgr.addColorStop(1, 'rgba(255,196,110,0)');
+      ctx.fillStyle = hgr; ctx.fillRect(0, 0, w, h);
+    }
+    var cy = camY(d) * h;
+    function sy(wy) { return (wy * h) - cy; }
+    // roots at the top of the world
+    for (var r = 0; r < roots.length; r++) {
+      var ro = roots[r], y0 = sy(ro.len * 0 - 0.02);
+      if (y0 + ro.len * h < 0 || y0 > h) continue;
+      ctx.strokeStyle = 'rgba(20,44,34,.85)'; ctx.lineWidth = 2.5 + (r % 3);
+      ctx.beginPath(); ctx.moveTo(ro.x * w, sy(0) - 30);
+      for (var s = 1; s <= 10; s++) { var yy = sy(0) - 30 + s / 10 * ro.len * h; var xx = ro.x * w + Math.sin(s * .9 + ro.ph + t * .5) * w * ro.sway * s; ctx.lineTo(xx, yy); }
+      ctx.stroke();
+    }
+    // glowworm patches
+    for (var i = 0; i < glowworms.length; i++) {
+      var pa = glowworms[i]; var py = sy(pa.y);
+      if (py < -120 || py > h + 120) continue;
+      for (var k = 0; k < pa.pts.length; k++) {
+        var pt = pa.pts[k]; var gx = (pa.x + pt.dx) * w, gy = py + pt.dy * h;
+        var fl = .45 + .55 * (0.5 + 0.5 * Math.sin(t * 1.1 + pt.ph));
+        var lg = ctx.createRadialGradient(gx, gy, 0, gx, gy, 14); lg.addColorStop(0, 'rgba(140,255,235,' + (0.5 * fl).toFixed(3) + ')'); lg.addColorStop(1, 'rgba(140,255,235,0)');
+        ctx.fillStyle = lg; ctx.fillRect(gx - 14, gy - 14, 28, 28);
+        ctx.fillStyle = 'rgba(220,255,250,' + fl.toFixed(3) + ')'; ctx.beginPath(); ctx.arc(gx, gy, pt.r, 0, 6.2832); ctx.fill();
+      }
+    }
+    // crystals
+    for (var ci = 0; ci < crystals.length; ci++) {
+      var c = crystals[ci]; var cys = sy(c.y); if (cys < -220 || cys > h + 220) continue;
+      var lit = Math.max(0, 1 - Math.hypot(c.x * w - lm.x, cys - lm.y) / 280);
+      crystal(c.x * w, cys, c.s * h * (1 + lit * .25), c.hue, c.rot + Math.sin(t * .3 + ci) * .02, .92, .5 + lit * 1.2);
+    }
+    // underground lake at world y ~ 1.9
+    var lakeY = sy(1.9);
+    if (lakeY > -h * .2 && lakeY < h * 1.2) {
+      var lg2 = ctx.createLinearGradient(0, lakeY, 0, lakeY + h * .26);
+      lg2.addColorStop(0, 'rgba(60,150,170,.55)'); lg2.addColorStop(1, 'rgba(14,40,70,.05)');
+      ctx.fillStyle = lg2; ctx.fillRect(0, lakeY, w, h * .26);
+      ctx.strokeStyle = 'rgba(190,245,255,.5)'; ctx.lineWidth = 1.2;
+      for (var l = 0; l < 16; l++) {
+        var ly = lakeY + 6 + l * 6 + Math.sin(t * .9 + l) * 2;
+        ctx.beginPath();
+        for (var xw = 0; xw <= w; xw += 26) { var yy2 = ly + Math.sin(xw * .02 + t * 1.2 + l) * 2.5; if (xw === 0) ctx.moveTo(xw, yy2); else ctx.lineTo(xw, yy2); }
+        ctx.globalAlpha = .28 - l * .012; ctx.stroke(); ctx.globalAlpha = 1;
+      }
+      // reflections (glow blobs)
+      for (var rr2 = 0; rr2 < 6; rr2++) { var rx = (rr2 + .5) / 6 * w + Math.sin(t * .4 + rr2) * 14; var rg = ctx.createRadialGradient(rx, lakeY + 30, 0, rx, lakeY + 30, 90); rg.addColorStop(0, 'rgba(150,240,255,.16)'); rg.addColorStop(1, 'rgba(150,240,255,0)'); ctx.fillStyle = rg; ctx.fillRect(rx - 90, lakeY, 180, 180); }
+    }
+    // mushrooms
+    for (var mi = 0; mi < mushrooms.length; mi++) {
+      var mu = mushrooms[mi]; var mys = sy(mu.y); if (mys < -180 || mys > h + 180) continue;
+      var lit2 = Math.max(0, 1 - Math.hypot(mu.x * w - lm.x, mys - lm.y) / 260);
+      mushroom(mu.x * w, mys, mu.s * h * (1 + lit2 * .2), mu.hue, .95, mu.lean + Math.sin(t * .4 + mi) * .03, lit2);
+    }
+    // heart crystal at the bottom of the journey
+    var hy = sy(HEART.y);
+    if (hy > -h * .6 && hy < h * 1.15) {
+      var hp = smooth((d - .72) / .22);
+      var glowR = h * .7;
+      var hgg = ctx.createRadialGradient(w / 2, hy - h * .08, 0, w / 2, hy - h * .08, glowR);
+      hgg.addColorStop(0, 'rgba(255,224,150,' + (.6 * hp).toFixed(3) + ')'); hgg.addColorStop(.4, 'rgba(255,170,120,' + (.25 * hp).toFixed(3) + ')'); hgg.addColorStop(1, 'rgba(255,170,120,0)');
+      ctx.fillStyle = hgg; ctx.fillRect(0, hy - glowR, w, glowR * 2);
+      for (var ray = 0; ray < 18; ray++) { var a = ray / 18 * 6.2832 + t * .05; ctx.strokeStyle = 'rgba(255,236,170,' + (.10 * hp).toFixed(3) + ')'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(w / 2, hy - h * .05); ctx.lineTo(w / 2 + Math.cos(a) * h * .5, hy - h * .05 + Math.sin(a) * h * .5); ctx.stroke(); }
+      // big crystal
+      var hs = h * .16 * (0.85 + hp * .25);
+      crystal(w / 2, hy, hs, 2, 0, Math.min(1, hp * 1.5), 1.6);
+      crystal(w / 2 - h * .1, hy + h * .05, hs * .55, 0, .4, Math.min(1, hp * 1.4), 1.2);
+      crystal(w / 2 + h * .1, hy + h * .055, hs * .5, 1, -.35, Math.min(1, hp * 1.4), 1.1);
+    }
+    // spores drifting
+    for (var sp = 0; sp < spores.length; sp++) {
+      var q = spores[sp]; var qx = ((q.x + Math.sin(t * q.sp + q.ph) * .05) * w + w) % w; var qy = ((q.y - t * q.sp * .02 + 1) % 1) * h;
+      ctx.globalAlpha = .25 + .35 * Math.sin(t * 1.3 + q.ph); ctx.fillStyle = '#e8fff4'; ctx.beginPath(); ctx.arc(qx, qy, q.s, 0, 6.2832); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // cave silhouettes (top & bottom) recede with depth
+    silhouette(0, d, 'rgba(4,14,20,.95)');
+    silhouette(1, d, 'rgba(4,14,20,.95)');
+    // pointer light
+    if (lm.x > -900) {
+      var lg3 = ctx.createRadialGradient(lm.x, lm.y, 0, lm.x, lm.y, 260);
+      lg3.addColorStop(0, 'rgba(255,244,200,.14)'); lg3.addColorStop(1, 'rgba(255,244,200,0)');
+      ctx.fillStyle = lg3; ctx.fillRect(lm.x - 260, lm.y - 260, 520, 520);
+    }
+    // vignette
+    var vg = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .45, w / 2, h / 2, Math.max(w, h) * .8);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.45)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
+  }
+  addEventListener('pointermove', function (e) { lm.x = e.clientX; lm.y = e.clientY; }, { passive: true });
+  var rz; addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { layout(); }, 150); });
+  layout(); build();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
