@@ -1,6 +1,6 @@
 # 2026-12-22 · Day 01
 
-Fifteen hand-coded web pieces. Scroll for time, move the pointer, click things. 01–07 are vanilla single-file; 08–15 are built with libraries (Three.js, GSAP / ScrollTrigger, Matter.js, WebAudio), all vendored in `vendor/`.
+Twenty hand-coded web pieces. Scroll for time, move the pointer, click things. 01–07 are vanilla single-file; 08–15 are built with libraries (Three.js, GSAP / ScrollTrigger, Matter.js, WebAudio), all vendored in `vendor/`.
 
 ![Day 01 gallery](screenshots/00-画廊-1440x900.png)
 
@@ -21,6 +21,11 @@ Fifteen hand-coded web pieces. Scroll for time, move the pointer, click things. 
 | 13 | [织机 · The Loom](13-织机.html) | GSAP · canvas handloom | A wooden handloom in warm light: cream, indigo, madder and ochre warp threads hang from the beam; scroll drives the shuttle back and forth, the brass reed beats each weft and the heddles switch — a 2/2 twill tartan grows row by row until the cloth is complete. Sweep the pointer to pluck a single warp thread; click / Space cycles the next weft colour (or pick one of the four yarn balls). |
 | 14 | [胶片 · Film](14-胶片.html) | GSAP · 35mm film strip | A 35mm strip runs through a warm projector gate: twelve tiny procedural paintings — Sunrise, Sea, Moon, Mountain, City lights, Rain, Highway, Woods, Snow, Whales in clouds, Lighthouse, End. Scroll advances frame by frame (GSAP ScrollTrigger) with grain, dust, hairs, scratches, gate weave, flicker and an edge-hugging light leak. Pointer moves the leak; click / Space holds a frame, ←/→ step. |
 | 15 | [钟摆波 · Pendulum](15-钟摆波.html) | Three.js · pendulum wave | A pendulum-wave installation: 24 pendulums of slightly different lengths hang from one beam in a dim gallery. Released together they trace travelling waves and flower-like interference patterns. Scroll walks the camera in and changes phase and speed; click releases them again; the pointer nudges a bob or changes amplitude. |
+| 16 | [鱼群 · Murmuration](16-鱼群.html) | Canvas 2D · boids murmuration | A thousand starling silhouettes flow as one breathing leviathan across a dusk lake. Scroll bends the flock through six movements — gather → wing → turn → split → wheel → home — while the sky crosses from amber sunset to violet night: a setting sun, a crescent moon, stars, the flock mirrored in the lake, reeds and a hanging willow. Pointer = a hawk that parts the flock; click = a vortex; Space = a whistle. |
+| 17 | [星轨 · Star Trails](17-星轨.html) | Canvas 2D · long exposure | A long-exposure winter sky: stars wheel around Polaris as scroll opens the shutter, while the horizon shifts from warm amber to cold blue and indigo. A bare tree, a ridge silhouette, a glowing tent and a lantern anchor the scale; meteors cross now and then. Pointer = a warm lantern; click / hold extends the exposure or lights a star; Enter ignites one. |
+| 18 | [雪景球 · Snow Globe](18-雪景球.html) | Canvas 2D · snow globe | A glass snow globe on a dark windowsill beside a window: inside, a snowy village — a lit-window house, pines, a path, a fence, a moon and drifting stars. Scroll shakes it (snow bursts, swirls and settles; four shake zones), click / Space shakes again, the pointer tilts it; a warm smoke puff rises from the chimney. |
+| 19 | [茶 · Tea](19-茶.html) | Three.js · glass of tea | A glass of tea seen from above the rim. Scroll brews it: clear pale water warms into golden amber, curled leaves unfurl and drift, wispy steam rises; the pointer stirs a vortex, click / tap drops another leaf (up to 16), Space stirs again. A warm, slow morning still life. |
+| 20 | [翻页 · Flipbook](20-翻页.html) | Canvas 2D · hand-drawn flipbook | A hand-drawn flipbook on the desk: 84 pencil pages flipped by scroll — three little sketch films in sequence (a paper boat, a seed growing, a bird flying across the page). Click / tap to hold or step, flick the corner to turn a page; an eraser, a pencil, Long Cang / Ma Shan Zheng handwriting, paper grain. |
 
 ## Notes
 

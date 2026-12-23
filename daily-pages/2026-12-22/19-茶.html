@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>茶 · TEA — Massive / Daily Pages 2026.12.22</title>
+<meta name="description" content="茶 TEA：一只盛着清水的玻璃杯。滚动沏开，水色由清转琥珀，蜷曲的茶叶慢慢舒展、打旋，热气升起。拨水成旋，轻点落一叶。">
+<meta name="theme-color" content="#efdfc6">
+<link rel="icon" href="data:,">
+<style>
+  :root{
+    --ink:#3b2a18; --brown:#7d5e3c; --amber:#a4621c; --paper:#efdfc6; --seal:#a5412a;
+    --serif:"Songti SC","STSong","Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+    --latin:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;background:var(--paper);scrollbar-width:none}
+  html::-webkit-scrollbar{display:none}
+  html,body{margin:0;padding:0}
+  body{height:560vh;overflow-x:hidden;background:var(--paper);color:var(--ink);font-family:var(--serif);font-synthesis:none;-webkit-font-smoothing:antialiased}
+  ::selection{background:rgba(164,98,28,.22)}
+  #stage{position:fixed;inset:0;z-index:1;overflow:hidden;background:var(--paper);cursor:default;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+  #gl{position:absolute;inset:0;display:block;width:100%;height:100%}
+  #steam{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+  .head{position:fixed;z-index:4;top:clamp(16px,3.2vh,32px);left:clamp(18px,3.2vw,46px);right:clamp(16px,3.2vw,46px);display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:12px}
+  .kicker{display:flex;align-items:center;gap:10px;margin:0;font-family:var(--mono);font-size:10px;letter-spacing:.22em;line-height:1;color:#8b6a45;white-space:nowrap}
+  .kicker b{font-weight:500;color:var(--amber)}
+  .kicker .ln{display:inline-block;width:26px;height:1px;background:rgba(125,94,60,.55)}
+  h1{display:flex;align-items:baseline;gap:18px;margin:12px 0 0;font-weight:500;line-height:.88;color:#3a2816}
+  h1 .ci{font-size:clamp(68px,8.6vw,118px);letter-spacing:.02em;line-height:.88;display:block}
+  h1 .en{font-family:var(--latin);font-size:clamp(10px,1vw,14px);letter-spacing:.52em;color:#8b6a45;font-weight:500;transform:translateY(-.35em);white-space:nowrap}
+  .tag{margin:10px 0 0;font-size:12.5px;letter-spacing:.2em;color:#806341;font-weight:400}
+  .head-r{text-align:right;padding-top:2px;min-width:5.4em}
+  .sname{font-size:clamp(17px,1.6vw,22px);letter-spacing:.22em;color:#5b3d1f;line-height:1.15}
+  .smeta{margin-top:8px;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:#93724d;display:flex;flex-direction:column;gap:5px;align-items:flex-end;line-height:1}
+  .smeta b{font-weight:500;color:#6b4a26}
+  .rail{position:fixed;z-index:4;right:clamp(20px,3vw,44px);top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:14px;pointer-events:none}
+  .rail .track{position:relative;width:1px;height:128px;background:linear-gradient(rgba(124,90,52,.34),rgba(124,90,52,.10))}
+  .rail .track i{position:absolute;left:-3px;top:0;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#ad6a20;box-shadow:0 0 0 3px rgba(173,106,32,.14);transition:top .3s linear}
+  .rail ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;justify-content:space-between;height:142px;font-size:12px;letter-spacing:.1em;color:#6b4c2a;text-align:center;line-height:1}
+  .rail ol li{opacity:.28;transition:opacity .5s}
+  .rail ol li.on{opacity:1;color:#9d5c17}
+  .hint{position:fixed;z-index:4;left:50%;bottom:clamp(14px,3.2vh,28px);transform:translateX(-50%);margin:0;white-space:nowrap;font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:rgba(86,60,32,.66);pointer-events:none;display:flex;gap:20px;align-items:center}
+  .hint span{white-space:nowrap}
+  .hint em{font-style:normal;color:#a9661f}
+  .seal{position:fixed;z-index:4;left:clamp(18px,3.2vw,46px);bottom:clamp(16px,3.2vh,28px);width:26px;height:26px;border:1.5px solid var(--seal);color:var(--seal);font-size:14px;line-height:23px;text-align:center;border-radius:2px;transform:rotate(-3deg);opacity:.82;pointer-events:none}
+  .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .nogl{position:fixed;inset:0;z-index:6;display:none;align-items:center;justify-content:center;padding:32px;text-align:center;font-size:15px;letter-spacing:.12em;color:#6b4a26;background:#efdfc6}
+  body.no-gl .nogl{display:flex}
+  @media (max-width:720px){
+    .head{top:14px;left:18px;right:16px}
+    .kicker{font-size:8.5px;letter-spacing:.18em;gap:8px}
+    .kicker .ln{width:16px}
+    h1{margin-top:10px;gap:12px}
+    h1 .ci{font-size:64px}
+    h1 .en{font-size:9px;letter-spacing:.42em}
+    .tag{font-size:10.5px;letter-spacing:.16em;margin-top:8px}
+    .sname{font-size:17px}
+    .smeta{font-size:8.5px;margin-top:6px}
+    .rail{display:none}
+    .seal{display:none}
+    .hint{bottom:18px;font-size:8.6px;letter-spacing:.1em;gap:11px}
+  }
+  @media (max-width:380px){
+    .hint{font-size:8px;gap:8px;letter-spacing:.06em}
+    h1 .ci{font-size:56px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl" role="img" aria-label="一只盛着茶的玻璃杯，从斜上方看去。清亮的水随滚动渐渐泡成琥珀色，蜷曲的茶叶舒展、打旋，热气从杯口一缕缕升起。移动指针可搅动水面，轻点投入新叶。"></canvas>
+  <canvas id="steam" aria-hidden="true"></canvas>
+</div>
+
+<header class="head">
+  <div class="head-l">
+    <p class="kicker"><b>19</b><span class="ln"></span>DAILY PAGES · 2026.12.22</p>
+    <h1><span class="ci">茶</span><span class="en">TEA</span></h1>
+    <p class="tag">一杯，慢慢泡开。</p>
+  </div>
+  <div class="head-r" aria-hidden="true">
+    <div class="sname" id="stateName">清水</div>
+    <div class="smeta"><span>叶 <b id="leafN">08</b></span><span>水温 88°</span></div>
+  </div>
+</header>
+
+<div class="rail" aria-hidden="true">
+  <div class="track"><i id="railDot"></i></div>
+  <ol id="railList"><li class="on">清</li><li>醒</li><li>甘</li><li>醇</li></ol>
+</div>
+
+<p class="hint" aria-hidden="true"><span><em>滚动</em> · 沏开</span><span><em>拨水</em> · 打旋</span><span><em>轻点</em> · 落一叶</span></p>
+<div class="seal" aria-hidden="true">慢</div>
+<p class="sr" id="live" aria-live="polite"></p>
+<div class="nogl">这张茶需要支持 WebGL 的浏览器。<br>请换一个现代浏览器再来看它慢慢泡开。</div>
+
+<script id="vert" type="x-shader/x-vertex">
+varying vec2 vUv;
+void main(){
+  vUv = uv;
+  gl_Position = vec4(position.xy, 0.0, 1.0);
+}
+</script>
+
+<script id="frag" type="x-shader/x-fragment">
+varying vec2 vUv;
+uniform vec2 uRes;
+uniform float uTime;
+uniform float uBrew;
+uniform vec2 uCenter;
+uniform float uRx;
+uniform float uRy;
+uniform float uH;
+uniform float uBase;
+uniform float uSwirl;
+uniform int uLeafCount;
+uniform vec4 uLeaves[16];
+uniform vec4 uLeafCol[16];
+uniform vec4 uRipple[4];
+
+float hash21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
+float vnoise(vec2 p){
+  vec2 i = floor(p); vec2 f = fract(p); f = f*f*(3.0-2.0*f);
+  float a = hash21(i);
+  float b = hash21(i+vec2(1.0,0.0));
+  float c = hash21(i+vec2(0.0,1.0));
+  float d = hash21(i+vec2(1.0,1.0));
+  return mix(mix(a,b,f.x), mix(c,d,f.x), f.y);
+}
+float fbm3(vec2 p){
+  float s = 0.0; float a = 0.5;
+  for(int i=0;i<3;i++){ s += a*vnoise(p); p = p*2.03 + vec2(3.1,1.7); a *= 0.5; }
+  return s;
+}
+mat2 rot2(float a){ float c = cos(a); float s = sin(a); return mat2(c,-s,s,c); }
+vec3 teaColor(float b){
+  vec3 clearC = vec3(0.88,0.905,0.80);
+  vec3 goldC = vec3(0.89,0.645,0.26);
+  vec3 amberC = vec3(0.68,0.365,0.095);
+  vec3 c = mix(clearC, goldC, smoothstep(0.0,0.60,b));
+  c = mix(c, amberC, smoothstep(0.52,1.0,b));
+  return c;
+}
+
+void main(){
+  vec2 p = vUv*2.0 - 1.0;
+  p.x *= uRes.x/uRes.y;
+  vec2 q = p - uCenter;
+  float aa = fwidth(q.x)*1.2 + 0.0001;
+
+  // warm paper, morning light
+  vec3 col = mix(vec3(0.875,0.80,0.675), vec3(0.965,0.925,0.845), smoothstep(-1.0,0.75,p.y*0.75 + p.x*0.22));
+  float glow = exp(-length((p - vec2(0.62,0.42))*vec2(0.55,0.85))*1.15);
+  col += vec3(0.06,0.04,0.012)*glow;
+  float beam = 0.5 + 0.5*sin((p.x*0.8 + p.y*1.1)*2.6 + 0.4);
+  col += vec3(0.022,0.017,0.008)*beam*glow;
+  float vig = smoothstep(2.1,0.45, length(p*vec2(0.72,1.0)));
+  col *= mix(0.86,1.0,vig);
+
+  float ky = uRy/uRx;
+  vec2 sq = vec2(q.x, q.y/ky);
+  float rr = length(sq)/uRx;
+  float ds = fwidth(rr)*0.8 + 0.0001;
+
+  // soft shadows below the saucer
+  vec2 shq = sq + vec2(0.10,0.12)*uRx;
+  col *= 1.0 - 0.30*smoothstep(1.40*uRx, 0.85*uRx, length(shq));
+  col *= 1.0 - 0.14*smoothstep(1.05*uRx, 0.72*uRx, length(vec2(shq.x, shq.y*0.85)));
+
+  // walnut saucer
+  float sMask = smoothstep(1.245, 1.235, rr);
+  vec3 wood = mix(vec3(0.44,0.30,0.19), vec3(0.62,0.44,0.28), fbm3(sq*20.0 + 3.0));
+  float rings = 0.5 + 0.5*sin(rr*95.0 + fbm3(sq*28.0)*6.0);
+  wood *= 0.94 + 0.09*rings;
+  float ang = atan(sq.y, sq.x);
+  float bevel = smoothstep(1.175,1.225,rr)*(0.45 + 0.55*cos(ang - 0.8));
+  wood += vec3(0.20,0.145,0.085)*max(bevel,0.0)*0.6;
+  wood *= 0.88 + 0.20*((sq.x/uRx)*0.35 + 0.5);
+  col = mix(col, wood, sMask*0.97);
+  col *= 1.0 - 0.14*sMask*smoothstep(0.014,0.0,abs(rr - 1.02));
+  float csh = smoothstep(1.05,0.55, length(vec2(q.x/(uRx*1.0), (q.y + uH*0.5)/(uRy*1.0))));
+  col *= 1.0 - 0.20*csh;
+
+  // glass body below the rim
+  float bt = clamp(-q.y/uH, 0.0, 1.0);
+  float wx = uRx*mix(1.0, uBase, bt);
+  float inUp = step(q.y, 0.0)*step(-uH, q.y);
+  float sideM = smoothstep(wx + aa, wx - aa, abs(q.x))*inUp;
+  float eB = length(vec2(q.x/(uRx*uBase), (q.y + uH)/(uRy*uBase)));
+  float botM = smoothstep(1.0 + aa/(uRx*uBase*0.4), 1.0 - aa/(uRx*uBase*0.4), eB)*step(q.y, -uH);
+  float bodyM = max(sideM, botM);
+
+  vec3 tea = teaColor(uBrew);
+  vec3 bodyC = tea*(0.92 - 0.30*bt);
+  float nb = fbm3(vec2(q.x*11.0 + uTime*0.05, q.y*7.0 + uTime*0.11));
+  bodyC *= 0.84 + 0.32*nb;
+  bodyC += vec3(0.20,0.13,0.05)*smoothstep(0.35,1.0,bt)*(0.85 - 0.45*uBrew);
+  float cs = fbm3(vec2(q.x*14.0 - 2.0, q.y*11.0 + 5.0 + uTime*0.18));
+  bodyC += tea*0.50*smoothstep(0.55,0.9,cs)*smoothstep(0.25,0.95,bt);
+  float edgeHi = smoothstep(wx, wx - aa*1.6, abs(q.x))*smoothstep(wx - 0.05, wx - 0.018, abs(q.x));
+  bodyC = mix(bodyC, vec3(1.0,0.975,0.92), edgeHi*0.55);
+  float edgeSh = smoothstep(wx - 0.075, wx - 0.02, abs(q.x));
+  bodyC *= 1.0 - 0.18*edgeSh;
+  bodyC += vec3(1.0,0.96,0.86)*0.30*smoothstep(0.88,0.99,eB)*step(q.y,-uH)*botM;
+  col = mix(col, bodyC, bodyM);
+
+  // rim interior: back wall seen through glass
+  float rimMask = smoothstep(1.0 + ds, 1.0 - ds, rr);
+  vec3 innerC = tea*0.45;
+  innerC += tea*0.22*smoothstep(0.0,1.0,(q.y/uRy + 1.0)*0.5);
+  innerC += vec3(0.06,0.045,0.02)*fbm3(vec2(q.x*12.0, q.y*9.0 + uTime*0.1));
+  float wallHi = smoothstep(0.88,0.915,rr)*smoothstep(0.948,0.930,rr);
+  innerC += vec3(1.0,0.965,0.9)*wallHi*(0.06 + 0.07*cos(ang - 0.8));
+  col = mix(col, innerC, rimMask);
+
+  // tea surface
+  vec2 s = vec2(q.x/(uRx*0.92), (q.y + uRy*0.06)/(uRy*0.86));
+  float rs = length(s);
+  float ms = fwidth(rs)*1.0 + 0.0001;
+  float surfM = smoothstep(1.0 + ms, 1.0 - ms, rs);
+
+  float swAng = uSwirl*exp(-rs*rs*1.8);
+  vec2 sv = rot2(swAng)*s;
+
+  vec2 rdisp = vec2(0.0);
+  float rlight = 0.0;
+  for(int i=0;i<4;i++){
+    vec4 R = uRipple[i];
+    float age = uTime - R.z;
+    if(R.w > 0.0 && age > 0.0 && age < 3.4){
+      vec2 dv = s - R.xy;
+      float dd = length(dv) + 0.0001;
+      float k = dd - age*0.44;
+      float env = exp(-age*1.7)*exp(-dd*dd*2.0)*smoothstep(0.0,0.06,age);
+      rlight += sin(k*44.0)*env*R.w;
+      rdisp += dv/dd*cos(k*44.0)*env*R.w*0.022;
+    }
+  }
+  sv += rdisp;
+
+  float b = uBrew;
+  vec3 surfC = teaColor(b);
+  float rad = smoothstep(0.05,0.98,rs);
+  vec3 sc = mix(surfC*1.16 + 0.035, surfC*0.70, rad*0.88);
+  sc = mix(sc, vec3(0.93,0.955,0.885), (1.0 - smoothstep(0.0,0.45,b))*0.30*(1.0 - rad));
+
+  float cn = fbm3(sv*3.1 + vec2(uTime*0.03, -uTime*0.025));
+  float cridge = 1.0 - smoothstep(0.0,0.06, abs(cn - 0.5));
+  sc += vec3(0.11,0.082,0.038)*cridge*(0.25 + 0.5*b);
+  sc += vec3(0.05,0.04,0.02)*(cn - 0.5);
+  sc *= 0.88 + 0.18*smoothstep(0.9,-0.6,s.y);
+  col = mix(col, sc, surfM);
+
+  // floating leaves
+  for(int i=0;i<16;i++){
+    if(i >= uLeafCount) break;
+    vec4 L = uLeaves[i];
+    vec4 LC = uLeafCol[i];
+    vec2 lp = s - L.xy;
+    lp = rot2(-L.z)*lp;
+    lp /= L.w;
+    float unf = LC.a;
+    float ux = lp.x/mix(0.55, 1.0, unf);
+    float wid = max((1.0 - ux*ux)*mix(0.17, 0.45, unf), 0.0);
+    float m = smoothstep(wid, wid - 0.06, abs(lp.y))*smoothstep(1.04, 0.93, abs(ux));
+    float vein = smoothstep(0.055, 0.0, abs(lp.y))*0.42 + smoothstep(wid - 0.075, wid, abs(lp.y))*0.35;
+    float shade = 0.92 - 0.42*vein + 0.16*smoothstep(0.15,-0.25, lp.y);
+    vec3 lc = LC.rgb*shade*(0.82 + 0.30*unf);
+    col = mix(col, lc, m*surfM*0.94);
+  }
+
+  // bubbles
+  for(int i=0;i<5;i++){
+    float fi = float(i);
+    float a0 = fi*1.7 + 0.9 + uTime*0.03;
+    float rr0 = 0.34 + 0.22*sin(uTime*0.22 + fi*2.1);
+    vec2 bc = vec2(cos(a0), sin(a0))*rr0;
+    float br = 0.014 + 0.010*fract(sin(fi*4.7)*437.58);
+    float db = length(s - bc);
+    float ring = smoothstep(br, br*0.78, db) - smoothstep(br*0.66, br*0.42, db);
+    col += vec3(1.0,0.95,0.82)*ring*0.30*smoothstep(0.30,0.78,b)*surfM;
+  }
+
+  // reflections over the surface
+  vec2 wp = rot2(0.62)*(s - vec2(0.16,0.24)) + rdisp*5.0;
+  float pane = smoothstep(0.33,0.26,abs(wp.x))*smoothstep(0.19,0.14,abs(wp.y));
+  float bars = clamp(smoothstep(0.022,0.008,abs(wp.x)) + smoothstep(0.017,0.006,abs(wp.y)), 0.0, 1.0);
+  float refl = pane*(1.0 - bars);
+  col += vec3(1.0,0.975,0.91)*refl*0.12*surfM*(1.0 - 0.45*rad);
+  col += vec3(1.0,0.96,0.88)*0.055*exp(-length(s - vec2(-0.30,0.42))*3.0)*surfM;
+  float cres = smoothstep(0.06,0.0,abs(rs - 0.80))*smoothstep(-0.25,0.9,s.y);
+  col += vec3(1.0,0.95,0.85)*cres*0.075*surfM;
+  col += vec3(1.0,0.93,0.80)*rlight*0.10*surfM;
+
+  // meniscus
+  col = mix(col, col*0.74, smoothstep(0.89,1.0,rs)*surfM*0.6);
+  col += vec3(1.0,0.96,0.86)*0.18*surfM*exp(-pow((rs - 0.975)/0.022,2.0));
+
+  // outer rim ring
+  float ringM = smoothstep(0.938,0.955,rr)*smoothstep(1.0,0.975,rr);
+  vec3 rimC = vec3(0.99,0.962,0.905);
+  float rimHi = pow(max(0.0, cos(ang - 0.8)), 3.0)*0.55 + 0.14;
+  float rimLo = pow(max(0.0, cos(ang + 2.1)), 3.0)*0.38;
+  col = mix(col, rimC, ringM*(0.30 + rimHi));
+  col += vec3(1.0,0.98,0.92)*ringM*rimLo*0.30;
+  col *= 1.0 - 0.22*smoothstep(1.0 - ds*1.6, 1.0 - ds*0.2, rr)*rimMask;
+
+  // rim sparkle
+  float spd = length(vec2(sq.x/uRx - 0.68, sq.y/uRx - 0.70)*vec2(1.0,1.1));
+  col += vec3(1.0,0.98,0.90)*0.35*smoothstep(0.035,0.0,spd);
+
+  col += (hash21(gl_FragCoord.xy) - 0.5)*0.028;
+  gl_FragColor = vec4(clamp(col,0.0,1.0), 1.0);
+}
+</script>
+
+<script type="module">
+import * as THREE from './vendor/three.module.min.js';
+
+const stage = document.getElementById('stage');
+const glCanvas = document.getElementById('gl');
+const steamCanvas = document.getElementById('steam');
+const sctx = steamCanvas.getContext('2d');
+const stateName = document.getElementById('stateName');
+const leafN = document.getElementById('leafN');
+const railItems = Array.from(document.querySelectorAll('#railList li'));
+const railDot = document.getElementById('railDot');
+const liveEl = document.getElementById('live');
+
+const reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+let reduced = reduceMQ.matches;
+
+let vw = window.innerWidth, vh = window.innerHeight, aspect = vw / vh;
+const L = { portrait:false, cx:0, cy:0, rx:0.6, ry:0.276, h:0.66, base:0.86 };
+const MAXL = 16;
+const TAU = Math.PI*2;
+
+function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+function smooth(e0,e1,x){ const t=clamp((x-e0)/(e1-e0),0,1); return t*t*(3-2*t); }
+
+let s0 = 0x9e3779b9;
+function rnd(){ s0 ^= s0 << 13; s0 ^= s0 >>> 17; s0 ^= s0 << 5; return ((s0 >>> 0) / 4294967296); }
+
+function computeLayout(){
+  vw = window.innerWidth; vh = window.innerHeight; aspect = vw / vh;
+  L.portrait = aspect < 0.82;
+  if (L.portrait){
+    L.rx = Math.min(0.44, aspect * 0.88);
+    L.ry = L.rx * 0.60;
+    L.cx = 0; L.cy = 0.105;
+    L.h = L.rx * 1.18; L.base = 0.84;
+  } else {
+    L.rx = 0.60; L.ry = L.rx * 0.46;
+    L.cx = 0.26; L.cy = 0.09;
+    L.h = 0.67; L.base = 0.86;
+  }
+}
+
+const U = {
+  uRes: { value: new THREE.Vector2(vw, vh) },
+  uTime: { value: 0 },
+  uBrew: { value: 0 },
+  uCenter: { value: new THREE.Vector2() },
+  uRx: { value: L.rx }, uRy: { value: L.ry }, uH: { value: L.h }, uBase: { value: L.base },
+  uSwirl: { value: 0 },
+  uLeafCount: { value: 0 },
+  uLeaves: { value: Array.from({ length: MAXL }, function(){ return new THREE.Vector4(); }) },
+  uLeafCol: { value: Array.from({ length: MAXL }, function(){ return new THREE.Vector4(); }) },
+  uRipple: { value: Array.from({ length: 4 }, function(){ return new THREE.Vector4(0,0,-99,0); }) }
+};
+
+let renderer = null, scene = null, camera = null, material = null;
+try{
+  renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias:false, alpha:false, powerPreference:'high-performance' });
+  renderer.setClearColor(0xefdfc6, 1);
+  scene = new THREE.Scene();
+  camera = new THREE.Camera();
+  material = new THREE.ShaderMaterial({
+    vertexShader: document.getElementById('vert').textContent,
+    fragmentShader: document.getElementById('frag').textContent,
+    uniforms: U, depthTest:false, depthWrite:false,
+    extensions: { derivatives: true }
+  });
+  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2), material));
+} catch(err){
+  renderer = null;
+  document.body.classList.add('no-gl');
+}
+
+let quality = 1;
+function sizeGL(){
+  if (!renderer) return;
+  let dpr = Math.min(window.devicePixelRatio || 1, L.portrait ? 1.3 : 1.5) * quality;
+  const cap = L.portrait ? 0.6e6 : 2.1e6;
+  const px = vw * vh * dpr * dpr;
+  if (px > cap) dpr *= Math.sqrt(cap / px);
+  dpr = Math.max(0.5, dpr);
+  renderer.setPixelRatio(dpr);
+  renderer.setSize(vw, vh, false);
+  U.uRes.value.set(vw, vh);
+  U.uCenter.value.set(L.cx, L.cy);
+  U.uRx.value = L.rx; U.uRy.value = L.ry; U.uH.value = L.h; U.uBase.value = L.base;
+  window.__teaDpr = dpr;
+}
+
+// ---------------- leaves ----------------
+const PALETTE = [
+  [0.34,0.42,0.17],
+  [0.44,0.47,0.21],
+  [0.29,0.36,0.15],
+  [0.52,0.47,0.22],
+  [0.50,0.33,0.18],
+  [0.54,0.56,0.27]
+];
+
+const state = { p:0, target:0, t:0, vortex:0, swirl:0, leaves:[], ripples:[] };
+
+function newLeaf(x, y, thr, sizeBase){
+  const c = PALETTE[Math.floor(rnd()*PALETTE.length)];
+  return { x:x, y:y, ang: rnd()*TAU, spin:(rnd()-0.5)*0.22, size: sizeBase + rnd()*0.055, thr: thr, col:[c[0],c[1],c[2]], phase: rnd()*TAU, depth: rnd() };
+}
+
+for (let i=0;i<10;i++){
+  const a = rnd()*TAU;
+  const r = 0.14 + 0.64*Math.sqrt(rnd());
+  state.leaves.push(newLeaf(Math.cos(a)*r, Math.sin(a)*r*0.92, 0.02 + rnd()*0.5, 0.096));
+}
+
+function unfurlOf(lf, p){ return smooth(lf.thr, lf.thr + 0.34, p); }
+
+// ---------------- readout ----------------
+const NAMES = ['清水','初醒','舒卷','琥珀'];
+let uiIdx = -1;
+let uiLeaf = -1;
+function updateUI(){
+  const n = state.leaves.length;
+  if (n !== uiLeaf){ uiLeaf = n; leafN.textContent = n < 10 ? '0' + n : String(n); }
+  railDot.style.top = (clamp(state.p,0,1)*100).toFixed(1) + '%';
+  const idx = clamp(Math.floor(state.p*4 - 1e-6), 0, 3);
+  if (idx !== uiIdx){
+    uiIdx = idx;
+    stateName.textContent = NAMES[idx];
+    for (let i=0;i<railItems.length;i++) railItems[i].classList.toggle('on', i === idx);
+  }
+}
+
+// ---------------- steam ----------------
+const sprite = (function(){
+  const c = document.createElement('canvas'); c.width = 112; c.height = 192;
+  const g = c.getContext('2d');
+  g.filter = 'blur(7px)';
+  g.globalCompositeOperation = 'lighter';
+  const bb = [[56,52,30,0.55],[48,96,27,0.46],[60,132,24,0.36],[54,164,20,0.24]];
+  for (let i=0;i<bb.length;i++){
+    const b = bb[i];
+    const gr = g.createRadialGradient(b[0],b[1],0,b[0],b[1],b[2]);
+    gr.addColorStop(0, 'rgba(255,250,240,' + b[3] + ')');
+    gr.addColorStop(0.55, 'rgba(255,248,236,' + (b[3]*0.35) + ')');
+    gr.addColorStop(1, 'rgba(255,246,232,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(b[0],b[1],b[2],0,6.2832); g.fill();
+  }
+  g.filter = 'blur(5px)';
+  g.strokeStyle = 'rgba(255,250,240,0.45)'; g.lineWidth = 9; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(62,34); g.bezierCurveTo(40,72,72,104,48,148); g.stroke();
+  g.strokeStyle = 'rgba(255,250,240,0.28)'; g.lineWidth = 5;
+  g.beginPath(); g.moveTo(50,58); g.bezierCurveTo(72,86,44,120,64,160); g.stroke();
+  return c;
+})();
+
+const steamCols = [];
+const COL_U = [-0.62,-0.31,-0.02,0.30,0.60];
+for (let i=0;i<5;i++){
+  const col = { u: COL_U[i], v: (rnd()*2-1)*0.5, t: rnd(), dur: 7 + rnd()*4, rise: 0.45 + rnd()*0.3, sway: 0.03 + rnd()*0.07, freq: 3.4 + rnd()*3.2, drift: (rnd()-0.35)*0.05, phase: rnd()*TAU, w: 0.7 + rnd()*0.5, blobs: [] };
+  for (let j=0;j<5;j++){
+    col.blobs.push({ off: j/5 + rnd()*0.03, size: 0.048 + rnd()*0.04, alpha: 0.55 + rnd()*0.45, ph: rnd()*TAU });
+  }
+  steamCols.push(col);
+}
+const motes = [];
+for (let i=0;i<10;i++){ motes.push({ u: rnd(), v: rnd()*0.8 + 0.05, phase: rnd()*TAU, s: 0.8 + rnd()*1.2 }); }
+
+function sizeSteam(){
+  let sd = Math.min(window.devicePixelRatio || 1, 1.3);
+  const cap = 1.4e6;
+  if (vw*vh*sd*sd > cap) sd = Math.sqrt(cap/(vw*vh));
+  steamCanvas.width = Math.max(1, Math.round(vw*sd));
+  steamCanvas.height = Math.max(1, Math.round(vh*sd));
+  sctx.setTransform(sd,0,0,sd,0,0);
+  window.__teaSteamDpr = sd;
+}
+
+function drawSteam(dt, advance){
+  sctx.clearRect(0,0,vw,vh);
+  sctx.globalCompositeOperation = 'source-over';
+  const brew = state.p*state.p*(3-2*state.p);
+  const strength = 0.10 + 1.0*brew;
+  const cx = vw/2 + L.cx*vh/2;
+  const cy = vh/2 - (L.cy - L.ry*0.06)*vh/2;
+  const srx = L.rx*0.92*vh/2, sry = L.ry*0.86*vh/2;
+
+  for (let c=0;c<steamCols.length;c++){
+    const col = steamCols[c];
+    if (advance){
+      col.t += dt/col.dur;
+      if (col.t >= 1){
+        col.t -= 1;
+        col.v = (Math.random()*2-1)*0.5; col.phase = Math.random()*TAU;
+        col.dur = 7 + Math.random()*4; col.rise = 0.45 + Math.random()*0.3; col.sway = 0.03 + Math.random()*0.07; col.freq = 3.4 + Math.random()*3.2;
+      }
+    }
+    const x0 = cx + col.u*srx*0.62;
+    const y0 = cy + col.v*sry*0.5;
+    for (let j=0;j<col.blobs.length;j++){
+      const bb = col.blobs[j];
+      const t = (col.t + bb.off) % 1;
+      const x = x0 + Math.sin(t*col.freq + col.phase)*col.sway*vh*(0.3+t) + t*t*col.drift*vh + Math.sin(t*13 + bb.ph)*0.008*vh;
+      const y = y0 - t*col.rise*vh;
+      const rad = bb.size*vh*(0.6 + 2.0*t);
+      const a = Math.pow(Math.sin(Math.PI*t), 0.8)*strength*bb.alpha*col.w;
+      sctx.globalAlpha = clamp(a,0,1);
+      sctx.drawImage(sprite, x-rad*0.9, y-rad*1.75, rad*1.8, rad*3.4);
+    }
+  }
+
+  sctx.fillStyle = 'rgba(255,246,225,0.85)';
+  for (let i=0;i<motes.length;i++){
+    const m = motes[i];
+    const x = m.u*vw + Math.sin(state.t*0.2 + m.phase)*10;
+    const y = m.v*vh + Math.cos(state.t*0.17 + m.phase*1.7)*8;
+    sctx.globalAlpha = 0.22;
+    sctx.beginPath(); sctx.arc(x,y,m.s,0,TAU); sctx.fill();
+  }
+  sctx.globalAlpha = 1;
+  sctx.globalCompositeOperation = 'source-over';
+}
+
+// ---------------- render ----------------
+function uploadUniforms(){
+  const P = state.p;
+  const brew = P*P*(3-2*P);
+  U.uTime.value = state.t;
+  U.uBrew.value = brew;
+  U.uSwirl.value = state.swirl;
+  for (let i=0;i<MAXL;i++){
+    const lf = state.leaves[i];
+    if (lf){
+      const unf = unfurlOf(lf, P);
+      U.uLeaves.value[i].set(lf.x, lf.y, lf.ang, lf.size);
+      const dim = 1 - 0.14*lf.depth;
+      U.uLeafCol.value[i].set(lf.col[0]*dim, lf.col[1]*dim, lf.col[2]*dim, unf);
+    } else {
+      U.uLeaves.value[i].set(0,0,0,0.001);
+      U.uLeafCol.value[i].set(0,0,0,0);
+    }
+  }
+  U.uLeafCount.value = Math.min(state.leaves.length, MAXL);
+  for (let i=0;i<4;i++){
+    const rp = state.ripples[i];
+    if (rp) U.uRipple.value[i].set(rp.x, rp.y, rp.t, rp.amp);
+    else U.uRipple.value[i].set(0,0,-99,0);
+  }
+}
+
+function render(){
+  if (renderer){ uploadUniforms(); renderer.render(scene, camera); }
+  updateUI();
+}
+
+function step(dt){
+  state.t += dt;
+  const k = 1 - Math.exp(-dt*3.4);
+  state.p += (state.target - state.p)*k;
+  if (Math.abs(state.target - state.p) < 0.0004) state.p = state.target;
+  state.vortex *= Math.exp(-dt*0.42);
+  if (Math.abs(state.vortex) < 0.002) state.vortex = 0;
+  state.swirl += (state.vortex*0.8 + 0.045)*dt;
+
+  const arr = state.leaves;
+  for (let i=0;i<arr.length;i++){
+    const lf = arr[i];
+    let r = Math.sqrt(lf.x*lf.x + lf.y*lf.y) + 1e-5;
+    const omega = state.vortex * Math.exp(-r*r*1.1) * 1.18 + 0.03 + Math.sin(state.t*0.16 + lf.phase)*0.022;
+    const a = omega*dt;
+    const c = Math.cos(a), s = Math.sin(a);
+    let nx = lf.x*c - lf.y*s, ny = lf.x*s + lf.y*c;
+    const br = 1 + Math.sin(state.t*0.4 + lf.phase*1.7)*0.0009;
+    nx *= br; ny *= br;
+    r = Math.sqrt(nx*nx + ny*ny);
+    if (r > 0.80){ const sc = 0.80/r; nx *= sc; ny *= sc; }
+    lf.x = nx; lf.y = ny;
+    lf.ang += (lf.spin + state.vortex*0.33 + 0.02)*dt;
+  }
+}
+
+let running = false, rafId = 0, lastTs = 0, perfAcc = 0, perfN = 0;
+function frame(ts){
+  if (!running) return;
+  rafId = requestAnimationFrame(frame);
+  const now = ts/1000;
+  let dt = now - lastTs;
+  lastTs = now;
+  if (!(dt > 0)) dt = 0.016;
+  dt = Math.min(dt, 0.05);
+  step(dt);
+  render();
+  drawSteam(dt, true);
+  perfAcc += dt; perfN++;
+  if (perfN >= 45){
+    const avg = perfAcc / perfN;
+    perfAcc = 0; perfN = 0;
+    if (avg > 0.037 && quality > 0.6 && !reduced){ quality *= 0.78; sizeGL(); }
+  }
+}
+function start(){
+  if (running || reduced || document.hidden) return;
+  running = true;
+  lastTs = performance.now()/1000;
+  rafId = requestAnimationFrame(frame);
+}
+function stop(){ running = false; cancelAnimationFrame(rafId); }
+
+function renderStill(){
+  state.p = state.target;
+  render();
+  drawSteam(0, false);
+}
+
+function readScroll(){
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  state.target = max > 0 ? clamp(window.scrollY/max, 0, 1) : 0;
+}
+
+// ---------------- interaction ----------------
+function toSurface(px, py){
+  const X = (px / vw)*2 - 1;
+  const Y = 1 - (py / vh)*2;
+  return { x: ((X*aspect) - L.cx)/(L.rx*0.92), y: (Y - (L.cy - L.ry*0.06))/(L.ry*0.86) };
+}
+
+let lastPtr = null;
+stage.addEventListener('pointermove', function(e){
+  if (reduced) return;
+  const s = toSurface(e.clientX, e.clientY);
+  if (!lastPtr){ lastPtr = s; return; }
+  const dx = s.x - lastPtr.x, dy = s.y - lastPtr.y;
+  lastPtr = s;
+  const d2 = dx*dx + dy*dy;
+  if (d2 > 0.36 || d2 < 1e-8) return;
+  const r2 = s.x*s.x + s.y*s.y;
+  if (r2 > 1.35) return;
+  const cross = s.x*dy - s.y*dx;
+  state.vortex = clamp(state.vortex + cross*16, -4.2, 4.2);
+});
+stage.addEventListener('pointerleave', function(){ lastPtr = null; });
+
+let downAt = null;
+stage.addEventListener('pointerdown', function(e){ downAt = { x:e.clientX, y:e.clientY }; });
+stage.addEventListener('click', function(e){
+  if (downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 9) return;
+  dropLeaf(e.clientX, e.clientY);
+});
+
+function dropLeaf(px, py){
+  if (reduced) return;
+  const s = toSurface(px, py);
+  let r = Math.hypot(s.x, s.y) + 1e-5;
+  if (r > 0.83){ const k = 0.83/r; s.x *= k; s.y *= k; }
+  if (state.leaves.length >= MAXL) state.leaves.shift();
+  state.leaves.push(newLeaf(s.x, s.y, Math.max(0, state.p - 0.34), 0.098));
+  state.ripples.push({ x:s.x, y:s.y, t: state.t, amp: 1.15 });
+  if (state.ripples.length > 4) state.ripples.shift();
+  state.vortex = clamp(state.vortex + 0.5, -4.2, 4.2);
+  liveEl.textContent = '已投入一片茶叶，杯中共 ' + state.leaves.length + ' 片。';
+  window.dispatchEvent(new CustomEvent('tea:leaf'));
+}
+
+window.addEventListener('keydown', function(e){
+  if (reduced) return;
+  if (e.code === 'Space' && !e.repeat){
+    e.preventDefault();
+    state.vortex = clamp(state.vortex + 2.0, -4.2, 4.2);
+    state.ripples.push({ x:0, y:0, t:state.t, amp:1.3 });
+    if (state.ripples.length > 4) state.ripples.shift();
+    liveEl.textContent = '搅了一下茶汤。';
+  }
+});
+
+window.addEventListener('scroll', function(){
+  readScroll();
+  if (reduced) renderStill();
+}, { passive:true });
+
+let resizeRaf = 0;
+window.addEventListener('resize', function(){
+  if (resizeRaf) return;
+  resizeRaf = requestAnimationFrame(function(){
+    resizeRaf = 0;
+    computeLayout();
+    sizeGL();
+    sizeSteam();
+    readScroll();
+    if (reduced) renderStill();
+    else if (renderer){ uploadUniforms(); renderer.render(scene, camera); }
+  });
+});
+
+document.addEventListener('visibilitychange', function(){
+  if (document.hidden) stop();
+  else if (reduced) renderStill();
+  else start();
+});
+
+reduceMQ.addEventListener('change', function(e){
+  reduced = e.matches;
+  if (reduced){ stop(); renderStill(); }
+  else { start(); }
+});
+
+window.__tea = {
+  get p(){ return state.p; },
+  get target(){ return state.target; },
+  get leaves(){ return state.leaves.length; },
+  get vortex(){ return state.vortex; },
+  get swirl(){ return state.swirl; },
+  get time(){ return state.t; },
+  get running(){ return running; },
+  get reduced(){ return reduced; },
+  get layout(){ return L; },
+  get dpr(){ return window.__teaDpr || 1; },
+  snapshot: function(){ return { p:state.p, target:state.target, leaves:state.leaves.length, vortex:state.vortex, swirl:state.swirl, time:state.t, running:running, reduced:reduced }; },
+  dropLeaf: dropLeaf,
+  stir: function(v){ state.vortex = clamp(state.vortex + (v||2), -4.2, 4.2); },
+  leafPositions: function(){ return state.leaves.map(function(l){ return [l.x, l.y, l.ang]; }); }
+};
+
+// ---------------- boot ----------------
+computeLayout();
+readScroll();
+sizeGL();
+sizeSteam();
+state.p = state.target;
+render();
+drawSteam(0, false);
+if (reduced) renderStill(); else start();
+</script>
+</body>
+</html>
