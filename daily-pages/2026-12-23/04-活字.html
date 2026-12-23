@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>活字 · LETTERPRESS — Massive / Daily Pages 2026.12.23</title>
+<meta name="description" content="活字 LETTERPRESS：一块反刻的“永”字木活字躺在印刷机的版台上。滚动让墨辊滚过，纸上覆下，钢辊压过，再揭起一张印好的纸——一指斜光，可以摸到字的凹陷。">
+<meta name="theme-color" content="#0b120e">
+<link rel="icon" href="data:,">
+<style>
+  :root{--paper:#efe3c9;--ink:#0b120e;--mute:#93a091;--red:#b53a22}
+  *{box-sizing:border-box}
+  html{background:#0b120e}
+  html,body{margin:0}
+  body{height:760vh;overflow-x:hidden;background:#0b120e;color:#e8e2d0;font-family:"Songti SC","STSong","Noto Serif SC",Georgia,serif;-webkit-font-smoothing:antialiased}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1;touch-action:pan-y}
+  .vignette{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(120% 105% at 50% 46%,rgba(0,0,0,0) 42%,rgba(2,5,4,.66) 100%)}
+  .grain{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.65'/%3E%3C/svg%3E");background-size:180px 180px}
+  .mast{position:fixed;left:clamp(20px,3.4vw,52px);top:clamp(20px,4.2vh,40px);z-index:5;pointer-events:none;text-shadow:0 2px 26px rgba(0,0,0,.7)}
+  .mast .no{display:block;margin-bottom:14px;font:11px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.22em;color:#d8ad66}
+  .mast h1{margin:0;font-size:clamp(44px,5.4vw,78px);font-weight:600;letter-spacing:.08em;line-height:1}
+  .mast .en{margin-top:13px;font:11px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.44em;color:rgba(232,226,208,.6)}
+  .mast .rule{width:34px;height:1px;background:#d8ad66;margin:19px 0 13px;opacity:.75}
+  .mast .tag{font-size:12px;letter-spacing:.4em;color:rgba(232,226,208,.48)}
+  .note{position:fixed;right:clamp(18px,3.2vw,48px);top:38vh;z-index:5;writing-mode:vertical-rl;font-size:clamp(13px,1.25vw,17px);letter-spacing:.6em;color:rgba(216,173,102,.7);opacity:0;pointer-events:none;text-shadow:0 2px 18px rgba(0,0,0,.9)}
+  .hint{position:fixed;left:50%;bottom:clamp(16px,3.2vh,30px);transform:translateX(-50%);z-index:5;font:11px/1.5 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.26em;color:rgba(232,226,208,.5);pointer-events:none;white-space:nowrap;text-align:center}
+  @media (max-width:640px){
+    .mast .no{margin-bottom:10px}
+    .mast h1{font-size:38px}
+    .mast .en{letter-spacing:.32em;font-size:10px}
+    .mast .rule{margin:14px 0 10px}
+    .mast .tag{font-size:11px;letter-spacing:.3em}
+    .hint{font-size:9px;letter-spacing:.16em}
+    .note{display:none}
+  }
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="活字：一块反刻着“永”字的木活字，墨辊滚过，纸覆上去，钢辊压过，再揭起一张印着永字的纸"></canvas>
+<div class="vignette"></div>
+<div class="grain"></div>
+<header class="mast">
+  <span class="no">04 / 2026.12.23</span>
+  <h1>活字</h1>
+  <div class="en">LETTERPRESS</div>
+  <div class="rule"></div>
+  <div class="tag">一 版 · 一 印</div>
+</header>
+<div class="note" aria-hidden="true">一 字 千 钧</div>
+<div class="hint" aria-hidden="true">滚 动 ： 上 墨 · 覆 纸 · 滚 压 · 揭 纸</div>
+<p class="sr">操作：滚动推进印刷：墨辊上墨、纸覆上版台、钢辊滚过、纸张揭起；揭纸之后移动指针，可以看见字迹凹陷里的斜光。点击是再压一下。</p>
+<script>
+(function () {
+  'use strict';
+  var cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  var noteEl = document.querySelector('.note');
+  var TAU = Math.PI * 2;
+  var rm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var W = 0, H = 0, DPR = 1, cx = 0, cy = 0, pw = 0, ph = 0;
+  var bedW = 0, bedH = 0, bx0 = 0, by0 = 0, bs = 0;
+  var bgCv = document.createElement('canvas'), bgCtx = bgCv.getContext('2d');
+  var paperPat = null, grain = [];
+  var cur = 0, goal = 0, t = 0, last = performance.now();
+  var mx = -999, my = -999, pulse = 0;
+  var dbg = { u: 0, ink: 0, paper: 0, press: 0, lift: 0, seal: 0, pulse: 0 };
+  var SERIF = '"Songti SC","STSong","Noto Serif SC",Georgia,serif';
+  var MONO = 'ui-monospace,"SF Mono",Menlo,monospace';
+  var rnd = (function (a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; })(20261223);
+  function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+  function sstep(a, b, x) { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }
+  function rr(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+  }
+  function buildBg() {
+    bgCv.width = Math.round(W * DPR); bgCv.height = Math.round(H * DPR);
+    var g = bgCtx; g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    var gr = g.createRadialGradient(W * 0.5, H * 0.42, 0, W * 0.5, H * 0.5, Math.max(W, H) * 0.8);
+    gr.addColorStop(0, '#1a2820'); gr.addColorStop(0.5, '#0e1712'); gr.addColorStop(1, '#050908');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.save(); g.globalAlpha = 0.045; g.strokeStyle = '#cbd6c2'; g.lineWidth = 1;
+    for (var i = -H; i < W; i += 13) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + H, H); g.stroke(); }
+    g.restore();
+    var lg = g.createRadialGradient(W * 0.22, H * 0.18, 10, W * 0.3, H * 0.3, Math.max(W, H) * 0.7);
+    lg.addColorStop(0, 'rgba(255,224,160,.11)'); lg.addColorStop(1, 'rgba(255,224,160,0)');
+    g.fillStyle = lg; g.fillRect(0, 0, W, H);
+  }
+  function buildPaperPattern() {
+    var pc = document.createElement('canvas'); pc.width = 140; pc.height = 140;
+    var g = pc.getContext('2d'); g.fillStyle = '#efe3c9'; g.fillRect(0, 0, 140, 140);
+    for (var i = 0; i < 380; i++) {
+      var x = Math.random() * 140, y = Math.random() * 140, a = Math.random() * 0.05;
+      g.fillStyle = Math.random() < 0.5 ? 'rgba(120,90,50,' + a + ')' : 'rgba(255,250,230,' + (a * 1.6) + ')';
+      g.fillRect(x, y, 1 + Math.random() * 2.2, 1 + Math.random() * 1.4);
+    }
+    paperPat = ctx.createPattern(pc, 'repeat');
+  }
+  function layout() {
+    W = window.innerWidth; H = window.innerHeight; DPR = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    cx = W / 2; cy = H * 0.5;
+    ph = Math.min(H * 0.82, W * 0.82 / 0.75); pw = ph * 0.75;
+    if (W < 640) { ph = Math.min(H * 0.62, W * 0.86 / 0.75); pw = ph * 0.75; cy = H * 0.52; }
+    bedW = pw * 1.12; bedH = ph * 1.08;
+    bs = Math.min(pw * 0.84, ph * 0.66);
+    bx0 = cx - bs / 2; by0 = cy - bs / 2;
+    buildBg(); buildPaperPattern();
+    grain = [];
+    for (var i = 0; i < 22; i++) grain.push({ y: Math.random(), k: 0.4 + Math.random() + 0.3, a: 0.035 + Math.random() * 0.05, p: Math.random() * TAU });
+  }
+  function drawBed() {
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 50; ctx.shadowOffsetX = 16; ctx.shadowOffsetY = 26;
+    rr(cx - bedW / 2, cy - bedH / 2, bedW, bedH, 16);
+    var g = ctx.createLinearGradient(cx - bedW / 2, cy - bedH / 2, cx + bedW / 2, cy + bedH / 2);
+    g.addColorStop(0, '#24332a'); g.addColorStop(0.45, '#17241d'); g.addColorStop(1, '#0b1410');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(210,225,200,0.09)'; ctx.lineWidth = 1.2; rr(cx - bedW / 2 + 1, cy - bedH / 2 + 1, bedW - 2, bedH - 2, 15); ctx.stroke();
+    ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 2; rr(cx - bedW / 2 + 16, cy - bedH / 2 + 16, bedW - 32, bedH - 32, 8); ctx.stroke();
+    // brass corner marks
+    var cs = Math.max(18, bedW * 0.04), off = 0;
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) {
+      var x = cx + c[0] * (bedW / 2 - cs / 2 - 24) - cs / 2, y = cy + c[1] * (bedH / 2 - cs / 2 - 24) - cs / 2;
+      rr(x, y, cs, cs, 3);
+      var bg = ctx.createLinearGradient(x, y, x + cs, y + cs);
+      bg.addColorStop(0, '#c7a05a'); bg.addColorStop(0.5, '#8a6a36'); bg.addColorStop(1, '#57411f');
+      ctx.fillStyle = bg; ctx.fill();
+      ctx.fillStyle = 'rgba(25,18,8,0.6)'; ctx.beginPath(); ctx.arc(x + cs / 2, y + cs / 2, cs * 0.14, 0, TAU); ctx.fill();
+    });
+  }
+  function glyphMirror(size, fill) {
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(-1, 1);
+    ctx.font = '600 ' + size + 'px ' + SERIF; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = fill; ctx.fillText('永', 0, size * 0.012);
+    ctx.restore();
+  }
+  function drawBlock(inkP, rollerY) {
+    var bw = bs, bh = bs;
+    var x = bx0, y = by0;
+    var fs = Math.min(bw * 0.84, bh * 0.84);
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 24; ctx.shadowOffsetX = 6; ctx.shadowOffsetY = 10;
+    rr(x, y, bw, bh, 10);
+    var wg = ctx.createLinearGradient(x, y, x + bw, y + bh);
+    wg.addColorStop(0, '#6a4a2c'); wg.addColorStop(0.45, '#54371f'); wg.addColorStop(1, '#382312');
+    ctx.fillStyle = wg; ctx.fill();
+    ctx.restore();
+    // wood grain
+    ctx.save(); ctx.beginPath(); rr(x, y, bw, bh, 10); ctx.clip();
+    for (var i = 0; i < grain.length; i++) {
+      var gr = grain[i]; var gy = y + gr.y * bh;
+      ctx.strokeStyle = 'rgba(240,205,150,' + gr.a + ')'; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(x, gy);
+      ctx.bezierCurveTo(x + bw * 0.3, gy + Math.sin(gr.p + gr.k * 2) * 10, x + bw * 0.65, gy - 8 * gr.k, x + bw, gy + Math.cos(gr.p) * 6);
+      ctx.stroke();
+    }
+    ctx.restore();
+    // bevels
+    ctx.strokeStyle = 'rgba(255,224,170,0.22)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x + 10, y + bh - 6); ctx.lineTo(x + 10, y + 10); ctx.lineTo(x + bw - 6, y + 10); ctx.stroke();
+    ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+    ctx.beginPath(); ctx.moveTo(x + bw - 6, y + 10); ctx.lineTo(x + bw - 6, y + bh - 6); ctx.lineTo(x + 10, y + bh - 6); ctx.stroke();
+    // raised glyph — light wood relief
+    ctx.save(); ctx.beginPath(); rr(x, y, bw, bh, 10); ctx.clip();
+    glyphMirror(fs, 'rgba(25,14,5,0.55)');
+    ctx.save(); ctx.translate(2.5, 3); glyphMirror(fs, 'rgba(25,14,5,0)'); ctx.restore();
+    glyphMirror(fs, '#cbab7c');
+    ctx.restore();
+    // inked part: only above the brayer
+    var clipH = clamp(rollerY - y, 0, bh);
+    if (inkP > 0 && clipH > 0) {
+      ctx.save(); ctx.beginPath(); ctx.rect(x, y, bw, clipH); ctx.clip();
+      var ig = ctx.createLinearGradient(x, y, x + bw, y + bh);
+      ig.addColorStop(0, '#1d1c19'); ig.addColorStop(0.5, '#0b0b0a'); ig.addColorStop(1, '#020202');
+      glyphMirror(fs, ig);
+      ctx.restore();
+    }
+    // wet sheen on ink
+    if (inkP > 0.02) {
+      ctx.save(); ctx.beginPath(); rr(x, y, bw, bh, 10); ctx.clip();
+      var sg = ctx.createLinearGradient(x, y, x + bw * 0.8, y + bh);
+      sg.addColorStop(0, 'rgba(255,245,220,' + (0.08 * inkP) + ')'); sg.addColorStop(0.45, 'rgba(255,245,220,0)');
+      ctx.fillStyle = sg; ctx.fillRect(x, y, bw, Math.min(bh, clipH));
+      ctx.restore();
+    }
+  }
+  function drawBrayer(yc, alpha) {
+    if (alpha <= 0.005) return;
+    var bw = bs + 74, bh = Math.max(34, bs * 0.085);
+    ctx.save(); ctx.globalAlpha = alpha;
+    // shadow on the block
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 14;
+    rr(cx - bw / 2, yc - bh / 2, bw, bh, bh / 2); ctx.fillStyle = '#181817'; ctx.fill(); ctx.restore();
+    // handles
+    var hw = 56, hh = bh * 0.56;
+    for (var s = -1; s <= 1; s += 2) {
+      var hx = s < 0 ? cx - bw / 2 - hw + 6 : cx + bw / 2 - 6;
+      rr(hx, yc - hh / 2, hw, hh, hh / 2);
+      var hg = ctx.createLinearGradient(0, yc - hh / 2, 0, yc + hh / 2);
+      hg.addColorStop(0, '#b98245'); hg.addColorStop(0.5, '#7e4f22'); hg.addColorStop(1, '#3f2610');
+      ctx.fillStyle = hg; ctx.fill();
+    }
+    // roller body
+    rr(cx - bw / 2, yc - bh / 2, bw, bh, bh / 2);
+    var rg = ctx.createLinearGradient(0, yc - bh / 2, 0, yc + bh / 2);
+    rg.addColorStop(0, '#56564f'); rg.addColorStop(0.22, '#2e2e29'); rg.addColorStop(0.55, '#141413'); rg.addColorStop(0.85, '#262622'); rg.addColorStop(1, '#0a0a09');
+    ctx.fillStyle = rg; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,240,0.10)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx - bw / 2 + bh / 2, yc - bh * 0.22); ctx.lineTo(cx + bw / 2 - bh / 2, yc - bh * 0.22); ctx.stroke();
+    ctx.restore();
+  }
+  function drawPrint(a, sealP, ex, ey) {
+    ctx.save(); ctx.globalAlpha = a;
+    var fs = pw * 0.74;
+    // header
+    ctx.font = '10px ' + MONO; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = 'rgba(30,25,18,0.62)'; ctx.fillText('MASSIVE  /  DAILY PAGES  /  04', -pw * 0.385, -ph * 0.425);
+    ctx.textAlign = 'right'; ctx.fillText('2026.12.23', pw * 0.385, -ph * 0.425);
+    ctx.strokeStyle = 'rgba(30,25,18,0.4)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-pw * 0.385, -ph * 0.405); ctx.lineTo(pw * 0.385, -ph * 0.405); ctx.stroke();
+    // the glyph: debossed impression
+    ctx.font = '600 ' + fs + 'px ' + SERIF; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    var gy = -ph * 0.035;
+    ctx.fillStyle = 'rgba(70,45,18,0.20)'; ctx.fillText('永', 2.5 + ex, gy + 3 + ey);
+    ctx.fillStyle = 'rgba(255,246,222,0.75)'; ctx.fillText('永', -1.4 - ex * 0.5, gy - 1.4 - ey * 0.5);
+    ctx.fillStyle = '#14120e'; ctx.fillText('永', 0, gy);
+    ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(20,18,14,0.75)'; ctx.strokeText('永', 0, gy);
+    ctx.strokeStyle = 'rgba(255,246,222,0.16)'; ctx.lineWidth = 0.9; ctx.strokeText('永', 0.8 - ex * 0.4, gy + 0.8 - ey * 0.4);
+    // caption under the glyph
+    ctx.fillStyle = 'rgba(24,20,14,0.88)';
+    ctx.font = '600 ' + (pw * 0.048) + 'px ' + SERIF;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    var cap = '永 字 八 法';
+    ctx.fillText(cap, 0, ph * 0.315);
+    ctx.font = (pw * 0.019) + 'px ' + MONO;
+    ctx.fillStyle = 'rgba(30,25,18,0.52)';
+    ctx.fillText('THE EIGHT PRINCIPLES OF YONG', 0, ph * 0.352);
+    ctx.beginPath(); ctx.moveTo(-pw * 0.1, ph * 0.289); ctx.lineTo(pw * 0.1, ph * 0.289); ctx.strokeStyle = 'rgba(30,25,18,0.35)'; ctx.lineWidth = 1; ctx.stroke();
+    // vermilion seal
+    if (sealP > 0.001) {
+      var ss = pw * 0.115;
+      var k = 1 + (1 - sealP) * 0.7;
+      ctx.save(); ctx.translate(pw * 0.31, ph * 0.35); ctx.rotate(-0.025); ctx.scale(k, k); ctx.globalAlpha = a * clamp(sealP * 2, 0, 1);
+      rr(-ss / 2, -ss / 2, ss, ss, ss * 0.08); ctx.fillStyle = '#b33a22'; ctx.fill();
+      rr(-ss / 2 + ss * 0.08, -ss / 2 + ss * 0.08, ss * 0.84, ss * 0.84, ss * 0.05); ctx.strokeStyle = 'rgba(255,236,210,0.55)'; ctx.lineWidth = Math.max(1, ss * 0.035); ctx.stroke();
+      ctx.fillStyle = '#f6ead2'; ctx.font = '600 ' + (ss * 0.42) + 'px ' + SERIF; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('活', 0, -ss * 0.2); ctx.fillText('字', 0, ss * 0.21);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  function drawPaper(paperP, lift, printA, sealP, pressPulse) {
+    var dx = (1 - paperP) * pw * 1.75, dy = (1 - paperP) * -ph * 0.05;
+    var rot = (1 - paperP) * -0.085 + lift * -0.017;
+    var sc = 1 + lift * 0.045 - pressPulse * 0.014;
+    ctx.save(); ctx.translate(cx + dx, cy + dy); ctx.rotate(rot); ctx.scale(sc, sc);
+    // sheet with shadow
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,' + (0.5 + 0.22 * lift) + ')'; ctx.shadowBlur = 24 + 44 * lift; ctx.shadowOffsetY = 8 + 20 * lift;
+    rr(-pw / 2, -ph / 2, pw, ph, 3); ctx.fillStyle = '#efe3c9'; ctx.fill(); ctx.restore();
+    ctx.save(); rr(-pw / 2, -ph / 2, pw, ph, 3); ctx.clip();
+    ctx.fillStyle = paperPat; ctx.fillRect(-pw / 2, -ph / 2, pw, ph);
+    // warm light across the page
+    var lg = ctx.createLinearGradient(-pw / 2, -ph / 2, pw / 2, ph / 2);
+    lg.addColorStop(0, 'rgba(255,250,230,0.20)'); lg.addColorStop(0.5, 'rgba(255,250,230,0)'); lg.addColorStop(1, 'rgba(70,40,10,0.10)');
+    ctx.fillStyle = lg; ctx.fillRect(-pw / 2, -ph / 2, pw, ph);
+    if (printA > 0.001) {
+      var ex = mx > -500 ? (mx / W - 0.5) * 5.5 : 1.6;
+      var ey = my > -500 ? (my / H - 0.5) * 4.2 : 1.2;
+      drawPrint(printA, sealP, ex, ey);
+    }
+    ctx.restore();
+    rr(-pw / 2, -ph / 2, pw, ph, 3); ctx.strokeStyle = 'rgba(60,42,20,0.42)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.restore();
+  }
+  function drawRoller(alpha, pressP) {
+    if (alpha <= 0.005) return;
+    var rw = bedW + 86, rh = Math.max(78, Math.min(130, ph * 0.16));
+    var bedY = cy - bedH / 2;
+    var yc = bedY - rh * 0.9 + pressP * (bedH + rh * 1.8);
+    ctx.save(); ctx.globalAlpha = alpha;
+    // shadow cast on paper
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 26;
+    rr(cx - rw / 2, yc - rh / 2, rw, rh, rh * 0.32); ctx.fillStyle = '#2c2b27'; ctx.fill(); ctx.restore();
+    // cylinder body
+    rr(cx - rw / 2, yc - rh / 2, rw, rh, rh * 0.32);
+    var g = ctx.createLinearGradient(0, yc - rh / 2, 0, yc + rh / 2);
+    g.addColorStop(0, '#e9e4d4'); g.addColorStop(0.1, '#b7b2a0'); g.addColorStop(0.32, '#787468'); g.addColorStop(0.55, '#3d3b35'); g.addColorStop(0.8, '#4f4c44'); g.addColorStop(1, '#23221e');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,240,0.3)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx - rw / 2 + rh * 0.3, yc - rh * 0.24); ctx.lineTo(cx + rw / 2 - rh * 0.3, yc - rh * 0.24); ctx.stroke();
+    ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 2; rr(cx - rw / 2, yc - rh / 2, rw, rh, rh * 0.32); ctx.stroke();
+    // end caps
+    for (var s = -1; s <= 1; s += 2) {
+      var ex0 = cx + s * (rw / 2 - rh * 0.24);
+      var eg = ctx.createRadialGradient(ex0 - rh * 0.06, yc - rh * 0.1, 2, ex0, yc, rh * 0.24);
+      eg.addColorStop(0, '#d8c48e'); eg.addColorStop(0.6, '#8a6f3a'); eg.addColorStop(1, '#3d2e12');
+      ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(ex0, yc, rh * 0.235, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(30,22,10,0.7)'; ctx.beginPath(); ctx.arc(ex0, yc, rh * 0.07, 0, TAU); ctx.fill();
+    }
+    // small pressure arrows
+    ctx.fillStyle = 'rgba(255,255,240,0.45)';
+    for (var i = -1; i <= 1; i++) {
+      var ax = cx + i * pw * 0.2, ay = yc + rh * 0.68;
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax - 5, ay + 9); ctx.lineTo(ax + 5, ay + 9); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function frame(now) {
+    window.requestAnimationFrame(frame);
+    if (document.hidden) { last = now; return; }
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    var m = document.documentElement.scrollHeight - window.innerHeight;
+    goal = m > 0 ? clamp(window.scrollY / m, 0, 1) : 0;
+    if (rm.matches) cur = goal; else { cur += (goal - cur) * (1 - Math.exp(-dt * 6.5)); t += dt; }
+    pulse *= Math.exp(-dt * 4.2);
+    var u = cur;
+    var inkP = sstep(0.015, 0.2, u);
+    var brayA = 1 - sstep(0.2, 0.28, u);
+    var paperP = sstep(0.27, 0.43, u);
+    var pressP = sstep(0.45, 0.64, u);
+    var rollerA = sstep(0.43, 0.47, u) * (1 - sstep(0.64, 0.71, u));
+    var lift = sstep(0.66, 0.85, u);
+    var printA = sstep(0.64, 0.8, u);
+    var sealP = sstep(0.85, 0.94, u);
+    var noteA = sstep(0.9, 0.99, u);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(bgCv, 0, 0, W, H);
+    // gentle camera drift: press in / step back
+    var zoom = 1 + (1 - sstep(0, 0.12, u)) * 0.035 - lift * 0.0;
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(zoom, zoom); ctx.translate(-cx, -cy);
+    ctx.save(); ctx.globalAlpha = 1 - 0.68 * lift;
+    drawBed();
+    var rollerY = by0 - 30 + inkP * (bs + 60);
+    drawBlock(inkP, rollerY);
+    ctx.restore();
+    if (brayA > 0.005) drawBrayer(by0 - 30 + inkP * (bs + 60), brayA);
+    if (paperP > 0.001) drawPaper(paperP, lift, printA, sealP, pulse);
+    if (rollerA > 0.005) drawRoller(rollerA, pressP);
+    ctx.restore();
+    // pointer glint on the poster after lift
+    if (lift > 0.1 && mx > -500) {
+      var gl = ctx.createRadialGradient(mx, my, 0, mx, my, 190);
+      gl.addColorStop(0, 'rgba(255,230,170,' + (0.09 * lift) + ')'); gl.addColorStop(1, 'rgba(255,230,170,0)');
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = gl; ctx.fillRect(mx - 190, my - 190, 380, 380); ctx.restore();
+    }
+    if (noteEl) noteEl.style.opacity = noteA.toFixed(3);
+    dbg.u = u; dbg.ink = inkP; dbg.paper = paperP; dbg.press = pressP; dbg.lift = lift; dbg.seal = sealP; dbg.pulse = pulse;
+    window.__press = dbg;
+  }
+  window.addEventListener('resize', layout, { passive: true });
+  window.addEventListener('pointermove', function (e) { mx = e.clientX; my = e.clientY; }, { passive: true });
+  window.addEventListener('pointerdown', function (e) { if (e.button !== undefined && e.button !== 0) return; pulse = 1; }, { passive: true });
+  window.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') pulse = 1; });
+  layout();
+  window.__press = dbg;
+  window.requestAnimationFrame(function (now) { last = now; frame(now); });
+})();
+</script>
+</body>
+</html>

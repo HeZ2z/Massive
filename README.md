@@ -14,6 +14,22 @@ The catalogue is bilingual — use the **EN / 中文** switch at the top right. 
 
 ---
 
+## Day 02 · 2026-12-23
+
+5 pieces — materials and hands: porcelain and gold, a hanging mobile, rain on glass, a wood type block, a dew-covered web.
+
+| # | Work | Medium | What it is | Crafted | Model |
+| --- | --- | --- | --- | --- | --- |
+| 01 | **[金缮 · Kintsugi](daily-pages/2026-12-23/01-金缮.html)** | Canvas 2D · gold mended porcelain | A celadon tea bowl seen from above on dark linen. Scroll cracks it from a single impact, lets the shards loosen, then closes the gaps as gold lacquer flows back along every seam. Pointer = a warm pool of light and drifting gold dust; click strikes a golden ripple. | 2026-12-23 15:20 | DeepSeek V4.1 Flash |
+| 02 | **[平衡 · Mobile](daily-pages/2026-12-23/02-平衡.html)** | Three.js · kinetic sculpture | A Calder-like hanging mobile in a cream gallery: black, vermilion, cobalt, ochre and cream shapes strung on thin rods above a painted sun. Scroll orbits it, pointer speed raises a wind that sets every arm swinging on its own spring, click is a strong gust; the shadows stay on the wall. | 2026-12-23 15:36 | DeepSeek V4.1 Flash |
+| 03 | **[雨窗 · Rain on Glass](daily-pages/2026-12-23/03-雨窗.html)** | Canvas 2D · rain, fog and bokeh | A late-night window: the city outside dissolves into bokeh. Scroll brings the rain on harder; beads swell and slide, leaving clear trails through the mist. Pointer wipes a warm patch of glass; click sends a ripple through the drops. | 2026-12-23 15:49 | DeepSeek V4.1 Flash |
+| 04 | **[活字 · Letterpress](daily-pages/2026-12-23/04-活字.html)** | Canvas 2D · letterpress sequence | A wood type block carved with a reversed 永 sits in a press bed. Scroll inks it with the brayer, lays the sheet, rolls the steel cylinder across and lifts the printed poster; then the pointer is a raking light across the debossed letter. Click presses once more. | 2026-12-23 15:59 | DeepSeek V4.1 Flash |
+| 05 | **[晨网 · Dew Web](daily-pages/2026-12-23/05-晨网.html)** | Canvas 2D · dew on an orb web | An orb web strung between grass blades at dawn. Scroll carries the night sky to a rising sun; every dew bead lights up. Pointer plucks the silk, click twangs the whole web and knocks a few drops loose; a small spider walks out from the hub as day breaks. | 2026-12-23 16:14 | DeepSeek V4.1 Flash |
+
+Day 02 notes: [`daily-pages/2026-12-23/README.md`](daily-pages/2026-12-23/README.md) · gallery: [`daily-pages/2026-12-23/index.html`](daily-pages/2026-12-23/index.html). Four pieces are vanilla Canvas 2D; **02 平衡** embeds Three.js r160 in the page and imports it from a Blob URL, so it runs from `file://` as well as on Pages. Day 02 previews: [`daily-pages/2026-12-23/screenshots/`](daily-pages/2026-12-23/screenshots/).
+
+---
+
 ## Day 01 · 2026-12-22
 
 20 pieces — scroll for time, move the pointer, click things.
@@ -78,7 +94,7 @@ Every piece is interactive:
 
 - Or online: **https://hez2z.github.io/Massive/** (GitHub Pages).
 
-Each piece is also just a file: open `daily-pages/2026-12-22/<name>.html` directly, no server needed.
+Each piece is also just a file: open `daily-pages/2026-12-22/<name>.html` or `daily-pages/2026-12-23/<name>.html` directly, no server needed.
 
 ## What makes a page
 
@@ -102,6 +118,7 @@ index.html                     ← the homepage / catalogue (preview · crafted 
 LICENSE                        MIT
 CONTRIBUTING.md
 daily-pages/
+  2026-12-23/                  Day 02 — 金缮, 平衡, 雨窗, 活字, 晨网 (Three.js embedded in 02)
   2026-12-22/                  Day 01
     01-墨潮.html … 07-月轮.html  the pieces (single-file HTML)
     08-花火.html                bonus piece — Three.js + GSAP

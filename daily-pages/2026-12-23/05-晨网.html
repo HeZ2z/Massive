@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>晨网 · DEW WEB — Massive / Daily Pages 2026.12.23</title>
+<meta name="description" content="晨网 DEW WEB：草叶之间一张挂满露水的蛛网。滚动等来日出，天光从深蓝走到暖橘，每一滴露珠都亮起来；挥动指针拨动丝线，整张网轻轻发颤，点击惊吓，露珠坠落。">
+<meta name="theme-color" content="#0b1626">
+<link rel="icon" href="data:,">
+<style>
+  :root{--cream:#f2e7d4;--dim:#aab4bd;--gold:#ffce8a}
+  *{box-sizing:border-box}
+  html{background:#0b1626}
+  html,body{margin:0}
+  body{height:680vh;overflow-x:hidden;background:#0b1626;color:var(--cream);font-family:"Songti SC","STSong","Noto Serif SC",Georgia,serif;-webkit-font-smoothing:antialiased}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1;touch-action:pan-y}
+  .vignette{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(125% 108% at 50% 46%,rgba(0,0,0,0) 44%,rgba(2,6,10,.62) 100%)}
+  .grain{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.65'/%3E%3C/svg%3E");background-size:180px 180px}
+  .mast{position:fixed;left:clamp(20px,3.4vw,52px);top:clamp(20px,4.2vh,40px);z-index:5;pointer-events:none;text-shadow:0 2px 26px rgba(0,0,0,.6)}
+  .mast .no{display:block;margin-bottom:14px;font:11px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.22em;color:var(--gold)}
+  .mast h1{margin:0;font-size:clamp(44px,5.4vw,78px);font-weight:600;letter-spacing:.08em;line-height:1}
+  .mast .en{margin-top:13px;font:11px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.44em;color:rgba(242,231,212,.6)}
+  .mast .rule{width:34px;height:1px;background:var(--gold);margin:19px 0 13px;opacity:.75}
+  .mast .tag{font-size:12px;letter-spacing:.4em;color:rgba(242,231,212,.48)}
+  .note{position:fixed;right:clamp(18px,3.2vw,48px);top:36vh;z-index:5;writing-mode:vertical-rl;font-size:clamp(13px,1.25vw,17px);letter-spacing:.6em;color:rgba(255,206,138,.75);opacity:0;pointer-events:none;text-shadow:0 2px 18px rgba(0,0,0,.85)}
+  .hint{position:fixed;left:50%;bottom:clamp(16px,3.2vh,30px);transform:translateX(-50%);z-index:5;font:11px/1.5 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.24em;color:rgba(242,231,212,.52);pointer-events:none;white-space:nowrap;text-align:center}
+  @media (max-width:640px){
+    .mast .no{margin-bottom:10px}
+    .mast h1{font-size:38px}
+    .mast .en{letter-spacing:.32em;font-size:10px}
+    .mast .rule{margin:14px 0 10px}
+    .mast .tag{font-size:11px;letter-spacing:.3em}
+    .hint{font-size:9px;letter-spacing:.15em}
+    .note{top:31vh;font-size:12px;letter-spacing:.5em}
+  }
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="晨网：清晨草叶之间一张挂满露珠的蛛网。太阳升起，露珠发亮，一只小蜘蛛停在网心"></canvas>
+<div class="vignette"></div>
+<div class="grain"></div>
+<header class="mast">
+  <span class="no">05 / 2026.12.23</span>
+  <h1>晨网</h1>
+  <div class="en">DEW WEB</div>
+  <div class="rule"></div>
+  <div class="tag">日 出 前 先 亮 的 是 露 水</div>
+</header>
+<div class="note" aria-hidden="true">天 亮 了</div>
+<div class="hint" aria-hidden="true">滚 动 等 一 场 日 出 · 拨 动 丝 线 · 点 击 弹 网</div>
+<p class="sr">操作：滚动让天色从夜走到日出；移动指针拨动丝线，露珠随网轻颤；点击会把整张网弹一下，震落几滴露水。</p>
+<script>
+(function () {
+  'use strict';
+  var cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  var noteEl = document.querySelector('.note');
+  var TAU = Math.PI * 2;
+  var rm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var rnd = (function (a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; })(20261223);
+  var W = 0, H = 0, DPR = 1, cx = 0, cy = 0, R = 200;
+  var cur = 0, t = 0, last = performance.now();
+  var mx = -999, my = -999, pmx = -999, pmy = -999;
+  var pluck = 0, pluckX = 0, pluckY = 0;
+  var rings = [], spokes = [], beads = [], blades = [], anchors = [], drips = [], motes = [];
+  var beadSprite = null;
+  var dbg = { u: 0, dawn: 0, pluck: 0, beads: 0, drips: 0 };
+  function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+  function sstep(a, b, x) { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }
+  function mixc(a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
+  function css(c, a) { return 'rgba(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ',' + a + ')'; }
+  function makeSprite() {
+    var c = document.createElement('canvas'); c.width = c.height = 64;
+    var g = c.getContext('2d');
+    var gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,252,240,1)'); gr.addColorStop(0.16, 'rgba(255,244,214,0.96)');
+    gr.addColorStop(0.32, 'rgba(255,224,168,0.6)'); gr.addColorStop(0.55, 'rgba(255,200,130,0.17)'); gr.addColorStop(1, 'rgba(255,200,130,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    g.fillStyle = 'rgba(255,255,248,0.95)'; g.beginPath(); g.arc(27, 26, 3.4, 0, TAU); g.fill();
+    beadSprite = c;
+  }
+  function build() {
+    rnd = (function (a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; })(20261223);
+    rings = []; spokes = []; beads = []; blades = []; anchors = []; motes = []; drips = [];
+    var N = 18;
+    var angles = [];
+    for (var i = 0; i < N; i++) angles.push(i / N * TAU + (rnd() - 0.5) * 0.1 - 1.15);
+    spokes = angles;
+    var K = 23;
+    for (var k = 0; k < K; k++) {
+      var f = k / (K - 1);
+      var rr = R * (0.09 + 0.885 * Math.pow(f, 0.93));
+      var segs = [];
+      for (var i2 = 0; i2 < N; i2++) {
+        var a0 = angles[i2], a1 = angles[(i2 + 1) % N]; if (a1 < a0) a1 += TAU;
+        var j0 = 1 + (Math.sin(i2 * 7.3 + k * 2.1) * 0.025), j1 = 1 + (Math.sin(((i2 + 1) % N) * 7.3 + k * 2.1) * 0.025);
+        var r0 = rr * j0, r1 = rr * j1;
+        var am = (a0 + a1) / 2;
+        var x0 = cx + Math.cos(a0) * r0, y0 = cy + Math.sin(a0) * r0;
+        var x1 = cx + Math.cos(a1) * r1, y1 = cy + Math.sin(a1) * r1;
+        var sag = 0.945 + (rnd() - 0.5) * 0.02;
+        segs.push({ x0: x0, y0: y0, xc: cx + Math.cos(am) * rr * sag, yc: cy + Math.sin(am) * rr * sag, x1: x1, y1: y1 });
+      }
+      rings.push(segs);
+    }
+    // beads sit on the rings
+    for (var k2 = 1; k2 < K; k2++) {
+      for (var i3 = 0; i3 < N; i3++) {
+        var pr = 0.36 + (k2 / K) * 0.3 + (Math.sin(k2 * 3.7 + i3 * 2.3) * 0.06);
+        if (rnd() < pr) {
+          var rb = (0.9 + rnd() * rnd() * 2.7) * Math.max(0.75, R / 250);
+          if (rnd() < 0.055) rb *= 1.7;
+          beads.push({ k: k2, i: i3, tt: 0.15 + rnd() * 0.7, r: rb, ph: rnd() * TAU, br: 0.65 + rnd() * 0.35 });
+        }
+      }
+    }
+    // anchor threads and grass blades
+    var aa = [0.32, 0.95, 1.55, 2.2, 2.86, 3.6, 4.4, 5.2, 5.9];
+    for (var i4 = 0; i4 < aa.length; i4++) {
+      var an = aa[i4] + (rnd() - 0.5) * 0.06;
+      var ar = R * (1.18 + rnd() * 0.1);
+      anchors.push({ a: an, r: ar });
+      if (Math.sin(an) > 0.05) {
+        blades.push({ a: an, tipx: cx + Math.cos(an) * ar, tipy: cy + Math.sin(an) * ar, bend: (rnd() - 0.5) * R * 0.5, w: 5 + rnd() * 5 });
+      }
+    }
+    for (var i5 = 0; i5 < 34; i5++) motes.push({ x: rnd() * W, y: rnd() * H, r: 0.5 + rnd() * 1.8, ph: rnd() * TAU, sp: 0.2 + rnd() * 0.5 });
+  }
+  function layout() {
+    W = window.innerWidth; H = window.innerHeight; DPR = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    cx = W * 0.5; cy = H * 0.47; R = Math.min(W * 0.425, H * 0.31);
+    if (W < 640) { cy = H * 0.44; R = Math.min(W * 0.44, H * 0.28); }
+    build();
+  }
+  function offsetPt(x, y) {
+    var dx = x - cx, dy = y - cy, dl = Math.sqrt(dx * dx + dy * dy) || 1;
+    var ux = dx / dl, uy = dy / dl;
+    var px = x - pluckX, py = y - pluckY, pd = Math.sqrt(px * px + py * py);
+    var vib = Math.sin(t * 15 - pd * 0.05) * Math.exp(-pd * 0.0038) * pluck;
+    var breeze = Math.sin(t * 0.7 + Math.atan2(dy, dx) * 3) * 0.0032;
+    var k = vib * 0.03 * R + breeze * R;
+    return [x + ux * k, y + uy * k];
+  }
+  function segPoint(sg, tt, ox, oy, oxc, oyc, ox1, oy1) {
+    var a = 1 - tt;
+    return [a * a * (sg.x0 + ox) + 2 * a * tt * (sg.xc + oxc) + tt * tt * (sg.x1 + ox1), a * a * (sg.y0 + oy) + 2 * a * tt * (sg.yc + oyc) + tt * tt * (sg.y1 + oy1)];
+  }
+  function drawSky(dawn) {
+    var top = mixc([10, 20, 36], [34, 48, 70], dawn);
+    var mid = mixc([20, 36, 54], [116, 92, 104], dawn);
+    var bot = mixc([34, 48, 56], [238, 162, 108], dawn);
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, css(top, 1)); g.addColorStop(0.52, css(mid, 1)); g.addColorStop(1, css(bot, 1));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // the rising sun behind the web
+    var sx = W * 0.68, sy = H * 1.02 + (H * 0.6 - H * 1.02) * dawn;
+    if (W < 640) sx = W * 0.74;
+    var sr = Math.min(W, H) * 0.055;
+    var glow = ctx.createRadialGradient(sx, sy, 0, sx, sy, Math.max(W, H) * 0.62);
+    glow.addColorStop(0, 'rgba(255,238,196,' + (0.55 * dawn) + ')');
+    glow.addColorStop(0.2, 'rgba(255,190,120,' + (0.22 * dawn) + ')');
+    glow.addColorStop(0.6, 'rgba(255,160,110,' + (0.07 * dawn) + ')');
+    glow.addColorStop(1, 'rgba(255,160,110,0)');
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H); ctx.restore();
+    if (dawn > 0.5) {
+      var dg = ctx.createRadialGradient(sx, sy, sr * 0.2, sx, sy, sr);
+      dg.addColorStop(0, 'rgba(255,250,226,' + ((dawn - 0.5) * 1.8) + ')'); dg.addColorStop(1, 'rgba(255,226,170,0)');
+      ctx.fillStyle = dg; ctx.beginPath(); ctx.arc(sx, sy, sr, 0, TAU); ctx.fill();
+    }
+    // soft foliage at the corners (out of focus)
+    var blobs = [[0, H, W * 0.4], [W, H, W * 0.42], [0, 0, W * 0.24], [W, H * 0.1, W * 0.2]];
+    for (var i = 0; i < blobs.length; i++) {
+      var b = blobs[i];
+      var bg = ctx.createRadialGradient(b[0], b[1], 0, b[0], b[1], b[2]);
+      bg.addColorStop(0, 'rgba(6,18,16,' + (0.72 - dawn * 0.15) + ')'); bg.addColorStop(0.6, 'rgba(7,20,18,' + (0.34 - dawn * 0.08) + ')'); bg.addColorStop(1, 'rgba(7,20,18,0)');
+      ctx.fillStyle = bg; ctx.fillRect(b[0] - b[2], b[1] - b[2], b[2] * 2, b[2] * 2);
+    }
+  }
+  function drawBlade(bl, dawn) {
+    var bx = cx + Math.cos(bl.a) * R * 2.25, by = H + 40;
+    var mxp = (bx + bl.tipx) / 2 + bl.bend, myp = (by + bl.tipy) / 2;
+    var pts = [];
+    for (var i = 0; i <= 18; i++) {
+      var tt = i / 18, a = 1 - tt;
+      var x = a * a * bx + 2 * a * tt * mxp + tt * tt * bl.tipx;
+      var y = a * a * by + 2 * a * tt * myp + tt * tt * bl.tipy;
+      var wd = Math.max(0.6, bl.w * (1 - tt) * (0.55 + 0.45 * Math.sin(tt * Math.PI * 0.9 + 0.1)));
+      var dx = 2 * a * (mxp - bx) + 2 * tt * (bl.tipx - mxp), dy = 2 * a * (myp - by) + 2 * tt * (bl.tipy - myp);
+      var dl = Math.sqrt(dx * dx + dy * dy) || 1;
+      pts.push([x - dy / dl * wd, y + dx / dl * wd, x + dy / dl * wd, y - dx / dl * wd]);
+    }
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var i2 = 0; i2 < pts.length; i2++) ctx.lineTo(pts[i2][0], pts[i2][1]);
+    for (var i3 = pts.length - 1; i3 >= 0; i3--) ctx.lineTo(pts[i3][2], pts[i3][3]);
+    ctx.closePath();
+    var g = ctx.createLinearGradient(bx, by, bl.tipx, bl.tipy);
+    g.addColorStop(0, 'rgb(8,22,18)'); g.addColorStop(0.55, css(mixc([16, 40, 30], [34, 62, 42], dawn), 1)); g.addColorStop(1, css(mixc([48, 80, 58], [150, 130, 78], dawn), 1));
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,220,160,' + (0.14 * dawn) + ')'; ctx.lineWidth = 0.8; ctx.stroke();
+  }
+  function drawWeb(dawn) {
+    var wa = 0.32 + 0.42 * dawn;
+    // anchored frame threads
+    ctx.lineWidth = Math.max(0.7, R * 0.0034);
+    ctx.strokeStyle = css(mixc([190, 214, 226], [255, 240, 212], dawn), wa * 0.8);
+    ctx.beginPath();
+    for (var i = 0; i < anchors.length; i++) {
+      var an = anchors[i];
+      var px0 = cx + Math.cos(an.a) * R * 1.005, py0 = cy + Math.sin(an.a) * R * 1.005;
+      var p = offsetPt(px0, py0);
+      var ax = cx + Math.cos(an.a) * an.r, ay = cy + Math.sin(an.a) * an.r;
+      ctx.moveTo(p[0], p[1]); ctx.lineTo(ax, ay);
+    }
+    ctx.stroke();
+    // spokes
+    ctx.strokeStyle = css(mixc([180, 205, 220], [255, 238, 208], dawn), wa * 0.85);
+    ctx.beginPath();
+    for (var s = 0; s < spokes.length; s++) {
+      var a2 = spokes[s];
+      var prev = offsetPt(cx + Math.cos(a2) * R * 0.07, cy + Math.sin(a2) * R * 0.07);
+      ctx.moveTo(prev[0], prev[1]);
+      for (var q = 1; q <= 5; q++) {
+        var rr2 = R * (0.07 + 0.935 * q / 5);
+        var pp = offsetPt(cx + Math.cos(a2) * rr2, cy + Math.sin(a2) * rr2);
+        ctx.lineTo(pp[0], pp[1]);
+      }
+    }
+    ctx.stroke();
+    // spiral rings
+    ctx.lineWidth = Math.max(0.75, R * 0.0028);
+    ctx.strokeStyle = css(mixc([200, 222, 234], [255, 242, 216], dawn), wa);
+    ctx.beginPath();
+    for (var k = 0; k < rings.length; k++) {
+      var segs = rings[k];
+      for (var i3 = 0; i3 < segs.length; i3++) {
+        var sg = segs[i3];
+        var p0 = offsetPt(sg.x0, sg.y0), c = offsetPt(sg.xc, sg.yc), p1 = offsetPt(sg.x1, sg.y1);
+        ctx.moveTo(p0[0], p0[1]); ctx.quadraticCurveTo(c[0], c[1], p1[0], p1[1]);
+      }
+    }
+    ctx.stroke();
+    // brightening threads when plucked
+    if (pluck > 0.02) {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = 'rgba(255,230,180,' + (0.18 * pluck) + ')'; ctx.lineWidth = Math.max(1.1, R * 0.005);
+      ctx.stroke(); ctx.restore();
+    }
+    // hub — a few tight turns of silk
+    ctx.strokeStyle = css(mixc([210, 228, 238], [255, 240, 210], dawn), 0.42);
+    ctx.lineWidth = Math.max(0.7, R * 0.003);
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.03, 0, TAU); ctx.arc(cx, cy, R * 0.052, 0.3, TAU - 0.4); ctx.stroke();
+  }
+  function drawSpider(dawn) {
+    var st = sstep(0.8, 0.985, cur) * 0.55;
+    var a = -1.12;
+    var px = cx + Math.cos(a) * R * st + Math.cos(a + 1.57) * Math.sin(pluck * 6) * pluck * R * 0.02;
+    var py = cy + Math.sin(a) * R * st + Math.sin(a + 1.57) * Math.sin(pluck * 6) * pluck * R * 0.02;
+    var sz = Math.max(5, R * 0.055);
+    ctx.save(); ctx.translate(px, py); ctx.rotate(a + 1.57);
+    ctx.strokeStyle = 'rgba(20,18,15,0.92)'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(1, sz * 0.12);
+    for (var s = -1; s <= 1; s += 2) {
+      for (var k = 0; k < 4; k++) {
+        var la = s * (0.5 + k * 0.5) + Math.sin(t * 2 + k) * 0.04 + (pluck * 0.12 * Math.sin(t * 22 + k));
+        var l1 = sz * (1.1 + k * 0.22), l2 = sz * (1.15 + k * 0.2);
+        var jx = Math.cos(la) * l1 * s, jy = Math.sin(la) * l1 * 0.6 - sz * 0.15;
+        ctx.beginPath(); ctx.moveTo(s * sz * 0.18, -sz * 0.05); ctx.lineTo(jx, jy); ctx.lineTo(jx + s * l2 * 0.45, jy + l2 * 0.55); ctx.stroke();
+      }
+    }
+    ctx.fillStyle = '#191612';
+    ctx.beginPath(); ctx.ellipse(0, sz * 0.22, sz * 0.33, sz * 0.5, 0, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, -sz * 0.26, sz * 0.26, sz * 0.3, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,220,170,' + (0.18 + 0.25 * dawn) + ')';
+    ctx.beginPath(); ctx.ellipse(-sz * 0.1, sz * 0.12, sz * 0.08, sz * 0.24, -0.4, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  function drawBeads(dawn) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < beads.length; i++) {
+      var b = beads[i]; var segs = rings[b.k]; if (!segs) continue; var sg = segs[b.i];
+      var p0 = offsetPt(sg.x0, sg.y0), c = offsetPt(sg.xc, sg.yc), p1 = offsetPt(sg.x1, sg.y1);
+      var q = segPoint(sg, b.tt, p0[0] - sg.x0, p0[1] - sg.y0, c[0] - sg.xc, c[1] - sg.yc, p1[0] - sg.x1, p1[1] - sg.y1);
+      var al = b.br * (0.28 + 0.72 * dawn) * (0.82 + 0.18 * Math.sin(t * 1.1 + b.ph));
+      var ddx = q[0] - pluckX, ddy = q[1] - pluckY; var near = Math.exp(-(ddx * ddx + ddy * ddy) / (R * R * 0.09)) * pluck;
+      al = clamp(al + near * 0.6, 0, 1);
+      var s = b.r * 3.2;
+      ctx.globalAlpha = al;
+      ctx.drawImage(beadSprite, q[0] - s, q[1] - s, s * 2, s * 2);
+    }
+    ctx.restore();
+  }
+  function drawMotes(dawn) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < motes.length; i++) {
+      var m = motes[i];
+      var x = m.x + Math.sin(t * m.sp + m.ph) * 26, y = m.y + Math.cos(t * m.sp * 0.7 + m.ph) * 20;
+      var a = (0.08 + 0.2 * dawn) * (0.5 + 0.5 * Math.sin(t * 0.8 + m.ph * 2));
+      ctx.globalAlpha = a; var s = m.r * 2.8; ctx.drawImage(beadSprite, x - s, y - s, s * 2, s * 2);
+    }
+    ctx.restore();
+  }
+  function spawnDrip(x, y) {
+    drips.push({ x: x, y: y, vy: 10 + Math.random() * 20, r: (2 + Math.random() * 1.6) * Math.max(0.7, R / 250), life: 0 });
+    if (drips.length > 14) drips.shift();
+  }
+  function frame(now) {
+    window.requestAnimationFrame(frame);
+    if (document.hidden) { last = now; return; }
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    var m = document.documentElement.scrollHeight - window.innerHeight;
+    var goal = m > 0 ? clamp(window.scrollY / m, 0, 1) : 0;
+    if (rm.matches) cur = goal; else { cur += (goal - cur) * (1 - Math.exp(-dt * 4.2)); t += dt; }
+    var dawn = sstep(0.04, 0.86, cur);
+    pluck *= Math.exp(-dt * 1.55); if (pluck < 0.001) pluck = 0;
+    // pointer speed → a soft pluck
+    if (mx > -500 && pmx > -500 && !rm.matches) {
+      var vx = mx - pmx, vy = my - pmy, sp = Math.sqrt(vx * vx + vy * vy) / Math.max(dt, 0.001);
+      var f = clamp(sp / 1800, 0, 1) * 0.32;
+      if (f > pluck) { pluck = f; pluckX = mx; pluckY = my; }
+      if (f > 0.02) { pluckX = mx; pluckY = my; }
+    }
+    pmx = mx; pmy = my;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    drawSky(dawn);
+    drawMotes(dawn);
+    for (var i = 0; i < blades.length; i++) drawBlade(blades[i], dawn);
+    drawWeb(dawn);
+    drawBeads(dawn);
+    drawSpider(dawn);
+    // drips
+    if (!rm.matches && dawn > 0.3 && Math.random() < dt * 0.75) {
+      var b = beads[Math.floor(Math.random() * beads.length)]; if (b) {
+        var sg = rings[b.k] && rings[b.k][b.i]; if (sg) spawnDrip(sg.xc, sg.yc);
+      }
+    }
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (var d = drips.length - 1; d >= 0; d--) {
+      var dr = drips[d]; if (!rm.matches) { dr.vy += 900 * dt; dr.y += dr.vy * dt; dr.life += dt; }
+      if (dr.y > H + 30) { drips.splice(d, 1); continue; }
+      var s2 = dr.r * 3.4;
+      ctx.globalAlpha = clamp(1 - dr.life * 0.15, 0.3, 1);
+      ctx.drawImage(beadSprite, dr.x - s2 * 0.8, dr.y - s2 * 1.6, s2 * 1.6, s2 * 3.2);
+    }
+    ctx.restore();
+    // foreground blades anchored to the web
+    if (noteEl) noteEl.style.opacity = sstep(0.86, 0.98, cur).toFixed(3);
+    dbg.u = cur; dbg.dawn = dawn; dbg.pluck = pluck; dbg.beads = beads.length; dbg.drips = drips.length;
+    window.__web = dbg;
+  }
+  function pluckNow(x, y) {
+    pluck = 1; pluckX = x; pluckY = y;
+    for (var i = 0; i < 3; i++) {
+      var a = Math.random() * TAU, rr = R * (0.35 + Math.random() * 0.55);
+      spawnDrip(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+    }
+  }
+  window.addEventListener('resize', layout, { passive: true });
+  window.addEventListener('pointermove', function (e) { mx = e.clientX; my = e.clientY; }, { passive: true });
+  window.addEventListener('pointerdown', function (e) { if (e.button !== undefined && e.button !== 0) return; pluckNow(e.clientX, e.clientY); }, { passive: true });
+  window.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') pluckNow(cx, cy); });
+  window.addEventListener('pointerleave', function () { mx = -999; my = -999; pmx = -999; pmy = -999; });
+  makeSprite();
+  layout();
+  window.__web = dbg;
+  window.requestAnimationFrame(function (now) { last = now; frame(now); });
+})();
+</script>
+</body>
+</html>

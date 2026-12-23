@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Daily Pages — 2026-12-23 · Day 02 — five hand-coded web pieces</title>
+<meta name="description" content="Massive · Daily Pages Day 02 — five hand-coded web pieces: kintsugi porcelain, a hanging mobile, rain on glass, letterpress, a dew-covered web. Preview, creation time and the model that made each one.">
+<style>
+  :root{--paper:#ffffff;--ink:#141414;--mute:#6d6658;--red:#c8452f;--line:#141414}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Iowan Old Style','Palatino Linotype',Georgia,'Songti SC','Noto Serif SC',serif;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:1320px;margin:0 auto;padding:0 clamp(18px,4.5vw,58px)}
+  header.hero{padding:clamp(28px,5vw,64px) 0 12px}
+  .toprow{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .kicker{font:11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
+  .lang{display:flex;border:2px solid var(--ink);background:#fff;flex:none}
+  .lang button{appearance:none;border:0;background:#fff;color:var(--ink);font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;padding:7px 10px;cursor:pointer}
+  .lang button+button{border-left:2px solid var(--ink)}
+  .lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .lang button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+  h1{font-size:clamp(44px,8.6vw,120px);line-height:.95;letter-spacing:-.03em;font-weight:600;margin:16px 0 14px}
+  html[lang="zh-CN"] h1{letter-spacing:.02em;font-weight:600}
+  .lead{font-size:clamp(17px,1.6vw,22px);line-height:1.5;max-width:56ch;margin:0 0 14px}
+  .meta{font:12px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mute);margin:0}
+  .meta b{color:var(--ink);font-weight:600}
+  .rule{height:3px;background:var(--ink);margin:26px 0 0}
+  .dayhead{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:30px 0 18px}
+  .dayhead h2{font-size:clamp(22px,2.4vw,30px);margin:0;font-weight:600;letter-spacing:-.01em}
+  .dayhead .sub{font:12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mute);letter-spacing:.06em}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:clamp(20px,2.6vw,34px);padding-bottom:56px}
+  .card{display:flex;flex-direction:column;text-decoration:none;background:#fff;border:3px solid var(--ink);box-shadow:7px 7px 0 var(--ink);transition:transform .14s steps(2,end),box-shadow .14s steps(2,end)}
+  .card:hover,.card:focus-visible{transform:translate(3px,3px);box-shadow:4px 4px 0 var(--ink)}
+  .thumb img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#111;border-bottom:3px solid var(--ink)}
+  .body{padding:14px 18px 16px;display:flex;flex-direction:column;flex:1}
+  .top{display:flex;justify-content:space-between;gap:10px;font:11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mute);letter-spacing:.1em}
+  .no{color:var(--red)}
+  .kind{letter-spacing:.04em;text-transform:uppercase;text-align:right}
+  h3{font-size:clamp(25px,2.2vw,31px);margin:9px 0 6px;font-weight:600;line-height:1.15}
+  h3 .en{font-size:.55em;font-weight:400;font-style:italic;color:var(--mute);letter-spacing:0;margin-left:4px}
+  .card p{margin:0 0 14px;font-size:15px;line-height:1.55;color:#3b372e}
+  .foot{margin-top:auto;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1.5px dashed #b9b1a0;padding-top:9px;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em;color:var(--mute)}
+  .foot .model{color:var(--ink)}
+  footer{padding:10px 0 50px;color:var(--mute);font:12px/1.8 ui-monospace,SFMono-Regular,Menlo,monospace}
+  footer a{color:var(--ink)}
+  @media (max-width:640px){.grid{grid-template-columns:1fr}.body{padding:12px 14px 14px}.card p{font-size:14.5px}.top{flex-direction:column;gap:4px}.kind{text-align:left}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div class="toprow">
+    <div class="kicker" data-i18n="kicker">Massive · daily pages · since 2026-12-22</div>
+    <div class="lang" role="group" aria-label="Language / 语言">
+      <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-set-lang="zh" aria-pressed="false">中文</button>
+    </div>
+  </div>
+  <h1 data-i18n="h1">Daily Pages</h1>
+  <p class="lead" data-i18n="lead">Hand-coded web pieces — a small daily practice in procedural graphics, ink and light. Single-file, zero dependencies: open a page and it runs.</p>
+  <p class="meta" data-i18n-html="meta">5 pieces · crafted by DeepSeek V4.1 Flash in DeepSeek Harness · directed by hezzz</p>
+  <div class="rule"></div>
+</header>
+<div class="dayhead">
+  <h2 data-i18n="day">2026-12-23 · Day 02</h2>
+  <span class="sub" data-i18n="sub">5 pieces · scroll / move your pointer</span>
+</div>
+<main class="grid">
+    <a class="card" href="01-金缮.html">
+      <div class="thumb"><img src="screenshots/01-金缮-1440x900.png" alt="Kintsugi — preview" data-i18n-alt="a01" loading="lazy"></div>
+      <div class="body">
+        <div class="top"><span class="no">01</span><span class="kind" data-i18n="k01">Canvas 2D · gold mended porcelain</span></div>
+        <h3>金缮 <span class="en" data-i18n="e01">Kintsugi</span></h3>
+        <p data-i18n="d01">A celadon tea bowl seen from above on dark linen. Scroll cracks it from a single impact, lets the shards loosen, then closes the gaps as gold lacquer flows back along every seam. Move the pointer for a warm pool of light and drifting gold dust; click to strike a golden ripple.</p>
+        <div class="foot"><span class="time">2026-12-23 15:20</span><span class="model">DeepSeek V4.1 Flash</span></div>
+      </div>
+    </a>
+
+    <a class="card" href="02-平衡.html">
+      <div class="thumb"><img src="screenshots/02-平衡-1440x900.png" alt="Mobile — preview" data-i18n-alt="a02" loading="lazy"></div>
+      <div class="body">
+        <div class="top"><span class="no">02</span><span class="kind" data-i18n="k02">Three.js · kinetic sculpture</span></div>
+        <h3>平衡 <span class="en" data-i18n="e02">Mobile</span></h3>
+        <p data-i18n="d02">A Calder-like hanging mobile in a cream gallery: black, vermilion, cobalt, ochre and cream shapes strung on thin rods above a painted sun. Scroll orbits it, sweep the pointer to raise a wind that sets every arm swinging on its own spring, and click for a strong gust. Soft shadows stay on the wall.</p>
+        <div class="foot"><span class="time">2026-12-23 15:36</span><span class="model">DeepSeek V4.1 Flash</span></div>
+      </div>
+    </a>
+
+    <a class="card" href="03-雨窗.html">
+      <div class="thumb"><img src="screenshots/03-雨窗-1440x900.png" alt="Rain on Glass — preview" data-i18n-alt="a03" loading="lazy"></div>
+      <div class="body">
+        <div class="top"><span class="no">03</span><span class="kind" data-i18n="k03">Canvas 2D · rain, fog and bokeh</span></div>
+        <h3>雨窗 <span class="en" data-i18n="e03">Rain on Glass</span></h3>
+        <p data-i18n="d03">A late-night window: the city outside dissolves into bokeh. Scroll brings the rain on harder; beads swell and slide, leaving clear trails through the mist. Move the pointer to wipe a warm patch of glass, click to send a ripple through the drops.</p>
+        <div class="foot"><span class="time">2026-12-23 15:49</span><span class="model">DeepSeek V4.1 Flash</span></div>
+      </div>
+    </a>
+
+    <a class="card" href="04-活字.html">
+      <div class="thumb"><img src="screenshots/04-活字-1440x900.png" alt="Letterpress — preview" data-i18n-alt="a04" loading="lazy"></div>
+      <div class="body">
+        <div class="top"><span class="no">04</span><span class="kind" data-i18n="k04">Canvas 2D · letterpress sequence</span></div>
+        <h3>活字 <span class="en" data-i18n="e04">Letterpress</span></h3>
+        <p data-i18n="d04">A wood type block carved with a reversed 永 sits in a press bed. Scroll inks it with the brayer, lays the sheet, rolls the steel cylinder across and lifts the printed poster; after that the pointer is a raking light across the debossed letter. Click to press once more.</p>
+        <div class="foot"><span class="time">2026-12-23 15:59</span><span class="model">DeepSeek V4.1 Flash</span></div>
+      </div>
+    </a>
+
+    <a class="card" href="05-晨网.html">
+      <div class="thumb"><img src="screenshots/05-晨网-1440x900.png" alt="Dew Web — preview" data-i18n-alt="a05" loading="lazy"></div>
+      <div class="body">
+        <div class="top"><span class="no">05</span><span class="kind" data-i18n="k05">Canvas 2D · dew on an orb web</span></div>
+        <h3>晨网 <span class="en" data-i18n="e05">Dew Web</span></h3>
+        <p data-i18n="d05">An orb web strung between grass blades at dawn. Scroll carries the night sky to a rising sun; every dew bead lights up. Sweep the pointer to pluck the silk and watch the whole web tremble; click to twang it and knock loose a few drops. A small spider walks out from the hub as day breaks.</p>
+        <div class="foot"><span class="time">2026-12-23 16:14</span><span class="model">DeepSeek V4.1 Flash</span></div>
+      </div>
+    </a>
+
+</main>
+<footer>
+  <a href="../../README.md">README</a> · <a href="../../LICENSE" data-i18n="f_license">MIT License</a> · <a href="README.md" data-i18n="f_notes">day notes</a> · <a href="../../index.html">← all days</a> · <a href="https://github.com/HeZ2z/Massive">github.com/HeZ2z/Massive</a> · © 2026 hezzz
+</footer>
+<script>
+(function () {
+  var I18N = {"en":{"title":"Daily Pages — 2026-12-23 · Day 02 — five hand-coded web pieces","desc":"Massive · Daily Pages Day 02 — five hand-coded web pieces: kintsugi porcelain, a hanging mobile, rain on glass, letterpress, a dew-covered web. Preview, creation time and the model that made each one.","kicker":"Massive · daily pages · since 2026-12-22","h1":"Daily Pages","lead":"Hand-coded web pieces — a small daily practice in procedural graphics, ink and light. Open a page and it runs.","meta":"5 pieces · crafted by DeepSeek V4.1 Flash in DeepSeek Harness · directed by hezzz","day":"2026-12-23 · Day 02","sub":"5 pieces · scroll / move your pointer","f_license":"MIT License","f_notes":"day notes","k01":"Canvas 2D · gold mended porcelain","d01":"A celadon tea bowl seen from above on dark linen. Scroll cracks it from a single impact, lets the shards loosen, then closes the gaps as gold lacquer flows back along every seam. Move the pointer for a warm pool of light and drifting gold dust; click to strike a golden ripple.","a01":"Kintsugi — preview","e01":"Kintsugi","k02":"Three.js · kinetic sculpture","d02":"A Calder-like hanging mobile in a cream gallery: black, vermilion, cobalt, ochre and cream shapes strung on thin rods above a painted sun. Scroll orbits it, sweep the pointer to raise a wind that sets every arm swinging on its own spring, and click for a strong gust. Soft shadows stay on the wall.","a02":"Mobile — preview","e02":"Mobile","k03":"Canvas 2D · rain, fog and bokeh","d03":"A late-night window: the city outside dissolves into bokeh. Scroll brings the rain on harder; beads swell and slide, leaving clear trails through the mist. Move the pointer to wipe a warm patch of glass, click to send a ripple through the drops.","a03":"Rain on Glass — preview","e03":"Rain on Glass","k04":"Canvas 2D · letterpress sequence","d04":"A wood type block carved with a reversed 永 sits in a press bed. Scroll inks it with the brayer, lays the sheet, rolls the steel cylinder across and lifts the printed poster; after that the pointer is a raking light across the debossed letter. Click to press once more.","a04":"Letterpress — preview","e04":"Letterpress","k05":"Canvas 2D · dew on an orb web","d05":"An orb web strung between grass blades at dawn. Scroll carries the night sky to a rising sun; every dew bead lights up. Sweep the pointer to pluck the silk and watch the whole web tremble; click to twang it and knock loose a few drops. A small spider walks out from the hub as day breaks.","a05":"Dew Web — preview","e05":"Dew Web"},"zh":{"title":"每日网页 — 2026-12-23 · 第 02 天 — 五件手写网页小品","desc":"Massive · 每日网页 第 02 天——五件手写网页小品：金缮青瓷、悬吊动态雕塑、夜雨玻璃、活字压印、露珠蛛网。每件都有预览、创作时间与创作模型。","kicker":"Massive · 每日网页 · 始于 2026-12-22","h1":"每日网页","lead":"手写代码画出来的网页小品——每天一点关于程序化图形、水墨与光的练习。打开就能跑。","meta":"5 件 · 由 DeepSeek V4.1 Flash 在 DeepSeek Harness 里创作 · hezzz 导演","day":"2026-12-23 · 第 02 天","sub":"5 件 · 滚一滚，动动鼠标","f_license":"MIT 许可","f_notes":"当日说明","k01":"Canvas 2D · 金缮青瓷","d01":"深色麻布上，一只俯视的青瓷茶碗。滚动让裂纹从一点蔓延、瓷片微微松开，再把每一道缝用金线补回去。指针是一缕暖光，金粉随它游动；点击，瓷面荡开一圈金色的涟漪。","a01":"金缮 — 预览","e01":"Kintsugi","k02":"Three.js · 动态雕塑","d02":"奶白画廊的墙上，一件考尔德式的悬吊动态雕塑：黑、朱红、钴蓝、赭黄与奶白的色片用细杆串起，背后一枚淡赭的圆。滚动绕行，挥动指针起风，各层悬臂各自摆荡；点击是一阵大风。影子落在墙上。","a02":"平衡 — 预览","e02":"Mobile","k03":"Canvas 2D · 夜雨玻璃","d03":"深夜的一扇窗，窗外的城市化成一片模糊的光斑。滚动让雨渐渐大起来；水珠涨大、滑落，在雾气里拖出清晰的细线。指针像一根手指擦开雾气，点击玻璃，涟漪把水珠震得一跳。","a03":"雨窗 — 预览","e03":"Rain on Glass","k04":"Canvas 2D · 活字压印","d04":"版台上一块反刻“永”字的木活字。滚动让墨辊上墨、纸覆下来、钢辊压过、纸揭起来，印好的海报里那一笔一划都有凹陷；揭纸之后，指针是字上的斜光。点击，再压一下。","a04":"活字 — 预览","e04":"Letterpress","k05":"Canvas 2D · 露珠蛛网","d05":"草叶之间一张挂满露珠的蛛网。滚动把夜空推向日出，每一粒露水都亮起来。挥动指针拨动丝线，整张网轻轻发颤；点击弹网，震落几滴露水。天一亮，小蜘蛛从网心走到网边。","a05":"晨网 — 预览","e05":"Dew Web"}};
+  var html = document.documentElement;
+  var btns = Array.prototype.slice.call(document.querySelectorAll('[data-set-lang]'));
+  function apply(lang) {
+    if (!I18N[lang]) lang = 'en';
+    html.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.title = I18N[lang].title;
+    var md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute('content', I18N[lang].desc);
+    document.querySelectorAll('[data-i18n]').forEach(function (el) { var k = el.getAttribute('data-i18n'); if (I18N[lang][k] != null) el.textContent = I18N[lang][k]; });
+    document.querySelectorAll('[data-i18n-alt]').forEach(function (el) { var k = el.getAttribute('data-i18n-alt'); if (I18N[lang][k] != null) el.setAttribute('alt', I18N[lang][k]); });
+    document.querySelectorAll('[data-i18n-html]').forEach(function (el) { var k = el.getAttribute('data-i18n-html'); if (I18N[lang][k] != null) el.innerHTML = I18N[lang][k]; });
+    btns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-set-lang') === lang ? 'true' : 'false'); });
+    try { localStorage.setItem('massive.lang', lang); } catch (e) {}
+    window.__lang = lang;
+  }
+  var q = new URLSearchParams(location.search).get('lang');
+  var saved = null; try { saved = localStorage.getItem('massive.lang'); } catch (e) {}
+  var initial = q || saved || ((navigator.language || 'en').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en');
+  apply(initial);
+  btns.forEach(function (b) { b.addEventListener('click', function () { apply(b.getAttribute('data-set-lang')); }); });
+})();
+</script>
+</body>
+</html>
