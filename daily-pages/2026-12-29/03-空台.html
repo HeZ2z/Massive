@@ -1,0 +1,111 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>空台 · Untuned</title><style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#13191e;color:#f4efd8;overflow-x:hidden}body{font-family:Georgia,"Songti SC",serif}main{position:relative;min-height:100svh;overflow:hidden;background:radial-gradient(ellipse at 62% 32%,#393230 0%,#1b2227 47%,#11181c 80%)}
+canvas{display:block;position:absolute;height:100%;width:100%;inset:0;z-index:1;pointer-events:none}header{position:relative;z-index:2;display:flex;justify-content:space-between;gap:16px;padding:28px clamp(22px,4vw,58px);font:9px/1.8 ui-monospace,Menlo,monospace;letter-spacing:.2em;text-transform:uppercase;pointer-events:none}header b{font-weight:400;letter-spacing:.07em;text-align:right}
+.console{position:absolute;z-index:3;inset:0;display:grid;grid-template-columns:minmax(46%,1.35fr) minmax(300px,.65fr);align-content:center;padding:0 clamp(23px,5vw,76px);gap:4vw;pointer-events:none}.poster{position:relative;padding-top:1svh} h1{font:400 clamp(73px,13.4vw,180px)/.84 "Songti SC","Noto Serif SC",serif;letter-spacing:-.1em;margin:0 0 7.8vh -7px;color:#ede6ca;mix-blend-mode:difference} .poster p{font:10px/1.8 ui-monospace,Menlo,monospace;letter-spacing:.15em;text-transform:uppercase;max-width:29ch;margin:0 0 0 5px;opacity:.7} .sigil{font:italic clamp(31px,4.5vw,70px)/1 Georgia,serif;color:#d49b65;margin-top:10svh;letter-spacing:-.05em;opacity:.9} .sigil small{display:block;font:10px/1.7 ui-monospace,Menlo,monospace;letter-spacing:.16em;margin-top:10px;opacity:.8}
+.controls{pointer-events:auto;align-self:center;max-width:365px;margin-top:12svh;border-top:1px solid #b4b29855;padding:22px 0 18px;position:relative}.readout{display:flex;justify-content:space-between;font:10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:#d9c9ad}.readout output{color:#e4a064;font-size:11px}label{display:grid;grid-template-columns:33px 1fr 35px;gap:10px;align-items:center;margin-top:22px;font:italic 14px/1.5 Georgia,serif;color:#ddd7c4}label small{font:9px ui-monospace,Menlo,monospace;letter-spacing:.06em;text-align:right;color:#c9bda6}input{accent-color:#d29863;width:100%;min-width:0;height:24px;cursor:ew-resize;margin:0;background:transparent} button{font:11px/1.6 ui-monospace,Menlo,monospace;background:none;color:#eedcbf;border:0;padding:16px 0 0;letter-spacing:.1em;cursor:pointer;margin:17px 0 0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px} button:hover,button:focus-visible,button[aria-pressed="true"]{color:#e9a370} button:focus-visible,input:focus-visible{outline:1px solid #e3dbbe;outline-offset:3px}
+.foot{position:absolute;z-index:3;bottom:26px;left:clamp(23px,5vw,58px);right:clamp(23px,5vw,58px);display:flex;justify-content:space-between;gap:16px;font:9px/1.7 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#d5c9b0;pointer-events:none}.foot a{color:inherit;text-decoration-color:#b59a7d;text-underline-offset:3px;pointer-events:auto} .line-note{position:absolute;right:clamp(23px,5vw,58px);bottom:66px;border-right:1px solid #b8a58755;padding-right:10px;font:italic 12px/1.7 Georgia,serif;color:#d7c2a0;opacity:.62;text-align:right;z-index:2;pointer-events:none;transform:rotate(-1deg)}
+@media(max-width:790px){header{padding:23px 21px;font-size:8px}.console{grid-template-columns:1fr;gap:0;padding:0 30px;align-content:start}.poster{padding-top:115px}h1{font-size:clamp(77px,26vw,128px);line-height:.81;letter-spacing:-.13em;margin:0 0 17px}.poster p{font-size:8px;line-height:2;letter-spacing:.1em;max-width:27ch}.sigil{position:absolute;right:13px;top:26px;font-size:34px;opacity:.65;transform:rotate(90deg) translateX(100%);transform-origin:right bottom}.sigil small{display:none}.controls{position:absolute;top:50%;left:30px;right:30px;max-width:none;margin:0;padding-top:19px;border-top:1px solid #b4b29844}.readout{font-size:9px}label{grid-template-columns:26px 1fr 32px;margin-top:16px;gap:8px;font-size:15px}.controls{margin-top:12px} input{height:26px}button{font-size:10px;padding-top:10px;margin-top:18px}.foot{bottom:20px;left:26px;right:26px;gap:11px;font-size:8px}.foot span{max-width:200px}.line-note{display:none}}
+</style></head><body><main><header><span>Untuned &nbsp; ↔ &nbsp; acoustic still life</span><b>一切调音，<br>都是离开。</b></header><canvas id="wire" aria-hidden="true">不调频的十一根琴弦</canvas><div class="line-note">— 第七根弦暂时失踪 ——</div>
+<div class="console">
+<div><div class="poster"><h1>空台</h1><p>An afternoon without a signal.<br>十一条铜线，在听你伸出的手。</p><div class="sigil">rescordia<small>LISTEN TO WHAT IS MISSING</small></div></div></div>
+<div class="controls"><div class="readout"><span>Relative pitch</span><output id="hz">1.000×</output></div>
+<label for="tension"><span>张</span><input id="tension" type="range" min=".5" max="1.8" step=".01" value="1"><small id="tv">1.00×</small></label>
+<label for="damp"><span>余</span><input id="damp" type="range" min=".05" max="1" step=".01" value=".40"><small id="dv">.40</small></label>
+<button type="button" id="play" aria-pressed="false">↳　拨响琴弦　·　space</button></div></div>
+<div class="foot"><a id="return" href="index.html">↖　DAILY PAGES</a><span>拖过弦 / 滑动可调 / 点击轻拨<br>移过钢丝可碰响一根 — 声音由你主动开启</span></div></main><script>
+'use strict';
+const canvas=document.getElementById('wire'),ctx=canvas.getContext('2d');
+const tension=document.getElementById('tension'),damp=document.getElementById('damp'),play=document.getElementById('play'),hz=document.getElementById('hz');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let w=0,h=0,dpr=1,W=0,H=0,t=0,last=0,active=false,engine=null,flight=0,lastHit=0,audioTimer=0,sounds=0,resonance=.40;
+document.documentElement.style.setProperty('--w',w+'px');
+document.documentElement.style.setProperty('--h',h+'px');
+const mouse={x:-1,y:-1,vx:0,lastx:0},bloom=[],strings=[];
+// Just-intonation intervals above a G; the seventh is intentionally slack.
+const ratios=[1,9/8,5/4,4/3,3/2,5/3,15/8,2,5/2,10/3,4];
+const names=['G','A','B','C','D','E','F♯','G','A','B','C'],base=220;
+function resize(){dpr=Math.min(devicePixelRatio||1,1.7);w=innerWidth;h=innerHeight;W=canvas.width=Math.round(w*dpr);H=canvas.height=Math.round(h*dpr);}
+addEventListener('resize',resize);resize();
+function layout(){const narrow=w<790;return narrow?{ox:w*.1,oy:h*.219,span:w*.8,sp:h*.0172,sz:h*.24}:{ox:w*.057,oy:h*.52,span:Math.min(w*.88,1280),sp:Math.min(30,h*.041),sz:Math.min(h*.285,245)}}
+for(let i=0;i<11;i++){const ratio=ratios[i];strings.push({ratio,note:names[i],freq:base*ratio,p:.04+Math.random()*.09,v:0,last:0});}
+function stopVoice(v,e=engine){if(!v||!v.live)return;v.live=false;try{v.src.stop(e.a.currentTime+.015)}catch(err){}setTimeout(()=>{try{v.src.disconnect();v.comb.disconnect();v.gain.disconnect();v.low.disconnect();v.outGain.disconnect()}catch(err){}},90)}
+function audio(){return engine?engine:engine={a:new (window.AudioContext||window.webkitAudioContext)(),voices:[],makeMaster(){
+ const a=this.a,g=a.createGain();g.gain.value=.16;g.connect(a.destination);const b=a.createDelay(1.1);b.delayTime.value=.313;const wet=a.createGain();wet.gain.value=.23;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=1750;b.connect(f);f.connect(wet);wet.connect(g);wet.connect(b);this.master=g;this.bus=b;return g}}
+}
+// Excited comb filter: one short, Hann-windowed noise loop per struck string.
+// The second-order resonance response is read from the feedback delay itself.
+function pluck(i,strength=1){
+ if(!active||!engine)return;const s=strings[i];if(!s)return;const e=engine,a=e.a;
+ s.v=Math.min(2.8,s.v+strength*1.1);s.last=performance.now();sounds++;
+ const sr=a.sampleRate,len=Math.max(1,Math.floor(sr/(s.freq+.32)/.047)),line=new Float32Array(len);let seed=17+i*967;
+ for(let j=0;j<len;j++){seed=Math.imul(seed,16807)|0;line[j]=(seed/2147483647*2-1)*Math.min(.76,.4+strength*.32)}
+ // The excitation only lasts one delay period. The comb supplies the sound.
+ const buf=a.createBuffer(1,len,sr),d=buf.getChannelData(0);for(let j=0;j<len;j++)d[j]=line[j]*Math.sin(Math.PI*(j+.5)/len);
+ const src=a.createBufferSource();src.buffer=buf;src.loop=true;src.loopEnd=len/sr;
+ const comb=a.createDelay(1),gain=a.createGain(),out=a.createGain();
+ comb.delayTime.value=len/sr;gain.gain.value=.982-damp.value*.044;
+ const low=a.createBiquadFilter();low.type='lowpass';low.frequency.value=Math.min(4100,1700+s.freq);
+ src.connect(comb);comb.connect(gain);gain.connect(comb);gain.connect(low);low.connect(out);out.connect(e.master);out.connect(e.bus);
+ out.gain.setValueAtTime(Math.max(.025,Math.min(.41,strength*.19)),a.currentTime);out.gain.exponentialRampToValueAtTime(.0001,a.currentTime+1+damp.value*4.2);
+ const vo={src,comb,gain,low,out,live:true,stopAt:a.currentTime+1+damp.value*4.2+.3};e.voices.push(vo);src.start();
+ while(e.voices.length>9){stopVoice(e.voices.shift())}
+ setTimeout(()=>stopVoice(vo),10+damp.value*4800);
+}
+function stopAll(){if(engine){for(const v of engine.voices)stopVoice(v);engine.voices=[]}play.setAttribute('aria-pressed','false');play.textContent='↳　拨响琴弦　·　space'}
+function syncTune(){
+ const tf=+tension.value,ds=+damp.value;resonance=ds;
+ for(const s of strings){s.freq=base*s.ratio*tf*(s.ratio===15/8?1-.021*(1.1-tf):1);s.p=Math.min(.28,s.p+(1-tf)*.104);if(s.v>.07)s.v+=Math.max(0,1-tf)*.038;}
+ for(const b of bloom)b.r+=(ds-.48)*.027;
+ document.getElementById('tv').textContent=tf.toFixed(2)+'×';document.getElementById('dv').textContent=ds.toFixed(2);
+ const n=Math.min(10,Math.max(0,Math.round((tf-.5)*8)));hz.textContent=(tension.value*.22+ds*.81).toFixed(3)+' ↕';
+ if(engine){clearTimeout(audioTimer);audioTimer=setTimeout(()=>{if(!active||!engine)return;for(const v of engine.voices)stopVoice(v);engine.voices=[]},160)}
+}
+tension.addEventListener('input',syncTune);damp.addEventListener('input',syncTune);
+play.addEventListener('click',async()=>{
+ if(active){active=false;stopAll();return}
+ try{const e=audio();await e.a.resume();if(!e.master)e.makeMaster();active=e.a.state==='running';if(active){play.setAttribute('aria-pressed','true');play.textContent='Ⅱ　余韵　·　space';pluck(2,.60);pluck(7,1)}}catch(err){active=false;play.textContent='Audio unavailable'}
+});
+addEventListener('pointermove',e=>{if(e.target.closest('.controls')||e.target.closest('a'))return;const scene=layout(),s=scene.sp;mouse.vx=(e.clientX-mouse.lastx)*.025;mouse.lastx=e.clientX;mouse.x=e.clientX;mouse.y=e.clientY;const n=Math.round((e.clientY-scene.oy)/s);if(active&&n>=0&&n<strings.length&&e.pointerType==='mouse'){const time=performance.now();if(time-lastHit>95&&Math.abs(mouse.vx)>.027&&Math.abs(e.clientX-scene.ox)<scene.span-.01){lastHit=time;pluck(n,Math.min(1.1,.33+Math.abs(mouse.vx)*1.5))}}},{passive:true});
+addEventListener('pointerdown',e=>{if(e.target.closest('.controls')||e.target.closest('a')||!active)return;const scene=layout(),n=Math.round((e.clientY-scene.oy)/scene.sp);if(n>=0&&n<strings.length){pluck(n,1);bloom.push({x:e.clientX,y:e.clientY,r:1,life:0})}});
+addEventListener('keydown',e=>{if(e.target.matches('input,button,a'))return;if(e.code==='Space'){e.preventDefault();if(active){stopAll()}else if(!e.repeat)play.click()}else if(e.key.startsWith('Arrow')){e.preventDefault();tension.value=Math.min(1.8,Math.max(.5,+tension.value+(e.key.endsWith('Right')?.09:-.09)));syncTune();if(active)pluck(Math.floor(Math.random()*7),.8)}});
+beginWire();
+function postFrame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;t+=reduce?0:dt;
+ const scene=layout(),len=scene.span,x0=scene.ox,y0=scene.oy,spacing=scene.sp;
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ // The plucked wire is described by traveling waves and a localized impact.
+ const room=ctx.createLinearGradient(0,y0-18,0,y0+spacing*12+16);room.addColorStop(0,'#ba926d3b');room.addColorStop(.18,'#43352d41');room.addColorStop(.6,'transparent');ctx.fillStyle=room;ctx.fillRect(x0-18,y0-18,len+36,spacing*12+24);
+ ctx.strokeStyle='#d5ba8d55';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0-12,y0-18);ctx.lineTo(x0+len+12,y0-18);ctx.stroke();
+ ctx.font='8px ui-monospace,Menlo,monospace';ctx.fillStyle='#c4b39b';ctx.textAlign='left';ctx.fillText('TAB · 2026',x0-12,y0-28);
+ for(let i=0;i<strings.length;i++){
+  const s=strings[i],y=y0+i*spacing;
+  const left=Math.abs(Math.min(len,Math.max(0,mouse.x-x0))),near=Math.abs(mouse.x-x0)<len&&mouse.y>0?Math.exp(-Math.abs(y-mouse.y)/(spacing*1.65)):0;
+  // The envelope gently sags; no drift on an untouched, unchanged string.
+  s.p=Math.min(.28,s.p)*Math.exp(-dt*(1.24-resonance*.56));s.v*=Math.exp(-dt*(.79-resonance*.39));
+  const bend=Math.sin(t*.71+i*.62)*.55+Math.sin(t*.28+i*.38)*.41+(near*.57*Math.sin(t*.93+i));
+  const ends=endsFor(i,dt);s.ends=ends;
+  if(!reduce||s.jiggle){drawString(i,x0+len*left,len,y,bend,left,ends,now)}
+  ctx.fillStyle=i===6?'#b89578':'#bdae98';ctx.beginPath();ctx.arc(x0-2,y,1.45+i*.05,0,Math.PI*2);ctx.arc(x0+len+2,y,1.45+i*.05,0,Math.PI*2);ctx.fill();
+  ctx.font='7px ui-monospace,Menlo,monospace';ctx.fillStyle=i===6?'#c19370':'#c8b9a7ad';ctx.fillText(s.note,x0-20,y+2.2);ctx.textAlign='right';ctx.fillText('0'+(i+1),x0+len+20,y+2.2);ctx.textAlign='left';
+  if(i===6){ctx.beginPath();ctx.arc(x0+len+8,y+17,6,Math.PI*.64,Math.PI*2.48);ctx.strokeStyle='#b8926890';ctx.stroke()}
+ }
+ // Small wire bracket at the pointer, with fracturing reverberation rings.
+ ctx.strokeStyle='#ddb99948';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(mouse.x-19,mouse.y+16);ctx.lineTo(mouse.x+19,mouse.y+16);ctx.moveTo(mouse.x-19,mouse.y+16);ctx.lineTo(mouse.x-20,mouse.y+22);ctx.moveTo(mouse.x+19,mouse.y+16);ctx.lineTo(mouse.x+20,mouse.y+23);ctx.stroke();
+ ctx.globalCompositeOperation='lighter';for(const b of bloom){const opacity=Math.max(0,1-b.life/2.9);ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.strokeStyle='#f5b880'+Math.floor(opacity*130).toString(16).padStart(2,'0');ctx.lineWidth=1.1;ctx.stroke();ctx.beginPath();ctx.moveTo(b.x-b.r*2,b.y);ctx.lineTo(b.x-b.r-5,b.y);ctx.moveTo(b.x+b.r*2,b.y);ctx.lineTo(b.x+b.r+5,b.y);ctx.stroke()}ctx.globalCompositeOperation='source-over';
+ for(let b=bloom.length-1;b>=0;b--){bloom[b].r+=(12+bloom[b].life*27)*dt;bloom[b].life+=dt;if(bloom[b].life>2.9)bloom.splice(b,1)}
+ canvas.dataset.sounds=sounds;canvas.dataset.energy=Math.max(...strings.map(s=>s.v)).toFixed(3);canvas.dataset.running=String(active);canvas.dataset.pitch=(+tension.value).toFixed(2);
+ canvas.dataset.voices=String(engine?engine.voices.filter(v=>v.live).length:0);
+ if(active&&engine){for(const v of engine.voices)if(v.live&&engine.a.currentTime>v.stopAt)stopVoice(v)}
+ document.body.dataset.ready='yes';if(!reduce)flight=requestAnimationFrame(postFrame);
+}
+function endsFor(i,dt){const s=strings[i];s.peg=(s.peg||0)+dt*(.27+.015*i)*s.v;return Math.sin(s.peg)*9*s.v*(i===6?1.7:.34)+.36*Math.sin(t*.41+i*.82)}
+function drawString(i,x,len,y,bend,peak,ends,now){
+ const s=strings[i],age=s.last?(now-s.last)/1000:99,v=s.v,us=Math.max(0,Math.min(1,peak/len));void us;
+ const w0=12+Math.sqrt(s.freq)*1.15,width=s.freq/2900+.055,left=us+w0*age*width,right=us-w0*age*width;
+ const impulse=(u,d)=>{const a=(u-left)*Math.abs(d)*2.6,b=(u-right)*Math.abs(d)*2.6;return (Math.exp(-a*a*.53)+Math.exp(-b*b*.64))*(1.2-Math.abs(d))*v*.078*Math.cos(Math.max(0,age)*76)};
+ ctx.beginPath();for(let k=0;k<=52;k++){const u=k/52,d=Math.sin(u*Math.PI),ripple=Math.sin(u*143+i*8.6+t*1.14)*.24*d+Math.sin(u*209+i*5-t*.74)*.09*d;const py=y+(bend*d+ends*.74*d+ripple)+impulse(u,d);if(k===0)ctx.moveTo(x,py);else ctx.lineTo(x+u*len,py)}
+ ctx.strokeStyle=i===6?'#b68b6b':'#82929b';ctx.lineWidth=Math.min(2.65,.71+i*.06+(v*.52));ctx.stroke();ctx.strokeStyle=i===6?'#e8be9255':'#e2d5bf80';ctx.lineWidth=.46;ctx.stroke();if(v>.06&&!reduce){ctx.save();ctx.translate(0,-1.2);ctx.strokeStyle='#e8ad7860';ctx.lineWidth=.7;ctx.stroke();ctx.restore()}
+}
+function beginWire(){syncTune();resize();postFrame(performance.now());}
+syncTune();resize();
+</script></body></html>

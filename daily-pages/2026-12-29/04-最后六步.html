@@ -1,0 +1,87 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>最后六步 · Mate in Six</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#cc552d;color:#1f2521;overflow-x:hidden;font-family:Georgia,"Songti SC",serif}body{background:linear-gradient(107deg,#c64329 0%,#da6938 64%,#e29545 100%)}main{width:min(1340px,96vw);min-height:100svh;margin:auto;padding:34px 0 23px;display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,.75fr);column-gap:5.5vw;align-items:center}
+header{grid-column:1/-1;display:flex;justify-content:space-between;gap:15px;font:10px/1.8 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.15em;margin-bottom:13px;border-bottom:1px solid #311b1688;padding-bottom:13px}header span{display:flex;gap:10px;align-items:center}.k{display:inline-block;width:12px;height:12px;background:#292b25;border-radius:50%;box-shadow:4px 0 0 #f4ecda,4px 0 0 1px #292b25;margin-right:7px}
+.boardwrap{position:relative;margin:0 auto;max-width:700px;width:100%;min-width:0;perspective:1100px}.board{display:grid;grid-template-columns:repeat(8,1fr);position:relative;width:100%;aspect-ratio:1/1;border:12px solid #222922;box-shadow:10px 13px 0 #521e1882,0 0 0 2px #f5bf70 inset;isolation:isolate;background:#d6c9a7;transform:rotateX(var(--tilt,0deg));transition:transform .2s;touch-action:manipulation}
+.board .sq{position:relative;background:#faf0d6;display:flex;align-items:center;justify-content:center;min-width:0}.board .sq.dark{background:var(--sq,#225650)}.sq::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,#00000000 0 5px,#0000 5px 6px,#ffffff05 6px 7px);pointer-events:none}.sq.file::after{content:attr(data-file);position:absolute;right:4px;bottom:2px;font:9px ui-monospace,monospace;color:#e5d7a9b3;pointer-events:none;z-index:1}.sq.rank .rank-label{position:absolute;left:4px;top:3px;font:9px ui-monospace,monospace;color:#967b63;pointer-events:none}.sq.last{animation:shade .65s ease-out both}.sq.pick{outline:3px solid #e3b35b;outline-offset:-3px;z-index:2}.sq.target{cursor:pointer}.sq.target:after{content:'';position:absolute;width:21%;height:21%;background:#232b25;border-radius:50%;opacity:.38;z-index:2;box-shadow:0 0 0 4px #c7502e50}@keyframes shade{from{background:#eab857}to{background:transparent}}
+.piece{position:relative;z-index:1;font-family:"Apple Symbols","Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",serif;font-size:clamp(31px,6.3vw,79px);line-height:1;letter-spacing:0;transform:translateY(2%);text-shadow:0 3px 0 #0000001a;pointer-events:none;user-select:none}.piece.black{color:#272a25;text-shadow:1px 0 0 #0e1714,0 2px 2px #00000044}.piece.white{color:#fff8e9;-webkit-text-stroke:1px #1d2b27;text-shadow:1px 1.5px 0 #142f27,0 3px 2px #00000028}.piece.ghost{position:absolute;inset:0;display:grid;place-items:center;z-index:4;opacity:.93}.board:after{content:"";position:absolute;left:-12px;top:0;width:8px;height:100%;background:#1c231f;pointer-events:none}
+.details{padding-top:10px;max-width:415px;min-width:0}.kicker{font:10px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.17em;text-transform:uppercase;margin:0 0 12px}.details h1{font:400 clamp(57px,7.4vw,122px)/.87 "Songti SC","Noto Serif SC",serif;letter-spacing:-.09em;margin:0 0 18px}.en{font:italic 27px/1.1 Georgia,serif;letter-spacing:-.025em;margin:0 0 25px}.rules{font:14px/1.9 "Songti SC","Noto Serif SC",serif;border-top:1px solid #3c201a77;padding-top:15px;margin:0 0 20px;max-width:38ch}.rules [lang=en]{display:block;font:italic 12px/1.55 Georgia,serif;opacity:.73;margin-top:6px}
+.moves{border-top:1px solid #3c201a77;display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:19px;padding-top:14px}.moves .score{font:11px/1.8 ui-monospace,Menlo,monospace;letter-spacing:.04em;min-height:39px}.moves button{appearance:none;border:1px solid #30211bcc;background:#222c25;color:#f9edd1;padding:10px 16px;font:12px Georgia,serif;letter-spacing:.03em;cursor:pointer;flex:none}.moves button:hover,.moves button:focus-visible{background:#111c19;outline:2px solid #ba482e;outline-offset:3px}footer{grid-column:1/-1;display:flex;justify-content:space-between;gap:14px;font:9px/1.7 ui-monospace,Menlo,monospace;letter-spacing:.1em;margin-top:20px;border-top:1px solid #3c201a77;padding-top:12px}footer a{color:inherit;text-underline-offset:3px}
+@media(max-width:870px){main{width:min(100% - 32px,600px);padding-top:20px;grid-template-columns:1fr;gap:0}header{font-size:8px;letter-spacing:.07em;margin-bottom:17px}header .inscription{display:none}.board{border:7px solid #222922;box-shadow:5px 6px 0 #521e1882,0 0 0 2px #f5bf70 inset}.details{padding:27px 0 0}.kicker{font-size:8px;letter-spacing:.12em;margin-bottom:9px}.details h1{font-size:58px;letter-spacing:-.075em;margin-bottom:12px}.en{margin-bottom:13px;font-size:23px}.rules{font-size:13px;line-height:1.75;padding-top:12px;margin-bottom:0}.rules [lang=en]{font-size:11px;margin-top:2px}.moves{margin-top:14px;padding-top:12px}.moves button{font-size:11px;padding:9px 11px}footer{font-size:8px;margin-top:15px;padding-top:10px}.piece{font-size:clamp(32px,10.1vw,64px)}footer span:nth-child(2){display:none}}
+</style>
+</head><body><main><header><span><span class="k"></span>Mate in Six / 1980</span><span class="inscription">SCANDINAVIAN GAMBIT · ZÜRICH · Ⅱ</span><span>♙ study 04</span></header>
+<div class="boardwrap"><div class="board" id="board" role="grid" aria-label="白方走，六步将杀的棋盘"></div></div>
+<section class="details"><p class="kicker">A study in miniature</p><h1>最后六步</h1><p class="en">Mate in Six.</p><p class="rules">这里只剩十枚棋子。选白子，再落子；棋谱只给一种胜法。<span lang="en">Choose wiry pieces, not a rush. Six forced moves to the edge of the board.</span></p>
+<div class="moves"><div class="score" id="score" aria-live="polite">白先 · WHITE TO MOVE</div><button id="reset" type="button">↺ 重摆</button></div></section>
+<footer><a id="return" href="index.html">↖　DAILY PAGES　/　2026.12.29</a><span>白先 · six only</span><span id="status" aria-live="polite">白方 / TO MOVE</span></footer></main>
+<script>
+'use strict';
+const files='abcdefgh',boardEl=document.getElementById('board'),status=document.getElementById('status'),movesEl=document.getElementById('score');
+const initial='k7/5p2/7p/1K6/3NP3/6P1/5P1P/4R3 w - - 0 1',pieces={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'},at=id=>[files.indexOf(id[0]),8-(+id[1])],xy=(f,r)=>r*8+f;
+let sq,selected=null,side='w',legal=[],history=[],ghosts=[],solved=false,turns=0,last=performance.now(),flight=0;
+function parse(fen){const s={},rows=fen.split(' ')[0].split('/');for(let r=0;r<8;r++){let f=0;for(const c of rows[r]){if(/[1-8]/.test(c)){f+=+c;continue}const id=files[f]+(8-r);s[id]={t:c.toLowerCase(),c:c===c.toUpperCase()?'w':'b'};f++}}return s}
+function doMove(s,m){const out={...s};out[m.to]=out[m.from];delete out[m.from];return out}
+function attacksSquare(s,tile){
+ const king=s[tile];if(!king||king.t!=='k')return false;
+ const [x,y]=at(tile);
+ for(const [from,p] of Object.entries(s)){
+  if(from===tile||p.c===king.c)continue;
+  const [f,r]=at(from),dx=x-f,dy=y-r;
+  if(p.t==='p'){if(dy===(p.c==='w'?-1:1)&&Math.abs(dx)===1)return true;continue;}
+  if(p.t==='k'){if(Math.max(Math.abs(dx),Math.abs(dy))===1)return true;continue;}
+  if(p.t==='n'){if(Math.abs(dx)*Math.abs(dy)===2){window.__attacker=[from,p,dx,dy];return true}continue;}
+  if(p.t!=='r'&&p.t!=='q'&&p.t!=='b')continue;
+  if(p.t!=='r'&&Math.abs(dx)!==Math.abs(dy))continue;
+  if(p.t!=='b'&&dx!==0&&dy!==0)continue;
+  const steps=Math.max(Math.abs(dx),Math.abs(dy));if(steps===0)continue;let clear=true;
+  for(let j=1;j<steps;j++){if(s[files[f+dx/steps*j]+(r+dy/steps*j)]){clear=false;break}}
+  if(clear)return true;
+ }
+ return false;
+}
+function legalFor(s,from){
+ const p=s[from];if(!p)return [];
+ const [f,r]=at(from),out=[],dr=p.c==='w'?-1:1;
+ const allow=(x,y)=>{if(x<0||x>7||y<0||y>7)return false;const t=s[files[x]+(8-y)];if(!t||t.c!==p.c)out.push(files[x]+(8-y));return !t};
+ if(p.t==='p'){
+  if(!s[files[f]+(8-r-dr)]){allow(f,r+dr);if((p.c==='w'?r===6:r===1)&&!s[files[f]+(8-r-2*dr)])out.push(files[f]+(8-r-2*dr))}
+  if(s[files[f-1]+(8-r-dr)]||s[files[f+1]+(8-r-dr)]){allow(f-1,r+dr);allow(f+1,r+dr)}
+ }else{
+  for(const [x,y] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){
+   if(p.t==='k'&&Math.abs(x)+Math.abs(y)>1||p.t==='n'&&Math.abs(x)+Math.abs(y)!==2)continue;
+   if(p.t==='b'&&(x===0||y===0)||p.t==='r'&&x!==0&&y!==0)continue;
+   for(let j=1;j<8;j++)if(!allow(f+x*j,r+y*j))break;
+  }
+ }
+ return out.filter(to=>{
+  const n={...s};n[to]=n[from];delete n[from];if(p.t==='p'&&[0,7].includes(at(to)[1]))n[to]={t:'q',c:p.c};
+  const king=Object.keys(n).find(id=>n[id].t==='k'&&n[id].c===p.c);
+  return Boolean(king)&&!attacksSquare(n,king);
+ })
+}
+const movingPawn=p=>p.t==='p';
+function allMoves(s,c){const ms=[];for(const from of Object.keys(s)){if(s[from].c!==c)continue;for(const to of legalFor(s,from))ms.push({from,to})}return ms}
+function checks(s,c){const k=Object.keys(s).find(id=>s[id].t==='k'&&s[id].c===c);return k&&attacksSquare(s,k)}
+const ctrl={},memo=new Map(),closing=25;
+function keyOf(s){return Object.keys(s).sort().map(id=>id+s[id].c+s[id].t).join(' ')}
+function play(s,c,depth,cycle){
+ if(depth<=0)return {value:0,m:0};
+ const key=keyOf(s)+c+depth;if(memo.has(key))return memo.get(key);
+ const ms=allMoves(s,c);if(!ms.length){const v=checks(s,c)?{value:c==='w'?-100:100,m:0}:{value:0,m:0};memo.set(key,v);return v}
+ let best={value:c==='w'?-100:100,m:0};
+ for(const m of ms){const s2=doMove(s,m);const ident=keyOf(s2);if(cycle.includes(ident))continue;const child=play(s2,c==='w'?'b':'w',depth-1,cycle.concat(ident)),value=child.value+(c==='b'?1:-1);if(value>(c==='w'?best.value:-best.value))best={value,m:child.m+(value>0?1:0)}}
+ memo.set(key,best);return best
+}
+function fen(){let out='';for(let r=0;r<8;r++){let gap=0;for(let f=0;f<8;f++){const p=sq[files[f]+(8-r)];if(p){if(gap){out+=gap;gap=0}out+=p.c==='w'?p.t.toUpperCase():p.t}else gap++}if(gap)out+=gap;if(r<7)out+='/'}return out+' '+(side==='w'?'w':'b')+' - - 0 '+turns}
+function san(m,p,capture){return (p.t==='p'?(capture?files[at(m.from)[0]]+'x':''):pieces[p.t]+(capture?'x':''))+m.to+(checks(sq,m.to)?' +':'')}
+function render(){boardEl.innerHTML='';for(let r=0;r<8;r++)for(let f=0;f<8;f++){const id=files[f]+(8-r),e=document.createElement('div');e.className='sq '+((f+r)%2?'dark':'light')+(r===7?' file':'')+(f===0?' rank':'')+(history.length&&history.at(-1).to===id?' last':'');e.dataset.square=id;e.setAttribute('role','gridcell');e.setAttribute('aria-label',id);if(r===7)e.dataset.file=files[f];if(f===0){const n=document.createElement('span');n.className='rank-label';n.textContent=8-r;e.appendChild(n)}if(selected===id)e.classList.add('pick');if(legal.includes(id)){e.classList.add('target');e.setAttribute('role','button');e.setAttribute('tabindex','0');e.setAttribute('aria-label',id+' 走棋')}const p=sq[id];if(p){const span=document.createElement('span');span.className='piece '+(p.c==='w'?'white':'black');span.textContent=pieces[p.t];e.appendChild(span)}if(ghosts.length&&ghosts.at(-1).to===id){const g=ghosts.at(-1),ghost=document.createElement('span');ghost.className='piece ghost '+(g.c==='w'?'white':'black');ghost.textContent=pieces[g.t];ghost.style.transform='translate(0,'+(g.dy*-100)+'%)';e.appendChild(ghost)}boardEl.appendChild(e)}movesEl.textContent=history.map((h,i)=>i%2===0?(i/2+1)+'. '+h.san:h.san).join(' ')||'白先 · WHITE TO MOVE';status.textContent=solved?'将死 / MATE · '+turns+' 步':(side==='w'?'白方':'黑方')+' / '+(checks(sq,side)?'CHECK · 将军':'TO MOVE');boardEl.style.setProperty('--sq',solved?'#914126':'#225650');boardEl.dataset.position=fen();boardEl.dataset.turns=String(history.length);boardEl.dataset.pick=selected||'';boardEl.dataset.solved=String(solved)}
+function reset(){sq=parse(initial);selected=null;side='w';legal=[];history=[];ghosts=[];solved=false;turns=0;boardEl.style.setProperty('--sq','#225650');const q=performance.now(),d=allMoves(sq,'w');boardEl.dataset.moves=d.length;boardEl.dataset.phase=(performance.now()-q).toFixed(2);boardEl.dataset.value='0';render()}
+function apply(m,who){const p=sq[m.from],captured=!!sq[m.to];ghosts.push({...p,to:m.to,dy:at(m.from)[1]-at(m.to)[1]});history.push({...m,san:san(m,p,captured)});sq=doMove(sq,m);if(p.t==='p'&&[0,7].includes(at(m.to)[1]))sq[m.to].t='q';side=who==='w'?'b':'w'}
+function choose(id){const p=sq[id];if(!p||solved)return;if(p.c!==side){selected=id;legal=[];render();return}if(selected===id){selected=null;legal=[];render();return}selected=id;legal=legalFor(sq,id);render()}
+function act(to){if(!selected||!legal.includes(to)||solved)return;apply({from:selected,to},'w');selected=null;legal=[];turns=Math.ceil(history.length/2);render();setTimeout(()=>{if(!solved){const rep=allMoves(sq,'b');if(rep.length){const m=rep[(turns*7)%rep.length];apply(m,'b');render()}}},220)}
+boardEl.addEventListener('click',e=>{const tile=e.target.closest('.sq');if(!tile||solved)return;const pos=tile.dataset.square;legal.includes(pos)?act(pos):choose(pos)});
+boardEl.addEventListener('keydown',e=>{const tile=e.target.closest('.sq');if(!tile)return;let [f,r]=at(tile.dataset.square);if(!e.key.startsWith('Arrow')&&e.key!==' '&&e.key!=='Enter')return;e.preventDefault();if(e.key.startsWith('Arrow')){if(e.key==='ArrowRight')f=(f+1)%8;if(e.key==='ArrowLeft')f=(f+7)%8;if(e.key==='ArrowDown')r=(r+1)%8;if(e.key==='ArrowUp')r=(r+7)%8;boardEl.children[xy(f,r)].focus()}else if(legal.includes(tile.dataset.square))act(tile.dataset.square);else choose(tile.dataset.square)});
+document.getElementById('reset').addEventListener('click',reset);addEventListener('keydown',e=>{if(e.key==='r'&&!e.ctrlKey&&!e.metaKey&&!e.target.matches('a'))reset()});
+function animate(now){const dt=Math.min(.04,(now-last)/1000);last=now;for(let i=ghosts.length-1;i>=0;i--){const g=ghosts[i];g.dy*=Math.exp(-dt*20);if(Math.abs(g.dy)<.002){ghosts.splice(i,1);render();continue}const ghost=boardEl.children[xy(...at(g.to))].querySelector('.ghost');if(ghost)ghost.style.transform='translate(0,'+(g.dy*-100)+'%)'}if(ghosts.length)flight=requestAnimationFrame(animate)}
+reset();document.body.dataset.ready='yes';flight=requestAnimationFrame(animate);
+</script></body></html>

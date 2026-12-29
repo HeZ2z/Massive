@@ -1,0 +1,151 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>折叠地籍 · Fold Register</title><style>
+*{box-sizing:border-box}html,body{margin:0;background:#d8e0b8;color:#173d35;font-family:"Songti SC","Noto Serif SC",Georgia,serif;overflow-x:hidden}body{background-image:radial-gradient(#b7bfa035 .6px,transparent .6px);background-size:5px 5px}
+main{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(350px,.86fr);min-height:100svh;max-height:1120px}.atlas{position:relative;display:flex;align-items:center;justify-content:center;padding:5vw 4vw 5vw 5vw;min-width:0}
+.atlas svg{display:block;width:min(100%,700px);height:86svh;max-height:700px;overflow:visible;touch-action:none;cursor:grab}.atlas svg:active{cursor:grabbing}
+.atlas .sheet{filter:drop-shadow(9px 16px 1px #14352b28) drop-shadow(0 5px 0 #14352b24)}.atlas{position:relative;overflow:hidden}.atlas svg{max-height:86svh;max-width:100%;overflow:visible}svg{display:block;width:100%;max-height:86svh;overflow:visible;touch-action:none;cursor:grab}svg:active{cursor:grabbing}.sheet{filter:drop-shadow(9px 16px 1px #14352b28) drop-shadow(0 5px 0 #14352b24)}
+path .wash{transition:fill .25s} .crease{fill:none;stroke:#285d4d;stroke-width:.095;opacity:.54} .lip{fill:none;stroke:#f9f8de;stroke-width:.16;opacity:.61;mix-blend-mode:screen} label{outline:0}label:focus-visible rect:first-child{stroke:#ac391c;stroke-width:.28}
+.legend{width:100%;max-width:336px;font:9px/1.55 ui-monospace,Menlo,monospace;letter-spacing:.09em;text-transform:uppercase} .atlas > .legend{position:absolute;left:5vw;bottom:24px;max-width:150px} .compass{position:absolute;left:5vw;top:6svh;display:grid;width:54px;aspect-ratio:1;border:1px solid #286052;border-radius:50%;place-items:center;font-size:18px}.compass:before{content:"";position:absolute;top:7px;bottom:7px;width:1px;background:#286052;transform:rotate(17deg)}
+.index{position:relative;border-left:1px solid #71907a;padding:5.2vw 4.5vw;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;min-width:0} .top{display:flex;justify-content:space-between;font:10px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.14em} h1{font-size:clamp(64px,8.3vw,133px);font-weight:400;line-height:.9;letter-spacing:-.075em;margin:7svh 0 18px} .small{margin:-7px 0 28px;font-size:12px;letter-spacing:.1em}
+.notes{position:relative;list-style:none;margin:0;padding:0;border-top:1px solid #527865;max-width:330px} .notes li{display:grid;grid-template-columns:25px 1fr auto;gap:7px;align-items:center;font-size:14px;padding:11px 2px;border-bottom:1px solid #71907a;transition:padding .25s,color .25s} .notes li b{font:10px ui-monospace,Menlo,monospace} .notes li em{font:italic 10px ui-monospace,Menlo,monospace;opacity:.75}.notes li.active{color:#a04826;padding-left:12px;background:#ecf0c65c}
+.seal{align-self:flex-end;width:49px;height:49px;display:grid;place-items:center;border:2px solid #a34f31;color:#a34f31;font-size:20px;line-height:1.1;outline:4px double #a34f3155;outline-offset:3px;transform:rotate(7deg)} .foot{display:flex;justify-content:space-between;gap:10px;font:9px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.075em;margin-top:8svh} a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+@media(max-width:780px){main{display:block;max-height:none}.atlas{padding:65px 27px 15px;height:61svh;max-height:530px;min-height:360px}.atlas > .legend{left:28px;bottom:11px}.compass{left:25px;top:24px;width:35px}.atlas svg{width:100%;height:100%;max-height:80svh;max-width:100%}.index{border-left:0;border-top:1px solid #71907a;display:grid;grid-template-columns:1fr 1fr;gap:16px 25px;padding:27px;min-height:42svh}.index .intro{min-width:0} .index h1{font-size:68px;margin:24px 0 17px;line-height:.9;letter-spacing:-.07em}.index .small{font-size:10px;margin-bottom:0}.index .foot{grid-column:1/-1;margin-top:12px}.seal{display:none}.top{margin-bottom:0}.notes li{padding:10px 1px;font-size:11px;grid-template-columns:17px 1fr}.notes li em{display:none}.notes li.active{padding-left:5px}.index .foot span{max-width:136px}}</style>
+<body>
+<main>
+<section class="atlas" aria-label="可折叠的地籍册地图"><div class="compass" aria-hidden="true">↑</div><svg id="map" viewBox="0 0 100 96" preserveAspectRatio="xMidYMid meet" role="img" aria-label="绘有河、田、坊与山的古董纸图"></svg><div class="legend">The folded atlas<br>of ordinary things.<br>卷尺 — 褶页 — 邻接</div></section>
+<section class="index"><div class="intro"><div class="top"><span>Manyfold<br>Catalogue N° 02</span><span>2026 / 12</span></div><h1>折叠<br>地籍</h1><div class="small">一方纸，四面邻。</div></div><ol class="notes" aria-label="折叠地籍的六个落点"></ol><div class="foot"><a id="return" href="index.html">↖　DAILY PAGES</a><span>拖动 / 点击 / 左右键<br>展开一张地图的第六面</span></div></section>
+</section>
+<script>
+'use strict';
+const svg=document.getElementById('map'),svgNS='http://www.w3.org/2000/svg';
+svg.style.clipPath='inset(0 round 1px)';
+function el(name,attrs,parent){const e=document.createElementNS(svgNS,name);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(parent)parent.appendChild(e);return e}
+const root=el('g',{class:'sheet',transform:'translate(-4 3)'},svg);
+const outline='M1 1L68 1L68 65L1 65Z';
+el('path',{d:outline,fill:'#e8edc9',stroke:'#496c55','stroke-width':.55,'stroke-linejoin':'round'},root);
+const back=el('g',{id:'paper'},root);
+const clip=el('clipPath',{id:'page'},root);el('path',{d:outline},clip);
+const art=el('g',{'clip-path':'url(#atlas-bounds)'},back);
+const artClip=el('clipPath',{id:'atlas-bounds'},root);el('path',{d:'M3 1H68V65H3Z'},artClip);
+// Hand-registered plot cells: type, wash, goods, or a gridded outlying parcel.
+const items=[
+[3,3,14,13,'#c5cda1'],[18,2,19,16,'#b7c6a1'],[38,3,13,15,'#d3dbad'],[52,2,14,14,'#c5d0a4'],
+[2,17,16,14,'#b8c596'],[19,17,12,13,'#ddd7ab'],[32,18,20,12,'#eff0c7'],[53,17,13,14,'#c1c6a2'],
+[3,32,19,15,'#d8cc94'],[23,31,14,17,'#aac2a5'],[38,31,15,16,'#c1cda2'],[54,32,12,14,'#d5d8b1'],
+[2,48,17,14,'#abc6b2'],[20,49,18,15,'#c8d2ab'],[39,48,13,15,'#c3d2bd'],[53,47,13,17,'#e5dfac']];
+for(let i=0;i<items.length;i++){
+ const [x,y,w,h,fill]=items[i];el('rect',{x:x+.23,y:y+.23,width:w-.46,height:h-.46,fill},art);
+ const g=el('g',{opacity:.44,stroke:'#436751','stroke-width':.16,fill:'none'},art);
+ if(i%4===0)for(let j=0;j<3;j++)for(let k=0;k<4;k++)el('rect',{x:x+2.4+k*(w-4)/4,y:y+2+j*(h-4)/3,width:(w-4)/6,height:2.15},g);
+ if(i%4===2)for(let j=-5;j<12;j++)el('path',{d:'M'+(x+j*3.3)+' '+y+'l6 '+h},g);
+ if(i===5||i===4||i===12||i===9){for(let j=0;j<9;j++)el('path',{d:'M'+(x+1+j*w/9)+' '+(y+1)+'q'+(j%3-1)*1.3+' '+(h/2)+' 0 '+(h-2)},g)}
+}
+art.appendChild(el('path',{d:'M63 1C45 11 69 20 50 24S28 39 28 47s21 6 8 18',fill:'none',stroke:'#74a4a1','stroke-width':4.1,'stroke-linecap':'round'},art));
+art.appendChild(el('path',{d:'M63 1C45 11 69 20 50 24S28 39 28 47s21 6 8 18',fill:'none',stroke:'#dfe9cc','stroke-width':.48,'stroke-dasharray':'1.3 2.8'},art));
+art.appendChild(el('path',{d:'M1 29c8 1 12 4 18 4s17-2 24 0 15 6 25 4',fill:'none',stroke:'#ba5938','stroke-width':.72},art));
+const marks=el('g',{fill:'none',stroke:'#52705a','stroke-width':.23},art);
+const trees=[[8,9,7],[12,14,5],[24,7,5],[30,11,6],[42,7,4],[49,14,7],[58,8,6],[5,19,5],[9,25,7],[16,22,5],[23,23,5],[59,25,8],[55,33,5]];
+for(const [x,y,n] of trees){for(let j=0;j<n;j++){const a=j*2.4+x*.3,b=y+Math.cos(j*2.3)*3;el('circle',{cx:x+Math.cos(a)*3.1,cy:b,r:1.13,fill:j%3===0?'#698568':'#91a780'},marks);el('path',{d:'M'+(x+Math.cos(a)*3.1)+' '+b+'v1.5'},marks)}}
+for(let j=0;j<10;j++)el('path',{d:'M'+(6+j*.9)+' '+(34+j*.48)+'q10 -5.2 22 -2.5t22 0',},marks);
+for(let j=0;j<6;j++){el('path',{d:'M'+(39+j*1.35)+' '+(58-j*.17)+'l'+(1.8+j*.24)+' -17',},marks);el('path',{d:'M'+(38+j*2.5)+' '+(55-j*.5)+'q9 -7 18 -4',},marks)}
+for(let j=0;j<4;j++)el('rect',{x:65-j*1.15,y:7+j*3.4,width:1.2,height:1.4,fill:'#3e6c58',stroke:'none'},marks);
+el('path',{d:'M3 60C13 55 17 51 30 50s14 7 29 4l9-4',fill:'none',stroke:'#6b996e','stroke-width':4.5,'opacity':.68},art);
+el('path',{d:'M3 60C13 55 17 51 30 50s14 7 29 4l9-4',fill:'none',stroke:'#e5edbe','stroke-width':2.2,opacity:.4},art);
+const ink=el('g',{fill:'#f7f4d2',stroke:'#3d5e4e','stroke-width':.27,id:'ink'},art);
+// Fortified hamlet, terraced roofs and a little river bridge.
+for(const [x,y,w,h] of [[7,44,4.2,3.2],[12,45.5,4.8,3.8],[22,14.7,3.6,3.3],[26,13.9,4,3],[24,51.3,4.9,4.0],[30,53.8,5.2,3.9]]){el('polygon',{points:x+','+y+' '+x+w/2+','+(y-w*.48)+' '+(x+w)+','+y},ink);el('rect',{x:x,y:y,width:w,height:h},ink);el('rect',{x:x+w*.34,y:y+h*.34,width:1,height:1.4,fill:'#9d6240',stroke:'none'},ink)}
+for(const [x,y,r] of [[8,25,4.8],[60,14,3.8],[45,53,5.2],[47,25,4.4]]){el('circle',{cx:x,cy:y,r},ink);el('circle',{cx:x+.4,cy:y-.2,r:r*.58,fill:'#8ba789',stroke:'none'},ink);el('path',{d:'M'+(x-r*.3)+' '+y+'q'+(r*.65)+' '+(r*.2)+' '+(r*.65)+' '+(r*.68)+'q'+(-r*.33)+' '+(r*.1)+' '+(-r*.48)+' '+(-r*.10),fill:'#f4f2d4'},ink)}
+el('path',{d:'M39 26q3 6-3 13m11 -14q-5 6 2 13m-6 -13q2 2 7 2m-10 9h11m-10 3h11m-12 3h12',fill:'none',stroke:'#8a885e','stroke-width':.29},ink);
+el('path',{d:'M4 38h18m-8 -4l4 4-4 4-4 -4zm20 8l11-4 8 2m-10-2l-9 4-10-1m-3 9l7 -1m9 6l10 1m26 -7l10 4m-7 -9l6 4m-21 -20l6 -3m12 9l5 -2',fill:'none',stroke:'#957d52','stroke-width':.23,'stroke-dasharray':'.7 1.2'},ink);
+for(let i=0;i<12;i++){let d=el('path',{d:'M'+(3+Math.sin(i*4)*.5)+' '+(5+i*4.3)+'h'+(9+Math.cos(i*7)*3),fill:'none',stroke:'#4a7055','stroke-width':.18,opacity:.25},ink)}
+const title=el('g',{fontFamily:'Songti SC,serif',fill:'#234c3e',textAnchor:'middle'},ink);
+const tx=el('text',{transform:'translate(61 47)',fontSize:2.8,letterSpacing:'.13em'},title);tx.textContent='魚 汛 傳 聞';el('path',{d:'M57 47v9M65 47v9',stroke:'#c7593b','stroke-width':.18},title);
+for(let j=0;j<12;j++){const a=j*1.3;el('path',{d:'M'+(48+Math.sin(a)*3)+' '+(68+Math.cos(a*.53)*2.5)+'l'+(Math.cos(a)*2.4)+' '+(Math.sin(a)*1.1),stroke:'#406c5c','stroke-width':.21,fill:'none'},title)}
+
+// Two continuous rubber coordinates unroll a window of the original plate.
+// Neighbouring cells share vertices; the laws of each turn meet on creases.
+const palettes=[['#d8e0b3','#aec6a7','#efedbd','#bac9a2','#e5d39c','#91b4a2'],['#bfd4c0','#e5e3b4','#d4c49c','#b1c6b6','#e7ecc8','#ccd5aa'],['#d6c58f','#b8cdbb','#e6e8bd','#a4c0b7','#dac5a6','#b5c5a1'],['#c1d1ad','#e9e7bc','#b3c9b7','#d4cf9d','#e5d7a8','#98bca9']];
+const X=24,Y=26,S=4,steps=6,slots=4,grid=[],masks=[];
+if(!document.getElementById('field0')){const defs=el('defs',{},svg);const pat=el('pattern',{id:'field0',width:4.3,height:4.3,patternUnits:'userSpaceOnUse',patternTransform:'rotate(-23)'},defs);el('rect',{width:'100%',height:'100%',fill:'#103c30','fill-opacity':'.78'},pat);for(let r=0;r<13;r++)el('path',{d:'M '+(r%6*.43)+' '+(r*.55)+'q5.8 2.8 12.6 .1',fill:'none',stroke:'#b8d4a9','stroke-width':'.26',opacity:'.61'},pat)}
+for(let j=0;j<steps;j++){
+ const row=[];
+ for(let i=0;i<steps;i++){
+  const d='M'+((i-1)*S)+' '+((j-1)*S)+'h'+(2*S)+'v'+(2*S)+'h'+(-2*S)+'z';
+  const m=el('g',{class:'map-tile',transform:'translate('+(X+i*S)+' '+(Y+j*S)+')'},back);
+  const sheet=el('path',{class:'paper',d,fill:palettes[0][(i+j*2)%6],stroke:'#406750','stroke-width':.085,'stroke-linejoin':'round'},m);
+  const st=el('path',{d,fill:'url(#field0)',stroke:'none'},m);
+  row.push({x:X+(i+.5)*S,y:Y+(j+.5)*S,sheet,st,mask:m});
+ }
+ grid.push(row);
+}
+const lines=el('g',{id:'crease-print',stroke:'#3e6f58','stroke-width':'.105',fill:'none',opacity:'.29','stroke-linejoin':'round'},svg);
+for(let j=0;j<steps;j++)for(let i=0;i<steps;i++){
+ const tile=grid[j][i],{mask,sheet,st}=tile;
+ const m=el('g',{'clip-path':'url(#hide)'},svg);
+ const paths=el('path',{fill:'url(#field0)',stroke:'#315563','stroke-width':'.12'},m);
+ // Three rolling lines per tile, sharing coordinates along the crease staves.
+ const scratch=el('g',{stroke:'#406c57','stroke-width':'.17',fill:'none',opacity:'.58'},m);
+ for(let q=0;q<3;q++){let d='';for(let k=0;k<=18;k++){const x=(k-1)*S/17,y=S*(q+.24)/3+.7*Math.sin(k*.47+i+j+q)*(q*.24+.3);d+=(k===0?'M':'L')+x.toFixed(2)+' '+y.toFixed(2)+' '}el('path',{d},scratch)}
+ const sx=X+i*S,sy=Y+j*S;
+ // Render beneath the photo-etched symbol grid. The leaf shapes turn over at
+ // the crease; surrounding land can be cut, but adjacent edges stay aligned.
+ const inkFront=document.querySelector('#ink').cloneNode(true);inkFront.removeAttribute('id');inkFront.setAttribute('transform','translate('+sx+' '+sy+')');m.remove();
+ const g=el('g',{'clip-path':'url(#atlas-bounds)'},svg);const top=m.cloneNode(false);
+ const face=mask.cloneNode(false);
+ for(const child of [...top.children]){const stx=child.getAttribute('stroke');if(stx)child.setAttribute('stroke-width','.085');}
+ // Tiles at even coordinates avoid cuts; odd rows show an alternating relief.
+ const shade=el('path',{d:'M'+sx+' '+sy+'l'+S+' 0l0 '+S+'l'+(-S)+' 0z',fill:(i+j)%2?'#214c4418':'#f9f6da18','pointer-events':'none'},g);
+ // Shade all four tiles as one valley, then vary the one-card fold.
+ grid[j][i].maskCut=m;grid[j][i].maskFace=g;
+}
+
+
+const notes=[['01','原地','The first face'],['02','河谷','The river bends'],['03','中转','An inverted fold'],['04','远岸','Beyond the edge'],['05','回声','The fingerprint'],['06','归籍','The paper returns']];
+const list=document.querySelector('.notes');
+notes.forEach((n,i)=>{const item=document.createElement('li');item.innerHTML='<b>'+n[0]+'</b><span>'+n[1]+'</span><em>'+n[2]+'</em>';list.appendChild(item)});
+let index=0,target=0,blend=0,flight=0,last=performance.now(),tickCount=0,t0=performance.now(),dragging=false,dragStart=0,dragIndex=0,pointer={u:0,v:0},aim={u:0,v:0};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function panel(k){return [
+ [1,0,0,1,0,0],[1,.22,-.10,1,0,0],[0,1,1,0,0,0],[-1,0,1,-1,0,-3],[1.25,.34,-.25,1.22,-33,-29],[0,-1,-1,0,53,158]
+][k].map(n=>+n.toFixed(3))}
+// A crease is not a transition: use one smoothly blended affine window, while
+// the individual four-strip faces are progressively rotated. This has its
+// own paper register, with a flap on either side of each shared seam.
+function panel(k){return k<0?panel(0):k>5?panel(5):k===3?[-1,0,1,-1,0,-3]:[[1,0,0,1,0,0],[1,.22,-.10,1,0,0],[0,1,-1,0,10,0],[-1,0,1,-1,0,-3],[1.25,.34,-.25,1.22,-33,-29],[0,-1,-1,0,53,158]][k].map(n=>+n.toFixed(3))}
+function warp(x,y,t,k){
+ const [a,b,c,d,e,f]=k;let u=(a*x+c*y+e)/4.0,v=(b*x+d*y+f)/4.0;
+ u+=.12*Math.sin(v*.8+t*.13)*(1+Math.abs(v*.055));v+=.11*Math.cos(u*.48+t*.08);
+ const u1=Math.floor(u)+.5,v1=Math.floor(v)+.5,lu=u+.5-Math.ceil(u),lv=v+.5-Math.ceil(v);
+ // Quantized light on the facets creates an accordion, not a grid border.
+ let facet=Math.sin(lu*Math.PI)*.30+Math.sin(v1*1.31)*.08+Math.sin(u1*1.8+v1*.6)*.09;
+ const ru=(u1+.44*Math.tanh(lu*4.5))*S+X+sgn(u1)*Math.abs(Math.sin(lu*Math.PI))*.35*maskScale(k);
+ const rv=(v1+.43*Math.tanh(lv*4.5))*S+Y+sgn(v1)*Math.abs(Math.sin(lv*Math.PI))*.65*maskScale(k);
+ return [ru,rv,facet];
+}
+function sgn(x){return Math.sign(x)||1}
+function maskScale(k){return k===2?.85:k===4?.3:k===5?.65:.48}
+function update(n,from,to,alpha){
+ const t=Math.max(0,Math.min(1,Number(alpha)||0));
+ for(const tile of grid[n]){
+  if(!tile||!tile.maskCut||!tile.maskFace)continue;
+  const turn=n===3||n===4?-1+t*.32:1+t*.21,angle=Math.sin(t*Math.PI)*.21;
+  const mat='matrix('+(turn*Math.cos(angle)).toFixed(3)+' '+((Math.sin(angle)+t*.17)*turn).toFixed(3)+' '+(-Math.sin(angle)*turn).toFixed(3)+' '+(Math.cos(angle)*turn).toFixed(3)+' '+tile.x.toFixed(2)+' '+tile.y.toFixed(2)+')';
+  for(const m of [tile.maskCut,tile.maskFace]){m.setAttribute('transform',mat);m.setAttribute('opacity',String(1-.46*Math.sin(t*Math.PI)*(n===3?1.5:1)));}
+ }
+}
+function doOne(n,t){const from=panel(n),to=panel((n+1)%notes.length);update(n,from,to,t)}
+function resetPage(n){blend=0;advance(n)}
+function advance(n){
+ target=Math.max(0,Math.min(notes.length-1,n));if(target!==index){blend=0;index=target}
+ svg.dataset.fold=String((index+blend).toFixed(3));
+ list.querySelectorAll('li').forEach((el,i)=>el.classList.toggle('active',i===target));
+}
+advance(index);doOne(0,0);frame(performance.now());if(reduce)flight=requestAnimationFrame(frame);
+function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(!dragging)blend+=dt*(.27+Math.abs(pointer.u)*.08);if(blend>1){if(index<notes.length-1){index++;blend=0;advance(index)}else blend=1}if(blend<0){if(index>0){index--;blend=0;advance(index)}else blend=0}aim.u+=(pointer.u-aim.u)*.08;aim.v+=(pointer.v-aim.v)*.08;for(let k=0;k<steps;k++)update(k,null,null,blend);const map=warp(1+aim.u*2,2+aim.v*2,0,panel(Math.min(index+1,5)));root.setAttribute('transform','translate(-3 '+(1+map[2]*1.3)+') rotate('+((aim.u)*.15+Math.sin(now*.0002)*.12)+' 49 35)');svg.dataset.fold=(index+blend).toFixed(3);svg.dataset.blend=blend.toFixed(3);if(!reduce)flight=requestAnimationFrame(frame);tickCount++;if(tickCount===2)document.body.dataset.ready='yes' }
+svg.addEventListener('pointerdown',e=>{e.preventDefault();try{svg.setPointerCapture(e.pointerId)}catch(err){}dragging=true;dragStart=e.clientX;dragIndex=index;pointer.u=(e.offsetX/svg.clientWidth-.5)*2;pointer.v=(e.offsetY/svg.clientHeight-.5)*2});
+svg.addEventListener('pointermove',e=>{const u=(e.offsetX/svg.clientWidth-.5)*2,v=(e.offsetY/svg.clientHeight-.5)*2;pointer={u,v};if(dragging){blend=(dragIndex+1)+(dragStart-e.clientX)/Math.max(120,svg.clientWidth*.5);svg.dataset.fold=(dragIndex+blend).toFixed(3)}});
+svg.addEventListener('pointerup',e=>{if(!dragging)return;dragging=false;if(Math.abs(e.clientX-dragStart)<7){const next=Math.floor(blend+1+blend*0);advance(blend%1>.5?index+1:index)}else advance(blend>=0?Math.round(blend):0);blend=Math.abs(blend-Math.round(blend));svg.dataset.fold=(index+blend).toFixed(3)});
+svg.addEventListener('pointercancel',()=>{dragging=false;blend=0;advance(index)});
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();advance(target+1)}else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();advance(target-1)}});
+list.querySelectorAll('li').forEach((el,i)=>{el.addEventListener('click',()=>{list.querySelectorAll('li').forEach(x=>x.removeAttribute('tabindex'));el.setAttribute('tabindex','0');advance(i)})});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(flight);else if(!reduce){last=performance.now();flight=requestAnimationFrame(frame)}});
+</script></body></html>

@@ -1,0 +1,59 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>长尾 · Long Tail</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#f2eee1;color:#173d43;font-family:Georgia,'Songti SC',serif}main>section{display:flex;flex-direction:column;padding:26px 30px 55px;gap:12px;min-height:100svh;position:relative;max-width:1300px;margin:auto}.masthead{padding:2px 0!important}.masthead h1{font:400 clamp(70px,10vw,139px)/.88 'Songti SC',Georgia,serif;letter-spacing:-.08em;margin:0}.masthead i{display:block;margin-top:9px;font:24px Georgia,serif}.masthead+div{height:385px;display:flex;align-items:center;justify-content:center}.masthead+div svg{height:360px;width:100%}.lab{border:0!important;border-top:1px solid #73958b!important;padding:16px 0!important;max-width:660px;display:flex;flex-direction:column;gap:9px}.rule{font-size:13px;margin:0}.rule small{display:block;font:italic 12px Georgia,serif;line-height:1.4}.eyebrow{margin:0;font:9px ui-monospace,monospace}.controls{display:flex;flex-wrap:wrap;gap:8px 20px}.field{flex:1 1 230px;display:grid;grid-template-columns:1fr auto;gap:2px}.field small{grid-column:1/-1;font:10px Georgia,serif}.field span{font-size:13px}.field output{font:10px ui-monospace,monospace;color:#b15928}.sampling{display:flex;gap:7px}.sampling button{font:11px Georgia,serif;border:1px solid #6e9081;color:#173c44;background:transparent;padding:7px 12px;cursor:pointer}.sampling button[aria-pressed=true]{background:#1c4448;color:#f7edd5}.result{display:flex;gap:7px;align-items:baseline}.result strong{font-size:37px;color:#ba562f;line-height:1}.result span{font:10px ui-monospace,monospace}.result small{font:10px Georgia,serif;margin-left:auto}.foot{position:absolute;bottom:16px;left:30px;right:30px;display:flex;justify-content:space-between;font:8px ui-monospace,monospace;text-transform:uppercase}.foot a{color:inherit}.field input{width:100%;accent-color:#bd592f}.foot span:nth-child(2){display:none}@media(min-width:800px){main>section{display:grid!important;grid-template-columns:1fr 1fr;align-content:start;column-gap:45px;height:750px;m... (line truncated to 2000 chars)
+</style></head><body><main><section aria-label="长尾，一张可改变分布的形状图">
+<p style="grid-area:artist;padding:26px 34px 0;margin:0;font:9px/1.8 ui-monospace,monospace;letter-spacing:.15em">OBSERVATORY OF MINOR THINGS &nbsp; — &nbsp; FIG. 05 / 29</p>
+<div class="masthead" style="grid-area:legend;padding:16px 2vw 20px 32px"><h1 style="margin:0;font:400 clamp(64px,9vw,145px)/.96 'Songti SC',Georgia,serif;letter-spacing:-.08em">长尾</h1><i style="font-size:21px;display:block;margin-top:26px">Long Tail</i></div>
+<div style="grid-area:graphic;display:flex;align-items:center;min-width:0;padding:0 16px 5px 20px"><span class="orbital-label">rare, but never alone.</span><svg style="width:100%;height:auto" viewBox="0 0 460 460" role="img" id="plate" aria-label="可改变分布和阈值的长尾曲线"><defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#d9633a" stroke-width="1.6"/></pattern></defs></svg>
+<section class="lab"><p class="eyebrow">Frequency → surprise</p><p class="rule">不是每一粒沙，<br>都住在钟形曲线里。<small>Most things happen a little. A few change everything.</small></p><div class="controls">
+<label class="field" for="alpha"><span>分布的偏心率</span><output id="av">1.60</output><input id="alpha" type="range" min=".55" max="3.2" step=".01" value="1.6"><small>从厚尾到轻尾 · shape the tail</small></label>
+<label class="field" for="cut"><span>惊叹的门槛</span><output id="cv">63%</output><input id="cut" type="range" min="4" max="94" step="1" value="63"><small>划出橙色的稀有群体 · mark a threshold</small></label>
+<div class="sampling"><button type="button" aria-pressed="true" id="treeday">三日的森林</button><button type="button" aria-pressed="false" id="river">一季的河</button></div></div>
+<div class="result"><strong id="ratio">0.0</strong><span>%<small>的长尾，藏了其余</small></span><small id="share">0 %</small></div>
+<div class="foot"><a id="return" href="index.html">↖　DAILY PAGES / 2026.12.29</a><span class="sketch">拖动空处 / 抚摸曲线 / ←→ 改参数</span><span>fig. 05 — empirical, almost</span></div></main>
+<script>
+const svg=document.getElementById('plate'),alpha=document.getElementById('alpha'),cut=document.getElementById('cut'),NS='http://www.w3.org/2000/svg';
+let now=0,phase=0,flare=0,mouse={x:-1,y:-1},dragging=false,startX=0,startAlpha=0,hits=0;
+function el(name,attrs,parent=svg){const e=document.createElementNS(NS,name);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);parent.appendChild(e);return e}
+const titles=el('g',{fontFamily:'ui-monospace,monospace',fontSize:'8',fill:'#1e4a50',letterSpacing:'.08em'},svg);
+function note(x,y,str,size='8',fill='#1e4a50'){const t=el('text',{x,y,fontSize:size,fill},titles);t.textContent=str}
+const X=u=>55+u*350,Y=v=>367-v*270;
+note(45,30,'THE LONG TAIL',9);note(45,47,'FIG. 05 / OBSERVATORY 29',7);note(33,102,'f',12);note(40,108,'x',6);note(130,407,'RANK  →',8);note(50,85,'FREQUENCY',7);
+el('g',{fill:'none',stroke:'#719b95','stroke-width':'.85',opacity:'.63'},svg);
+for(const r of [156,177,196])el('circle',{cx:230,cy:236,r,fill:'none',stroke:'#afc5b5','stroke-width':'.55',opacity:'.29'},svg);
+el('path',{d:'M55 367H405M55 367V100',stroke:'#3d6862','stroke-width':'.8',opacity:'.64',fill:'none'},titles);
+for(const v of [.33,.67,.97]){el('path',{d:'M55 '+(367-v*270)+'H405',stroke:'#5b8274','stroke-width':'.5',opacity:'.34','stroke-dasharray':'1.2 3.2'},svg);note(38,370-v*270,''+(v*1.2).toFixed(1),'6')}
+const body=el('path',{d:'',fill:'#c4d0bb',stroke:'#59877a','stroke-width':'.6',opacity:'.73'},svg),orange=el('path',{d:'',fill:'url(#hatch)',stroke:'#d36131','stroke-width':'.65'},svg);
+const bars=el('g',{stroke:'#688f81','stroke-width':'.5',fill:'none',opacity:'.55'},svg);for(let i=0;i<34;i++)el('path',{d:'M'+(59+i*10.1)+' 367v-1'},bars);
+const trail=el('path',{d:'',fill:'none',stroke:'#f6e4b4','stroke-width':'3.3','stroke-linejoin':'round'},svg),line=el('path',{d:'',fill:'none',stroke:'#1c474b','stroke-width':'2.1','stroke-linejoin':'round'},svg);
+const threshold=el('line',{y1:91,y2:367,stroke:'#b95f37','stroke-width':'.8','stroke-dasharray':'2 4'},svg);note(65,98,'RARE TAIL',6,'#bd6239');
+const sparks=el('g',{},svg);for(let i=0;i<46;i++)el('circle',{r:'1.1',fill:i%6===0?'#d66a39':'#719e92'},sparks);
+const orbit=el('g',{},svg);el('circle',{r:'8',fill:'#c3532d',opacity:'.15'},orbit);el('circle',{r:'3.6',fill:'#bd552e',stroke:'#f6d6ab','stroke-width':'.75'},orbit);
+const sight=el('g',{stroke:'#497d78','stroke-width':'.62',fill:'none'},svg);el('path',{d:'M-13 0h26M0 -13v26'},sight);el('circle',{r:'6'},sight);
+const data={alpha:+alpha.value,cut:+cut.value/100};
+function shape(x,a){const p=Math.max(.001,Math.exp(-x*7.2)),tail=.092*Math.pow(1+x*7.8,-a);return Math.min(1,(p+tail*.48)*(1+.025*flare*Math.sin(phase*12))+p*.17*phase)}
+function controls(){data.alpha=+alpha.value;data.cut=+cut.value/100;document.getElementById('av').textContent=data.alpha.toFixed(2);document.getElementById('cv').textContent=Math.round(data.cut*100)+'%'}
+function update(){
+ const k=dragging?0:data.cut,a=data.alpha,ps=[],dd=[];
+ for(let i=0;i<=160;i++){const x=i/160,y=shape(x,a);ps.push([X(x),Y(y),y]);dd.push(X(x).toFixed(1)+' '+Y(y).toFixed(1))}
+ line.setAttribute('d','M'+dd.join('L'));trail.setAttribute('d','M'+dd.join('L'));body.setAttribute('d','M55 367L'+dd.join('L')+'L405 367Z');orange.setAttribute('d','M'+X(k).toFixed(1)+' 367L'+dd.slice(Math.round(k*160)).join('L')+'L405 367Z');
+ threshold.setAttribute('x1',X(k));threshold.setAttribute('x2',X(k));
+ const total=ps.reduce((sum,p,i)=>sum+(p[1]+ps[Math.max(0,i-1)][1])*.5,0),tail=ps.slice(Math.round(k*160)).reduce((sum,p,i)=>sum+(p[1]+ps[Math.round(k*160)+Math.max(0,i-1)][1])*.5,0),fraction=tail/total;
+ document.getElementById('ratio').textContent=(fraction*100).toFixed(fraction<.1?2:1);document.getElementById('share').textContent=Math.round((1-Math.max(...ps.map(p=>p[2]))/ps.reduce((s,p)=>s+p[2],0))*100)+' % 的其余';
+ const ac=Array.from(bars.children);for(let i=0;i<ac.length;i++){const u=(i+.5)/ac.length,h=shape(u,a)*(133+5*Math.sin(i*2.+now));ac[i].setAttribute('d','M'+(58.6+i*10.13).toFixed(1)+' 367v'+(-h).toFixed(1));ac[i].setAttribute('stroke',i/ac.length>=k?'#c6693e':'#6a978b')}
+ const cx=X(.28+.13*Math.sin(now*.31)),cy=Y(shape((.28+.13*Math.sin(now*.31)),a));orbit.setAttribute('transform','translate('+cx+' '+cy+')');
+ for(const [i,p] of Array.from(sparks.children).entries()){const u=(i%23)/23,v=shape(u,a);p.setAttribute('cx',X(u)+Math.sin(now*1.2+i*2.76)*(3+flare*4));p.setAttribute('cy',Y(v)+Math.cos(now*.93+i*2.1)*(2.4+flare*4));p.setAttribute('opacity',(.12+.24*flare)*(.4+.5*Math.sin(now+i*1.8)**2));}
+ if(mouse.x>=0){const ux=(mouse.x-55)/350,vy=(367-mouse.y)/270;sight.setAttribute('transform','translate('+X(Math.max(0,Math.min(1,ux)))+' '+Y(Math.max(0,Math.min(.97,vy)))+')');sight.setAttribute('opacity','.9')}else sight.setAttribute('transform','translate(-100 -100)');
+ svg.dataset.alpha=a.toFixed(2);svg.dataset.cutoff=k.toFixed(2);svg.dataset.share=(fraction*100).toFixed(3);svg.dataset.hits=hits;
+}
+function setDistribution(n){phase=n;for(const [id,idx] of [['treeday',0],['river',1]])document.getElementById(id).setAttribute('aria-pressed',String(n===idx));alpha.value=n?'.67':'1.6';cut.value=n?'62':'63';controls();update()}
+treeday.addEventListener('click',()=>setDistribution(0));river.addEventListener('click',()=>setDistribution(1));for(const id of ['alpha','cut'])document.getElementById(id).addEventListener('input',()=>{controls();hits++;update()});
+const svgPos=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+svg.addEventListener('click',e=>{const q=svgPos(e);cut.value=Math.max(4,Math.min(94,Math.round((q.x-55)/350*100)));controls();hits++;update()});
+svg.addEventListener('pointermove',e=>{const q=svgPos(e);mouse.x=q.x;mouse.y=q.y;if(dragging){alpha.value=Math.max(.55,Math.min(3.2,startAlpha+(startX-q.x)*.009)).toFixed(2);controls();update()}});
+svg.addEventListener('pointerdown',e=>{e.preventDefault();svg.setPointerCapture(e.pointerId);dragging=true;startX=svgPos(e).x;startAlpha=data.alpha;});
+svg.addEventListener('pointerup',e=>{if(dragging&&Math.abs(svgPos(e).x-startX)<3){cut.value=Math.max(4,Math.min(94,Math.round((svgPos(e).x-55)/350*100)));controls();hits++}dragging=false;update()});
+svg.addEventListener('pointerleave',()=>{mouse.x=-1;mouse.y=-1});svg.addEventListener('pointercancel',()=>{dragging=false;update()});
+addEventListener('keydown',e=>{if(e.target.matches('input,button,a'))return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();alpha.value=Math.max(.55,Math.min(3.2,data.alpha+(e.key==='ArrowRight'?.1:-.1)));controls();hits++}else if(e.key===' '){e.preventDefault();setDistribution(1-phase)}});
+const off=matchMedia('(prefers-reduced-motion: reduce)').matches;let last=performance.now();function loop(ts){const dt=Math.min(.05,(ts-last)/1000);last=ts;now+=dt;flare=Math.max(0,flare-dt*.65);phase=Math.max(0,phase-dt*.07);update();requestAnimationFrame(loop)}controls();update();document.body.dataset.ready='yes';if(!off)requestAnimationFrame(loop);
+</script></body></html>

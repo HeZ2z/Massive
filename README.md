@@ -30,6 +30,10 @@ Day 02 notes: [`daily-pages/2026-12-23/README.md`](daily-pages/2026-12-23/README
 
 ---
 
+## Day 05 · 2026-12-29
+
+Five offline single-file pieces — CSS optical layers, foldable SVG atlas, WebAudio instrument, chessboard study and a statistical illustration. See the [day gallery](daily-pages/2026-12-29/index.html), [README and controls](daily-pages/2026-12-29/README.md), and cards in the [root catalogue](index.html).
+
 ## Day 01 · 2026-12-22
 
 20 pieces — scroll for time, move the pointer, click things.
