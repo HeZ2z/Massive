@@ -14,6 +14,10 @@ The catalogue is bilingual — use the **EN / 中文** switch at the top right. 
 
 ---
 
+## Day 06 · 2026-12-30
+
+Five hand-coded SVG studies in paper: [落潮线](daily-pages/2026-12-30/01-落潮线.html), [纸日晷](daily-pages/2026-12-30/02-纸日晷.html), [雷雨印张](daily-pages/2026-12-30/03-雷雨印张.html), [经纬童谣](daily-pages/2026-12-30/04-经纬童谣.html), [潮间岛图](daily-pages/2026-12-30/05-潮间岛图.html). See the [day gallery](daily-pages/2026-12-30/index.html) and [controls](daily-pages/2026-12-30/README.md).
+
 ## Day 02 · 2026-12-23
 
 5 pieces — materials and hands: porcelain and gold, a hanging mobile, rain on glass, a wood type block, a dew-covered web.
